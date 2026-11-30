@@ -1,5 +1,11 @@
 # @joyful.tools/neob
 
+## 2.4.4
+
+### Patch Changes
+
+- [`d78d466`](https://github.com/joyful-tools/neob/commit/d78d4667fe025cd70c86989d93bcda6390971d90) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Update Base UI, Motion, React Day Picker, Sonner, tailwind-merge, and temporal-polyfill to compatible releases to pick up upstream fixes and improvements. Match calendar day labels to their visible numbers so speech input can identify dates reliably.
+
 ## 2.4.3
 
 ### Patch Changes
