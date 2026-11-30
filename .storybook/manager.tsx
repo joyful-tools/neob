@@ -8,6 +8,6 @@ addons.register(ADDON_ID, () => {
 		title: 'toggle interaction',
 		type: types.TOOL,
 		match: ({ viewMode, tabId }) => viewMode === 'story' && !tabId,
-		render: () => <InteractionToggle />,
+		render: () => React.createElement(InteractionToggle),
 	});
 });

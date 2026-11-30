@@ -402,6 +402,19 @@ export function DatePicker(fullProps: DatePickerProps) {
 			...classNames,
 		},
 		components: { Chevron, ...components },
+		labels: {
+			labelDayButton: (date: Date, modifiers: Modifiers) => {
+				// Speech input needs the visible day number as a whole word, without an ordinal suffix.
+				const label = fromPickerDate(date).toLocaleString(fullProps.locale?.code ?? 'en-US', {
+					weekday: 'long',
+					month: 'long',
+					day: 'numeric',
+					year: 'numeric',
+					numberingSystem: fullProps.numerals,
+				});
+				return `${modifiers.today ? 'Today, ' : ''}${label}${modifiers.selected ? ', selected' : ''}`;
+			},
+		},
 	};
 
 	const rangeHasMultipleDays = Boolean(

@@ -20,8 +20,11 @@ export default mergeConfig(
 		],
 		test: {
 			name: 'storybook',
+			api: { host: '127.0.0.1', allowWrite: true, allowExec: true },
 			browser: {
 				enabled: true,
+				// Touch and safe-area stories use CDP, which requires explicit API permissions.
+				api: { host: '127.0.0.1', allowWrite: true, allowExec: true },
 				provider: playwright(),
 				headless: true,
 				instances: [{ browser: 'chromium' }],

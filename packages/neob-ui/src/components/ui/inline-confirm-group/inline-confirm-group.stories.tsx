@@ -245,10 +245,12 @@ export const Default = {
 		if (!archiveMorphBorder) throw new Error('Expected the confirmation morph border.');
 		const archiveSurfaceBorder = archiveConfirmation.querySelector<HTMLElement>('[data-surface-border]');
 		if (!archiveSurfaceBorder) throw new Error('Expected the confirmation surface border.');
-		expect(getComputedStyle(archiveMorphBorder).borderTopWidth).toBe('0px');
-		expect(getComputedStyle(archiveMorphBorder).borderRightWidth).toBe('0px');
-		expect(getComputedStyle(archiveMorphBorder).borderBottomWidth).toBe('0px');
-		expect(getComputedStyle(archiveMorphBorder).borderLeftWidth).toBe('0px');
+		await waitFor(() => {
+			expect(getComputedStyle(archiveMorphBorder).borderTopWidth).toBe('0px');
+			expect(getComputedStyle(archiveMorphBorder).borderRightWidth).toBe('0px');
+			expect(getComputedStyle(archiveMorphBorder).borderBottomWidth).toBe('0px');
+			expect(getComputedStyle(archiveMorphBorder).borderLeftWidth).toBe('0px');
+		});
 		expect(getComputedStyle(archiveMorphBorder).borderTopColor).toBe('rgba(0, 0, 0, 0)');
 		expect(getComputedStyle(archiveSurfaceBorder).opacity).toBe('1');
 		const cancelArchiveBounds = body.getByRole('button', { name: 'Cancel archive invoices.csv' }).getBoundingClientRect();

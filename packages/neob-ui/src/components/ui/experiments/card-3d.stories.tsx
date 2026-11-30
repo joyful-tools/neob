@@ -66,11 +66,11 @@ function OverlayCard() {
 	return (
 		<button
 			type="button"
-			aria-label={showInfo ? 'Hide card details' : 'Show card details'}
 			aria-pressed={showInfo}
 			className="neo-focus-ring block size-full rounded-2xl text-left"
 			onClick={() => setShowInfo((visible) => !visible)}
 		>
+			<span className="sr-only">{showInfo ? 'Hide card details' : 'Show card details'}</span>
 			<Card3d
 				className="h-full rounded-2xl"
 				enableDeviceMotion
