@@ -33,6 +33,10 @@
 	--scrollbar-thumb: oklch(65% 0.025 250);
 	--scrollbar-thumb-hover: oklch(42% 0.03 255);
 	--scrollbar-thumb-active: var(--edge);
+	--duration-overlay-in: 300ms;
+	--duration-overlay-out: 160ms;
+	--ease-overlay-in: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-overlay-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 .dark {
@@ -180,12 +184,12 @@
 	--color-red-darkest: color-mix(in oklab, var(--color-red) 25%, var(--color-black));
 	--color-green-darkest: color-mix(in oklab, var(--color-green) 25%, var(--color-black));
 
-	--animate-overlay-in: overlay-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-	--animate-overlay-out: overlay-out 0.05s ease-in forwards;
-	--animate-modal-in: modal-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-	--animate-modal-out: modal-out 0.05s ease-in forwards;
-	--animate-popover-in: popover-in 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-	--animate-popover-out: popover-out 0.05s ease-in forwards;
+	--animate-overlay-in: overlay-in var(--duration-overlay-in) var(--ease-overlay-in);
+	--animate-overlay-out: overlay-out var(--duration-overlay-out) var(--ease-overlay-out) forwards;
+	--animate-modal-in: modal-in var(--duration-overlay-in) var(--ease-overlay-in);
+	--animate-modal-out: modal-out var(--duration-overlay-out) var(--ease-overlay-out) forwards;
+	--animate-popover-in: popover-in var(--duration-overlay-in) var(--ease-overlay-in);
+	--animate-popover-out: popover-out var(--duration-overlay-out) var(--ease-overlay-out) forwards;
 
 	--ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 	--ease-press: cubic-bezier(0.2, 0, 0, 1);

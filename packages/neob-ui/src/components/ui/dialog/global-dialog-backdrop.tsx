@@ -2,6 +2,8 @@ import { motion } from 'motion/react';
 import { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useOverlayMotion } from '@/hooks/use-overlay-motion';
+
 import { useDialogStackStore } from './dialog-stack';
 
 /**
@@ -12,6 +14,7 @@ import { useDialogStackStore } from './dialog-stack';
  * during handoff between sibling modals.
  */
 export function GlobalDialogBackdrop() {
+	const overlayMotion = useOverlayMotion(1, 1);
 	const store = useDialogStackStore();
 	const count = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 	const topDialogId = useSyncExternalStore(store.subscribe, store.getTopDialogId, store.getTopDialogId);
@@ -27,8 +30,7 @@ export function GlobalDialogBackdrop() {
 			data-testid="modal-backdrop"
 			aria-hidden="true"
 			initial={false}
-			animate={{ opacity: visible ? 1 : 0 }}
-			transition={{ duration: 0.15, ease: 'easeOut' }}
+			animate={visible ? overlayMotion.animate : overlayMotion.exit}
 			style={{ pointerEvents: interactive ? 'auto' : 'none' }}
 			onClick={store.closeTop}
 			className="fixed inset-0 z-40 bg-black/60"

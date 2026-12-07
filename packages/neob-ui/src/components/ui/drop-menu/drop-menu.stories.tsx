@@ -1,5 +1,5 @@
 import { action } from 'storybook/actions';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
 import { guardPlay } from '@/lib/storybook-interactions';
@@ -59,6 +59,26 @@ export const Default: Story = {
 	}),
 };
 
+export const OpenCloseTransitions: Story = {
+	...Default,
+	play: guardPlay(async ({ canvasElement }) => {
+		const trigger = within(canvasElement).getByRole('button', { name: 'Open Menu' });
+		const body = within(document.body);
+		await userEvent.click(trigger);
+		const menu = await body.findByRole('menu');
+		await waitFor(() => expect(getComputedStyle(menu).opacity).toBe('1'));
+
+		fireEvent.keyDown(menu, { key: 'Escape' });
+		await waitFor(() => expect(menu).toHaveAttribute('data-ending-style'));
+		// The item fade must remain the only opacity animation during dismissal.
+		expect(getComputedStyle(menu).opacity).toBe('1');
+		await waitFor(() => expect(menu).not.toBeVisible());
+
+		await userEvent.click(trigger);
+		await waitFor(() => expect(body.getByRole('menuitem', { name: 'Hello 0' })).toBeVisible());
+	}),
+};
+
 export const FlipsNearViewportEdge: Story = {
 	render: () => (
 		<div className="fixed inset-x-0 bottom-4 flex justify-center">
@@ -99,9 +119,11 @@ export const ScrollsWithinViewport: Story = {
 					</Button>
 				)}
 			>
-				{Array.from({ length: 40 }, (_, index) => (
-					<DropMenuItem key={index}>Action {index + 1}</DropMenuItem>
-				))}
+				<>
+					{Array.from({ length: 40 }, (_, index) => (
+						<DropMenuItem key={index}>Action {index + 1}</DropMenuItem>
+					))}
+				</>
 			</DropMenu>
 		</div>
 	),

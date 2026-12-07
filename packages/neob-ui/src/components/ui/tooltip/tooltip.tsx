@@ -1,8 +1,9 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { AnimatePresence, motion, type Transition } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ReactElement, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useLastInteractionWasTouch } from '@/hooks/use-interaction-modality';
+import { useOverlayMotion } from '@/hooks/use-overlay-motion';
 import { cn } from '@/lib/utilities';
 
 const LONG_PRESS_DURATION = 700;
@@ -69,20 +70,9 @@ function TooltipProvider({ children }: { children: ReactNode }) {
 }
 TooltipProvider.displayName = 'Tooltip.Provider';
 
-const springSnappy: Transition = {
-	type: 'spring',
-	stiffness: 800,
-	damping: 35,
-};
-
-const tooltipVariants = {
-	hidden: { opacity: 0, scale: 0.92 },
-	visible: { opacity: 1, scale: 1 },
-	exit: { opacity: 0, scale: 0.92 },
-};
-
 function TooltipRoot({ children, content, side = 'top', delayDuration, className, forceOpen = false }: TooltipProperties) {
 	const { open, onOpenChange, onTriggerTouchStart, cancelLongPress } = useTouchGatedTooltip();
+	const overlayMotion = useOverlayMotion(0.85);
 	const isOpen = forceOpen || open;
 
 	const handleOpenChange = useCallback(
@@ -110,9 +100,9 @@ function TooltipRoot({ children, content, side = 'top', delayDuration, className
 						<BaseTooltip.Positioner side={side} sideOffset={6} className="z-100">
 							<BaseTooltip.Popup
 								role="tooltip"
-								render={<motion.div variants={tooltipVariants} initial="hidden" animate="visible" exit="exit" transition={springSnappy} />}
+								render={<motion.div {...overlayMotion} />}
 								className={cn(
-									`rounded-full border-2 border-edge bg-white px-2 py-1 text-xs font-bold text-black shadow-sm select-none dark:bg-zinc dark:text-white`,
+									`origin-(--transform-origin) rounded-full border-2 border-edge bg-white px-2 py-1 text-xs font-bold text-black shadow-sm select-none dark:bg-zinc dark:text-white`,
 									className,
 								)}
 							>

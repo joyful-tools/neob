@@ -1,5 +1,5 @@
 import { action } from 'storybook/actions';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
 import { guardPlay } from '@/lib/storybook-interactions';
@@ -80,6 +80,50 @@ export const Default: Story = {
 	}),
 };
 
+export const OpenCloseTransitions: Story = {
+	...Default,
+	play: guardPlay(async ({ canvasElement }) => {
+		const trigger = within(canvasElement).getByRole('button', { name: 'Open Account Menu' });
+		const body = within(document.body);
+		await userEvent.click(trigger);
+		const menu = await body.findByRole('menu');
+		await waitFor(() => expect(getComputedStyle(menu).opacity).toBe('1'));
+
+		fireEvent.keyDown(menu, { key: 'Escape' });
+		await waitFor(() => expect(menu).toHaveAttribute('data-ending-style'));
+		expect(menu).toBeInTheDocument();
+		expect(getComputedStyle(menu).pointerEvents).toBe('none');
+
+		const closingTransitions = menu.getAnimations().filter((animation) => animation instanceof CSSTransition);
+		for (const animation of closingTransitions) {
+			animation.pause();
+			const duration = animation.effect?.getTiming().duration;
+			if (typeof duration === 'number') animation.currentTime = duration / 4;
+		}
+
+		// Start promptly without finishing most of the movement in the first frames.
+		if (closingTransitions.length > 0) {
+			const style = getComputedStyle(menu);
+			const scale = new DOMMatrixReadOnly(style.transform).a;
+			expect(Number(style.opacity)).toBeLessThan(0.85);
+			expect(scale).toBeLessThan(0.98);
+			expect(scale).toBeGreaterThan(0.965);
+		}
+
+		// Reopening during the exit must cancel its pending unmount.
+		await userEvent.click(trigger);
+		await waitFor(() => {
+			expect(menu).toHaveAttribute('data-open');
+			expect(menu).not.toHaveAttribute('data-ending-style');
+			expect(getComputedStyle(menu).opacity).toBe('1');
+		});
+
+		await userEvent.keyboard('{Escape}');
+		await waitFor(() => expect(menu).not.toBeInTheDocument());
+		await expect(trigger).toHaveFocus();
+	}),
+};
+
 export const FlipsNearViewportEdge: Story = {
 	render: () => (
 		<div className="fixed inset-x-0 bottom-4 flex justify-center">
@@ -140,6 +184,7 @@ export const ScrollsWithinViewport: Story = {
 			expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
 		});
 
+		await waitFor(() => expect(menu).toHaveFocus());
 		await userEvent.keyboard('{End}');
 		const lastItem = body.getByRole('menuitem', { name: 'Action 40' });
 		await waitFor(() => {

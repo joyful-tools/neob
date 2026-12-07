@@ -1,8 +1,9 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { AnimatePresence, motion, type Transition } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { PointerEvent as ReactPointerEvent, ReactElement, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useLastInteractionWasTouch } from '@/hooks/use-interaction-modality';
+import { useOverlayMotion } from '@/hooks/use-overlay-motion';
 import { cn } from '@/lib/utilities';
 
 export interface HoverPreviewProps {
@@ -15,24 +16,13 @@ export interface HoverPreviewProps {
 
 const LONG_PRESS_DURATION = 500;
 
-const springSnappy: Transition = {
-	type: 'spring',
-	stiffness: 800,
-	damping: 35,
-};
-
-const previewVariants = {
-	hidden: { opacity: 0, scale: 0.95 },
-	visible: { opacity: 1, scale: 1 },
-	exit: { opacity: 0, scale: 0.95 },
-};
-
 /**
  * HoverPreview component.
  * Displays a cursor-following preview on hover, focus, or touch long-press.
  * Adds no default layout styling to the preview container.
  */
 export function HoverPreview({ children, preview, className, delayDuration = 200, forceOpen = false }: HoverPreviewProps) {
+	const overlayMotion = useOverlayMotion();
 	const [open, setOpen] = useState(false);
 	const getLastInteractionWasTouch = useLastInteractionWasTouch();
 	const [triggerElement, setTriggerElement] = useState<HTMLElement | null>(null);
@@ -138,11 +128,7 @@ export function HoverPreview({ children, preview, className, delayDuration = 200
 							<BaseTooltip.Popup
 								render={
 									<motion.div
-										variants={previewVariants}
-										initial="hidden"
-										animate="visible"
-										exit="exit"
-										transition={springSnappy}
+										{...overlayMotion}
 										onAnimationComplete={() => {
 											if (!isOpen) {
 												setCoords(null);
@@ -150,7 +136,7 @@ export function HoverPreview({ children, preview, className, delayDuration = 200
 										}}
 									/>
 								}
-								className={cn('z-20 outline-hidden', className)}
+								className={cn('z-20 origin-(--transform-origin) outline-hidden', className)}
 							>
 								{preview}
 							</BaseTooltip.Popup>

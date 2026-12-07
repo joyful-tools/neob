@@ -1,5 +1,5 @@
 import { Menu } from '@base-ui/react/menu';
-import { motion, type Transition, type Variants } from 'motion/react';
+import { motion, type Variants } from 'motion/react';
 import {
 	createContext,
 	useContext,
@@ -14,6 +14,7 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { useEdgeFade } from '@/hooks/use-edge-fade';
+import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 import { useQueuedAction } from '@/hooks/use-queued-action';
 import { afterAction } from '@/lib/actions';
 import { cn } from '@/lib/utilities';
@@ -38,60 +39,40 @@ export interface DropMenuItemProperties {
 	readonly className?: string;
 }
 
-// React Context to communicate close handler safely without manual element cloning or assertions
 const DropMenuContext = createContext<{
 	readonly runItemAction: (action: Action) => Promise<void>;
 	readonly isPending: boolean;
+	readonly prefersReducedMotion: boolean;
 } | null>(null);
 
-const containerVariants: Variants = {
-	hidden: {
-		opacity: 0,
-	},
-	show: {
-		opacity: 1,
-		transition: {
-			staggerChildren: 0.06,
-		},
-	},
-	exit: {
-		opacity: 0,
-		transition: {
-			staggerChildren: 0.03,
-			staggerDirection: -1,
-			when: 'afterChildren',
-		},
-	},
-};
-
-const springTransition: Transition = {
-	type: 'spring',
-	stiffness: 260,
-	damping: 18,
-};
-
-const linearTransition: Transition = {
-	duration: 0.15,
-	ease: 'linear',
-};
-
 const itemVariants: Variants = {
-	hidden: { scale: 0.6, opacity: 0, y: 0 },
+	hidden: { scale: 0.9, opacity: 0, y: -6 },
 	show: {
 		scale: 1,
 		opacity: 1,
+		y: 0,
 		transition: {
-			...springTransition,
+			type: 'spring',
+			duration: 0.4,
+			bounce: 0.18,
+			opacity: { duration: 0.2 },
 		},
 	},
 	exit: {
-		scale: 0.6,
-		y: -20,
+		scale: 1,
+		y: 0,
 		opacity: 0,
 		transition: {
-			...linearTransition,
+			duration: 0.16,
+			ease: [0.22, 0.61, 0.36, 1],
 		},
 	},
+};
+
+const reducedItemVariants: Variants = {
+	hidden: { opacity: 0, scale: 1, y: 0, transition: { duration: 0 } },
+	show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0 } },
+	exit: { opacity: 0, scale: 1, y: 0, transition: { duration: 0 } },
 };
 
 /**
@@ -100,8 +81,19 @@ const itemVariants: Variants = {
  */
 export function DropMenu({ trigger, children, className, edgeFade = true }: DropMenuProperties) {
 	const edgeFadeRef = useEdgeFade<HTMLDivElement>({ enabled: edgeFade });
+	const prefersReducedMotion = usePrefersReducedMotion();
 	const [isOpen, setIsOpen] = useState(false);
 	const [anchorElement, setAnchorElement] = useState<HTMLButtonElement | null>(null);
+	const containerVariants: Variants = {
+		hidden: {},
+		show: {
+			transition: {
+				// Bound the total stagger so long menus remain immediately usable.
+				delayChildren: (index: number, total: number) => (prefersReducedMotion ? 0 : index * Math.min(0.04, 0.12 / Math.max(total - 1, 1))),
+			},
+		},
+		exit: {},
+	};
 
 	const closeMenu = useCallback(() => {
 		setIsOpen(false);
@@ -116,7 +108,7 @@ export function DropMenu({ trigger, children, className, edgeFade = true }: Drop
 	});
 
 	return (
-		<DropMenuContext.Provider value={{ runItemAction, isPending }}>
+		<DropMenuContext.Provider value={{ runItemAction, isPending, prefersReducedMotion }}>
 			<Menu.Root open={isOpen} onOpenChange={setIsOpen}>
 				<Menu.Trigger render={triggerNode} />
 
@@ -127,7 +119,8 @@ export function DropMenu({ trigger, children, className, edgeFade = true }: Drop
 							role="menu"
 							render={<motion.div variants={containerVariants} initial="hidden" animate={isOpen ? 'show' : 'exit'} />}
 							className={cn(
-								'max-h-(--available-height) min-h-[min(8rem,var(--available-height))] min-w-44 scroll-py-2 overflow-y-auto overscroll-contain outline-hidden select-none data-closed:animate-[popover-out_350ms_ease-in_forwards]',
+								// Items own the exit fade; fading their parent as well compounds opacity.
+								'neo-popup-motion max-h-(--available-height) min-h-[min(8rem,var(--available-height))] min-w-44 scroll-py-2 overflow-y-auto overscroll-contain outline-hidden select-none data-ending-style:opacity-100',
 								edgeFade && 'edge-fade-y',
 								className,
 							)}
@@ -157,7 +150,7 @@ export function DropMenuItem({ children, action, className }: DropMenuItemProper
 	};
 
 	return (
-		<motion.div variants={itemVariants} className="w-full">
+		<motion.div variants={context?.prefersReducedMotion ? reducedItemVariants : itemVariants} className="w-full">
 			<Menu.Item
 				nativeButton
 				disabled={context?.isPending}

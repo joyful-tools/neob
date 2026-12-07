@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 
+import { useOverlayTransitions } from '@/hooks/use-overlay-motion';
 import { cn } from '@/lib/utilities';
 
 export interface HoverInfoProperties extends Omit<
@@ -17,6 +18,7 @@ export interface HoverInfoProperties extends Omit<
  * It uses a render prop callback to toggle inner styles (e.g. text ellipsis nowrap) when open/closed.
  */
 export function HoverInfo({ height = '2rem', className, children, ref, ...properties }: HoverInfoProperties) {
+	const { enterTransition, exitTransition } = useOverlayTransitions();
 	const [open, setOpen] = useState(false);
 	const [closed, setClosed] = useState(true);
 
@@ -55,10 +57,7 @@ export function HoverInfo({ height = '2rem', className, children, ref, ...proper
 						setClosed(true);
 					}
 				}}
-				transition={{
-					duration: 0.2,
-					ease: 'easeInOut',
-				}}
+				transition={open ? enterTransition : exitTransition}
 				{...properties}
 			>
 				{children({ closed })}

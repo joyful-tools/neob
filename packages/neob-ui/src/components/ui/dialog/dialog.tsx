@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useRef, useState } from 'react'
 
 import { buttonVariants } from '@/components/ui/button';
 import { useDeferredOpen } from '@/hooks/use-deferred-open';
+import { useOverlayMotion } from '@/hooks/use-overlay-motion';
 import { cn } from '@/lib/utilities';
 
 import { useDialogStackPresence } from './dialog-stack';
@@ -16,18 +17,6 @@ const CONTENT_CLASS_NAME = `
 	border-4 border-edge bg-white dark:bg-zinc p-6 shadow-xl
 	sm:max-w-lg dark:text-white
 `;
-
-const MOTION_VARIANTS = {
-	initial: { opacity: 0, scale: 1.08 },
-	animate: { opacity: 1, scale: 1 },
-	exit: { opacity: 0, scale: 1.08 },
-} as const;
-
-const springSnappy = {
-	type: 'spring',
-	stiffness: 550,
-	damping: 28,
-} as const;
 
 const DialogContext = createContext<{
 	open: boolean;
@@ -123,6 +112,7 @@ const DialogTrigger = DialogPrimitive.Trigger;
 /** Dialog content with animated overlay and panel. */
 function DialogContent({ className, children, ref, onAnimationEnd, ...properties }: DialogContentProperties) {
 	const { open, isTop, dialogOpen, onExitComplete } = useContext(DialogContext);
+	const overlayMotion = useOverlayMotion(1.08, 1.04);
 
 	return (
 		<>
@@ -143,15 +133,7 @@ function DialogContent({ className, children, ref, onAnimationEnd, ...properties
 							{open && (
 								<DialogPrimitive.Popup
 									ref={ref}
-									render={
-										<motion.div
-											className={cn(CONTENT_CLASS_NAME, 'pointer-events-auto', className)}
-											initial={MOTION_VARIANTS.initial}
-											animate={MOTION_VARIANTS.animate}
-											exit={MOTION_VARIANTS.exit}
-											transition={springSnappy}
-										/>
-									}
+									render={<motion.div className={cn(CONTENT_CLASS_NAME, 'pointer-events-auto', className)} {...overlayMotion} />}
 									{...properties}
 								>
 									{children}

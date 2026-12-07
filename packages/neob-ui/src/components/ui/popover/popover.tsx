@@ -1,19 +1,12 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { ComponentProps, createContext, ReactNode, Ref, RefCallback, useCallback, useContext, useMemo, useState } from 'react';
 
-import { useTransformOrigin } from '@/hooks/use-transform-origin';
 import { cn } from '@/lib/utilities';
 
 const POPOVER_CONTENT_CLASS_NAME = `
-	z-50 w-72 origin-(--transform-origin) rounded-xl
+	neo-popup-motion z-50 w-72 rounded-xl
 	border-2 border-edge bg-popover p-4 text-popover-foreground shadow-md
 	outline-none
-	data-[side=bottom]:[--tw-enter-translate-y:-0.5rem]
-	data-[side=left]:[--tw-enter-translate-x:0.5rem]
-	data-[side=right]:[--tw-enter-translate-x:-0.5rem]
-	data-[side=top]:[--tw-enter-translate-y:0.5rem]
-	data-[closed]:animate-popover-out
-	data-[open]:animate-popover-in
 `;
 
 const PopoverContext = createContext<{
@@ -110,7 +103,6 @@ function PopoverContent({
 	...properties
 }: PopoverContentProperties) {
 	const context = useContext(PopoverContext);
-	const transformOriginRef = useTransformOrigin(context?.anchorElement || null, ref);
 
 	const resolvedSideOffset = useCallback(
 		(data: { side: string }) => {
@@ -126,7 +118,7 @@ function PopoverContent({
 		<PopoverPrimitive.Portal>
 			<PopoverPrimitive.Positioner sideOffset={resolvedSideOffset} align={align} side={side} anchor={context?.anchorElement}>
 				<PopoverPrimitive.Popup
-					ref={transformOriginRef}
+					ref={ref}
 					className={cn(POPOVER_CONTENT_CLASS_NAME, className)}
 					initialFocus={onOpenAutoFocus ? false : undefined}
 					{...properties}

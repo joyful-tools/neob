@@ -146,6 +146,19 @@ The stylesheet provides parameterized utilities for common visual treatments:
 - `neo-shake`, `neo-skew`, `neo-wave`, `appear`, and
   `animate-typing-indicator` provide reusable motion effects.
 
+Popups open over 300ms and close over 160ms, with scale and movement directed
+toward their trigger. Closing movement and opacity share a gentler ease-out curve
+so dismissal responds immediately and finishes smoothly. DropdownMenu, Popover, Select, and Combobox use the shared
+`neo-popup-motion` utility, which lets interrupted transitions reverse smoothly
+and keeps closing content mounted until the exit finishes. CSS timings use
+`--duration-overlay-in`, `--duration-overlay-out`, `--ease-overlay-in`, and
+`--ease-overlay-out`. Dialogs, tooltips, and hover previews use matching Motion
+timings. These transitions respect `prefers-reduced-motion`.
+
+Accordion, Collapsible, and HoverInfo use the same opening and closing timings.
+Their height and content transitions stay in sync, and an interrupted close
+resumes from the current frame when reopened.
+
 Marquee, VirtualizedViewport, Table, Select, Combobox.List, DropMenu, and
 DropdownMenu.Content fade clipped content at their scrolling edges by default.
 Scroll fades grow with the amount of content hidden at each edge and shrink as

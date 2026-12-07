@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { action } from 'storybook/actions';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
 import { GlobalDialogBackdrop } from '@/components/ui/dialog';
@@ -103,7 +103,7 @@ export const NormalConfirm = {
 		await userEvent.click(canvas.getByRole('button', { name: 'Open Save Confirmation' }));
 		await expect(body.getByRole('alertdialog')).toBeInTheDocument();
 		await expect(body.getByText('Save Changes?')).toBeInTheDocument();
-		await expect(body.getByRole('button', { name: 'Cancel' })).toHaveFocus();
+		await waitFor(() => expect(body.getByRole('button', { name: 'Cancel' })).toHaveFocus());
 		await userEvent.click(body.getByRole('button', { name: 'Save' }));
 	}),
 };

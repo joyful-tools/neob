@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { ComponentPropsWithoutRef, Ref } from 'react';
 
 import { useOptimisticAction } from '@/hooks/use-optimistic-action';
+import { useOverlayTransitions } from '@/hooks/use-overlay-motion';
 import { cn } from '@/lib/utilities';
 
 import type { Action } from '@/lib/actions';
@@ -104,7 +105,7 @@ AccordionTrigger.displayName = 'Accordion.Trigger';
 
 /**
  * AccordionContent component.
- * Container wrapper for the accordion item panel with smooth spring height animation.
+ * Container wrapper for the accordion item panel with coordinated height and content motion.
  */
 function AccordionContent({
 	className,
@@ -114,6 +115,8 @@ function AccordionContent({
 }: ComponentPropsWithoutRef<typeof BaseAccordion.Panel> & {
 	readonly ref?: Ref<HTMLDivElement>;
 }) {
+	const { enterTransition, exitTransition } = useOverlayTransitions();
+
 	return (
 		<BaseAccordion.Panel
 			ref={ref}
@@ -134,29 +137,26 @@ function AccordionContent({
 				return (
 					<motion.div
 						{...restProps}
+						inert={!isOpen}
 						initial={false}
 						animate={isOpen ? 'open' : 'closed'}
 						variants={{
 							open: {
 								height: 'auto',
-								transition: { type: 'spring', stiffness: 800, damping: 57 },
+								transition: enterTransition,
 							},
 							closed: {
 								height: 0,
-								transition: { type: 'spring', stiffness: 800, damping: 57 },
+								transition: exitTransition,
 							},
 						}}
 						className="overflow-hidden"
 					>
 						<motion.div
 							variants={{
-								open: { y: 0, scale: 1, opacity: [0, 1] },
-								closed: { y: 33, scale: 0.99, opacity: 0 },
-							}}
-							transition={{
-								y: { type: 'spring', stiffness: 800, damping: 57 },
-								scale: { duration: 0.33, ease: 'easeInOut' },
-								opacity: { duration: 0.33, ease: 'easeInOut' },
+								// A scalar opacity lets an interrupted close resume from its current frame.
+								open: { y: 0, scale: 1, opacity: 1, transition: enterTransition },
+								closed: { y: 33, scale: 0.99, opacity: 0, transition: exitTransition },
 							}}
 							className={cn('origin-top pb-1 text-sm/relaxed', className)}
 						>

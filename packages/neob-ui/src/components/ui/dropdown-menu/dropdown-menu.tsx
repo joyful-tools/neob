@@ -14,7 +14,6 @@ import {
 
 import { useEdgeFade } from '@/hooks/use-edge-fade';
 import { useQueuedAction } from '@/hooks/use-queued-action';
-import { useTransformOrigin } from '@/hooks/use-transform-origin';
 import { cn } from '@/lib/utilities';
 
 import type { Action } from '@/lib/actions';
@@ -91,7 +90,6 @@ function DropdownMenuContent({
 }: DropdownMenuContentProperties) {
 	const edgeFadeRef = useEdgeFade<HTMLDivElement>({ enabled: edgeFade });
 	const context = useContext(DropdownMenuContext);
-	const transformOriginRef = useTransformOrigin(context?.anchorElement || null, ref);
 
 	const resolvedSideOffset = useCallback(
 		(data: { side: string }) => {
@@ -107,11 +105,9 @@ function DropdownMenuContent({
 		<Menu.Portal>
 			<Menu.Positioner align={align} sideOffset={resolvedSideOffset} className="z-100" anchor={context?.anchorElement}>
 				<Menu.Popup
-					ref={transformOriginRef}
+					ref={ref}
 					className={cn(
-						`z-50 flex max-h-(--available-height) min-h-[min(8rem,var(--available-height))] min-w-40 origin-(--transform-origin) flex-col overflow-hidden rounded-xl border-2 border-edge bg-popover p-1.5 text-popover-foreground shadow-md outline-hidden select-none`,
-						`data-closed:animate-popover-out data-open:animate-popover-in`,
-						`data-[side=bottom]:[--tw-enter-translate-y:-0.5rem] data-[side=left]:[--tw-enter-translate-x:0.5rem] data-[side=right]:[--tw-enter-translate-x:-0.5rem] data-[side=top]:[--tw-enter-translate-y:0.5rem]`,
+						`neo-popup-motion z-50 flex max-h-(--available-height) min-h-[min(8rem,var(--available-height))] min-w-40 flex-col overflow-hidden rounded-xl border-2 border-edge bg-popover p-1.5 text-popover-foreground shadow-md outline-hidden select-none`,
 						className,
 					)}
 					{...properties}

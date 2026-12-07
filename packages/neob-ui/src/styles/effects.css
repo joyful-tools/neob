@@ -1,3 +1,43 @@
+@utility neo-popup-motion {
+	transform-origin: var(--transform-origin, center);
+	opacity: 1;
+	transform: translate3d(0, 0, 0) scale(1);
+	transition-property: opacity, transform;
+	transition-duration: var(--duration-overlay-in);
+	transition-timing-function: var(--ease-overlay-in);
+
+	&[data-side='top'] {
+		--popup-offset-y: 10px;
+	}
+
+	&[data-side='bottom'] {
+		--popup-offset-y: -10px;
+	}
+
+	&[data-side='left'] {
+		--popup-offset-x: 10px;
+	}
+
+	&[data-side='right'] {
+		--popup-offset-x: -10px;
+	}
+
+	/* Base UI keeps closing popups mounted until these transitions finish. */
+	&[data-starting-style] {
+		opacity: 0;
+		transform: translate3d(var(--popup-offset-x), var(--popup-offset-y), 0) scale(0.9);
+	}
+
+	&[data-ending-style] {
+		pointer-events: none;
+		opacity: 0;
+		transform: translate3d(var(--popup-offset-x), var(--popup-offset-y), 0) scale(0.95);
+		transition-duration: var(--duration-overlay-out);
+		/* Keep movement and fade together so dismissal doesn't snap, then linger. */
+		transition-timing-function: var(--ease-overlay-out);
+	}
+}
+
 @utility appear {
 	opacity: 0;
 	position: relative;

@@ -210,9 +210,7 @@ function Content({
 					ref={ref}
 					aria-label={ariaLabel}
 					className={cn(
-						`flex max-h-[min(var(--available-height),24rem)] w-[max(var(--anchor-width),150px)] min-w-0 animate-popover-in flex-col overflow-hidden rounded-xl border-2 border-edge bg-white px-0 py-1.5 text-black shadow-sm outline-hidden select-none data-closed:hidden data-closed:animate-popover-out dark:bg-zinc dark:text-white`,
-						`origin-(--transform-origin)`,
-						`data-[side=bottom]:[--tw-enter-translate-y:-0.5rem] data-[side=left]:[--tw-enter-translate-x:0.5rem] data-[side=right]:[--tw-enter-translate-x:-0.5rem] data-[side=top]:[--tw-enter-translate-y:0.5rem]`,
+						`neo-popup-motion flex max-h-[min(var(--available-height),24rem)] w-[max(var(--anchor-width),150px)] min-w-0 flex-col overflow-hidden rounded-xl border-2 border-edge bg-white px-0 py-1.5 text-black shadow-sm outline-hidden select-none dark:bg-zinc dark:text-white`,
 						className,
 					)}
 					{...properties}

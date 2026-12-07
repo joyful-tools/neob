@@ -17,6 +17,7 @@ import {
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useDialogStackPresence } from '@/components/ui/dialog/dialog-stack';
 import { useDeferredOpen } from '@/hooks/use-deferred-open';
+import { useOverlayMotion } from '@/hooks/use-overlay-motion';
 import { useQueuedAction } from '@/hooks/use-queued-action';
 import { afterAction } from '@/lib/actions';
 import { cn } from '@/lib/utilities';
@@ -28,13 +29,6 @@ const CONTENT_CLASS_NAME = `
 	border-4 border-edge bg-white dark:bg-zinc p-6 dark:text-white
 	sm:max-w-lg
 `;
-
-const MOTION_VARIANTS = {
-	initial: { opacity: 0, scale: 0.9 },
-	animate: { opacity: 1, scale: 1 },
-	exit: { opacity: 0, scale: 0.95 },
-	transition: { duration: 0.15, ease: [0.34, 1.56, 0.64, 1] as const },
-} as const;
 
 const AlertDialogContext = createContext<{
 	open: boolean;
@@ -150,6 +144,7 @@ function AlertDialogTrigger({ children, asChild, ref, ...properties }: AlertDial
 /** Alert dialog content with animated overlay and panel. */
 function AlertDialogContent({ className, children, ref, onAnimationEnd, ...properties }: AlertDialogContentProperties) {
 	const context = useContext(AlertDialogContext);
+	const overlayMotion = useOverlayMotion();
 	if (!context) return null;
 	const { open, isPending, isTop, dialogOpen, onExitComplete } = context;
 
@@ -175,10 +170,7 @@ function AlertDialogContent({ className, children, ref, onAnimationEnd, ...prope
 									render={
 										<motion.div
 											className={cn(CONTENT_CLASS_NAME, 'pointer-events-auto', className)}
-											initial={MOTION_VARIANTS.initial}
-											animate={MOTION_VARIANTS.animate}
-											exit={MOTION_VARIANTS.exit}
-											transition={MOTION_VARIANTS.transition}
+											{...overlayMotion}
 											aria-busy={isPending || undefined}
 											data-pending={isPending ? '' : undefined}
 										/>
