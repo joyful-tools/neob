@@ -4,10 +4,6 @@ const standardButtonStyles = `
 	button-physical rounded-lg border-2 border-edge text-sm font-bold
 `;
 
-const raisedButtonStyles = `
-	[--button-rest-shadow-color:var(--shadow-cel-color-default)]
-`;
-
 const subtleButtonStyles = `
 	[--button-rest-shadow-color:transparent]
 	[--button-hover-shadow-color:var(--shadow-cel-color-default)]
@@ -31,12 +27,10 @@ export const buttonVariants = cva(
 			variant: {
 				default: `
 					${standardButtonStyles}
-					${raisedButtonStyles}
 					border-button-edge bg-button-face text-button-face-foreground
 				`,
 				danger: `
 					${standardButtonStyles}
-					${raisedButtonStyles}
 					border-button-edge bg-button-danger-face text-button-danger-foreground
 				`,
 				subtle: `
@@ -54,7 +48,6 @@ export const buttonVariants = cva(
 				// Dark variants for use on dark backgrounds (player pages)
 				'dark-default': `
 					${standardButtonStyles}
-					${raisedButtonStyles}
 					border-button-dark-edge bg-zinc text-white
 				`,
 				'dark-subtle': `

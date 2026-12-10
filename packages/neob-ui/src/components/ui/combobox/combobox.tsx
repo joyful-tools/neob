@@ -56,7 +56,7 @@ function getInputStyles(size: ComboboxSize, hasError: boolean, focusRingClass = 
 	return cn(
 		focusRingClass,
 		`isolate flex w-full items-center justify-between bg-field font-bold text-field-foreground outline-hidden transition-all duration-(--duration-control) ease-spring select-none disabled:cursor-not-allowed disabled:opacity-disabled`,
-		hasError ? 'neo-invalid' : 'border-edge dark:border-border',
+		hasError ? 'neo-invalid' : 'border-edge',
 		sizeClasses[size],
 	);
 }
@@ -411,7 +411,7 @@ function getChipsContainerStyles(size: ComboboxSize, hasError: boolean) {
 
 	return cn(
 		`neo-focus-ring-focus isolate flex w-full flex-col gap-1 bg-field font-bold text-field-foreground shadow-cel-inset-md outline-hidden transition-all duration-(--duration-control) ease-spring select-none disabled:cursor-not-allowed disabled:opacity-disabled`,
-		hasError ? 'neo-invalid' : 'border-edge dark:border-border',
+		hasError ? 'neo-invalid' : 'border-edge',
 		sizeClasses[size],
 	);
 }
@@ -604,7 +604,7 @@ function Input({ className, ref, 'aria-label': ariaLabel = 'Search options', ...
 			ref={ref}
 			aria-label={ariaLabel}
 			className={cn(
-				'neo-focus-ring-focus isolate mx-2 mt-1 mb-2 flex h-9 min-w-0 self-stretch overflow-hidden rounded-md border-2 border-edge bg-field px-3 py-1.5 text-sm font-medium text-field-foreground shadow-cel-inset-md outline-hidden dark:border-border',
+				'neo-focus-ring-focus isolate mx-2 mt-1 mb-2 flex h-9 min-w-0 self-stretch overflow-hidden rounded-md border-2 border-edge bg-field px-3 py-1.5 text-sm font-medium text-field-foreground shadow-cel-inset-md outline-hidden',
 				className,
 			)}
 			{...props}

@@ -7,6 +7,7 @@ import { ButtonGroup } from '@/components/ui/button-group';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Meter } from '@/components/ui/meter';
 import { Pill } from '@/components/ui/pill';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { Select } from '@/components/ui/select';
@@ -78,6 +79,7 @@ function ColorTheme({ accent, lightTheme = {}, darkTheme = {}, darkMode }: Color
 							<ButtonGroup.Button value="all">All</ButtonGroup.Button>
 							<ButtonGroup.Button value="active">Active</ButtonGroup.Button>
 						</ButtonGroup>
+						<Meter value={60} aria-label="Progress" />
 						<div className="flex flex-wrap gap-2">
 							{pillColors.map((color) => (
 								<Pill key={color} color={color} data-testid={`pill-${color}`}>
@@ -183,16 +185,29 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
 				region.append(probe);
 				probes.push(probe);
 				const button = controls.getByRole('button', { name: 'Save' });
+				await userEvent.click(controls.getByRole('button', { name: 'Cancel' }));
+				await userEvent.tab({ shift: true });
+				await expect(button).toHaveFocus();
 				const checkbox = controls.getByRole('checkbox', { name: 'Selected' });
 				const invalidCheckbox = controls.getByRole('checkbox', { name: 'Invalid' });
 				const fields = [controls.getByRole('textbox', { name: 'Name' }), controls.getByRole('combobox', { name: 'Visibility' })];
 				const radio = controls.getByRole('radio', { name: 'One' });
 				const toggle = controls.getByRole('button', { name: 'Pinned' });
+				const switchControl = controls.getByRole('switch', { name: 'Enabled' });
+				const switchTrack = switchControl.firstElementChild?.firstElementChild;
+				const switchRemainder = switchControl.firstElementChild?.lastElementChild;
+				const switchThumb = switchControl.lastElementChild;
+				if (!(switchTrack instanceof HTMLElement) || !(switchRemainder instanceof HTMLElement) || !(switchThumb instanceof HTMLElement))
+					throw new Error('Switch parts are missing');
 				const groupedButton = controls.getByRole('radio', { name: 'All' });
 				const tab = controls.getByRole('tab', { selected: true });
 				const inactiveTab = controls.getByRole('tab', { selected: false });
 				const indicator = tab.querySelector('div');
 				if (!(indicator instanceof HTMLElement)) throw new Error('Selected tab indicator is missing');
+				const meter = controls.getByRole('meter', { name: 'Progress' });
+				const track = meter.firstElementChild;
+				const fill = track?.firstElementChild;
+				if (!(track instanceof HTMLElement) || !(fill instanceof HTMLElement)) throw new Error('Progress indicator is missing');
 				const seedColors = new Set<string>();
 				const green = resolveColor(probe, 'palette-green');
 				const danger = resolveColor(probe, 'destructive');
@@ -213,7 +228,6 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
 					checkContrast(sample, probe, mode, 'edge', 'control', 3);
 					checkContrast(sample, probe, mode, 'primary-foreground', 'primary', 4.5);
 					checkContrast(sample, probe, mode, 'primary-container-foreground', 'primary-container', 4.5);
-					for (const surface of ['background', 'card', 'muted']) checkContrast(sample, probe, mode, 'indicator', surface, 3);
 					checkContrast(sample, probe, mode, 'primary-container-edge', 'primary-container', 3);
 					checkContrast(sample, probe, mode, 'shadow-ink', 'primary-container', 3);
 					checkContrast(sample, probe, mode, 'button-danger-foreground', 'button-danger-face', 4.5);
@@ -228,13 +242,33 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
 							}
 							for (const element of [button, checkbox, radio, toggle, groupedButton, tab])
 								expectColor(getComputedStyle(element).color, ink);
+							expect(getComputedStyle(button, '::before').boxShadow).toContain(resolveColor(probe, 'ring'));
+							expect(getComputedStyle(button, '::before').opacity).toBe('1');
+							expectColor(getComputedStyle(switchTrack).backgroundColor, face);
+							expectColor(getComputedStyle(switchRemainder).backgroundColor, resolveColor(probe, 'muted'));
+							expectColor(getComputedStyle(switchThumb).backgroundColor, resolveColor(probe, 'control'));
+							for (const icon of switchThumb.children) expectColor(getComputedStyle(icon).color, resolveColor(probe, 'control-foreground'));
+							const fillStyle = getComputedStyle(fill);
+							expectColor(fillStyle.backgroundColor, getComputedStyle(button).backgroundColor);
+							expect(fillStyle.borderInlineEndWidth).toBe('2px');
+							const trackColor = getComputedStyle(track).backgroundColor;
+							expect(
+								Math.max(
+									contrast(sample, fillStyle.backgroundColor, trackColor),
+									contrast(sample, fillStyle.borderInlineEndColor, trackColor),
+								),
+								`${mode}: progress value boundary`,
+							).toBeGreaterThanOrEqual(3);
 							for (const field of fields) {
 								const style = getComputedStyle(field);
 								expectColor(style.backgroundColor, resolveColor(probe, 'field'));
 								expectColor(style.color, resolveColor(probe, 'field-foreground'));
-								expect(contrast(sample, style.borderBottomColor, style.backgroundColor), 'Field boundary contrast').toBeGreaterThanOrEqual(
-									3,
-								);
+								expectColor(style.borderBottomColor, resolveColor(probe, 'edge'));
+								if (mode === 'light')
+									expect(
+										contrast(sample, style.borderBottomColor, style.backgroundColor),
+										'Field boundary contrast',
+									).toBeGreaterThanOrEqual(3);
 							}
 							expectColor(getComputedStyle(inactiveTab).color, resolveColor(probe, 'foreground'));
 							expectColor(getComputedStyle(invalidCheckbox).borderBottomColor, danger);

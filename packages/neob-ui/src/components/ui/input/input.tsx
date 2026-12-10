@@ -168,7 +168,7 @@ function InputRoot({
 				onBlur?.(event);
 			}}
 			className={cn(
-				`neo-focus-ring-focus isolate flex h-10 w-full overflow-hidden rounded-lg border-2 border-edge bg-field px-4 py-2 text-base font-medium text-ellipsis text-field-foreground shadow-cel-inset-md outline-hidden transition-all duration-(--duration-control) ease-spring file:border-0 file:bg-transparent file:text-sm file:font-bold file:text-foreground placeholder:text-ellipsis placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-disabled dark:border-border`,
+				`neo-focus-ring-focus isolate flex h-10 w-full overflow-hidden rounded-lg border-2 border-edge bg-field px-4 py-2 text-base font-medium text-ellipsis text-field-foreground shadow-cel-inset-md outline-hidden transition-all duration-(--duration-control) ease-spring file:border-0 file:bg-transparent file:text-sm file:font-bold file:text-foreground placeholder:text-ellipsis placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-disabled`,
 				isInvalid && 'neo-invalid',
 				className,
 			)}

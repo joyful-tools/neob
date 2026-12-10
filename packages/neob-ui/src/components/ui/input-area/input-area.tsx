@@ -86,7 +86,7 @@ export function InputArea({
 			className={cn(
 				hasFooter
 					? 'flex min-h-20 w-full resize-none border-0 bg-transparent px-4 py-2 text-base font-medium text-field-foreground outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed'
-					: 'neo-focus-ring-focus isolate flex min-h-20 w-full rounded-lg border-2 border-edge bg-field px-4 py-2 text-base font-medium text-field-foreground shadow-cel-inset-md outline-hidden transition-[color,background-color,border-color,text-decoration-color,fill,stroke,box-shadow] duration-(--duration-control) ease-spring placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-disabled dark:border-border',
+					: 'neo-focus-ring-focus isolate flex min-h-20 w-full rounded-lg border-2 border-edge bg-field px-4 py-2 text-base font-medium text-field-foreground shadow-cel-inset-md outline-hidden transition-[color,background-color,border-color,text-decoration-color,fill,stroke,box-shadow] duration-(--duration-control) ease-spring placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-disabled',
 				autoResize && 'h-full min-h-0 resize-none',
 				!hasFooter && isInvalid && 'neo-invalid',
 				className,
@@ -109,7 +109,7 @@ export function InputArea({
 	const control = hasFooter ? (
 		<div
 			className={cn(
-				'neo-focus-ring-focus isolate w-full overflow-hidden rounded-lg border-2 border-edge bg-field text-field-foreground shadow-cel-inset-md transition-[color,background-color,border-color,box-shadow] duration-(--duration-control) ease-spring dark:border-border',
+				'neo-focus-ring-focus isolate w-full overflow-hidden rounded-lg border-2 border-edge bg-field text-field-foreground shadow-cel-inset-md transition-[color,background-color,border-color,box-shadow] duration-(--duration-control) ease-spring',
 				isInvalid && 'neo-invalid',
 				properties.disabled && 'cursor-not-allowed opacity-disabled',
 			)}

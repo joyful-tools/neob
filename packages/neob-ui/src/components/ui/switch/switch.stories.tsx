@@ -1,6 +1,6 @@
 import { ComponentProps, useId, useState } from 'react';
 import { action } from 'storybook/actions';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { guardPlay } from '@/lib/storybook-interactions';
 
@@ -83,8 +83,26 @@ export const Colors: Story = {
 	),
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		const toggle = canvas.getByRole('switch', { name: 'gold' });
-		await expect(toggle).toBeChecked();
+		const root = canvasElement.ownerDocument.documentElement;
+		const initialDark = root.classList.contains('dark');
+		const probe = canvasElement.ownerDocument.createElement('span');
+		canvasElement.append(probe);
+		try {
+			for (const dark of [false, true]) {
+				root.classList.toggle('dark', dark);
+				for (const color of colors) {
+					const toggle = canvas.getByRole('switch', { name: color });
+					const track = toggle.firstElementChild?.firstElementChild;
+					if (!(track instanceof HTMLElement)) throw new Error('Switch track is missing');
+					probe.style.backgroundColor = `var(--palette-${color})`;
+					await expect(toggle).toBeChecked();
+					await waitFor(() => expect(getComputedStyle(track).backgroundColor).toBe(getComputedStyle(probe).backgroundColor));
+				}
+			}
+		} finally {
+			root.classList.toggle('dark', initialDark);
+			probe.remove();
+		}
 	}),
 };
 
@@ -125,7 +143,7 @@ export const ValidationError: Story = {
 
 		return (
 			<fieldset className="flex min-h-36 w-80 flex-col gap-4 border-0 p-0">
-				<legend className="mb-3 text-base/tight font-bold text-black dark:text-white">Notification channel</legend>
+				<legend className="mb-3 text-base/tight font-bold text-foreground">Notification channel</legend>
 				<Switch
 					{...arguments_}
 					label="Email notifications"
@@ -149,7 +167,7 @@ export const ValidationError: Story = {
 					aria-describedby={isInvalid ? errorId : undefined}
 				/>
 				{isInvalid && (
-					<span id={errorId} className="text-xs/normal font-bold text-red-dark dark:text-red-light">
+					<span id={errorId} className="text-xs/normal font-bold text-destructive">
 						Select exactly one notification channel.
 					</span>
 				)}
@@ -169,6 +187,29 @@ export const ValidationError: Story = {
 		await expect(emailToggle).toHaveAttribute('aria-invalid', 'true');
 		await expect(smsToggle).toHaveAttribute('aria-invalid', 'true');
 		await expect(canvas.getByText('Select exactly one notification channel.')).toBeInTheDocument();
+		const root = canvasElement.ownerDocument.documentElement;
+		const initialDark = root.classList.contains('dark');
+		const probe = canvasElement.ownerDocument.createElement('span');
+		probe.style.color = 'var(--control-foreground)';
+		probe.style.backgroundColor = 'var(--palette-cyan)';
+		canvasElement.append(probe);
+		try {
+			for (const dark of [false, true]) {
+				root.classList.toggle('dark', dark);
+				for (const toggle of [emailToggle, smsToggle]) {
+					const track = toggle.firstElementChild?.firstElementChild;
+					const thumb = toggle.lastElementChild;
+					if (!(track instanceof HTMLElement) || !(thumb instanceof HTMLElement)) throw new Error('Switch parts are missing');
+					await waitFor(() => {
+						expect(getComputedStyle(track).backgroundColor).toBe(getComputedStyle(probe).backgroundColor);
+						for (const icon of thumb.children) expect(getComputedStyle(icon).color).toBe(getComputedStyle(probe).color);
+					});
+				}
+			}
+		} finally {
+			root.classList.toggle('dark', initialDark);
+			probe.remove();
+		}
 	}),
 };
 

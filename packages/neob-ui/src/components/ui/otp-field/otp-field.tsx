@@ -58,7 +58,7 @@ interface InputProperties {
 }
 
 const INPUT_CLASS_NAME = `
-	aspect-square size-12 grow rounded-lg border-2 border-edge bg-field dark:border-border
+	aspect-square size-12 grow rounded-lg border-2 border-edge bg-field
 	text-center font-mono text-xl font-bold uppercase text-field-foreground
 	shadow-cel-inset transition-all duration-[var(--duration-control)] ease-spring
 	neo-focus-ring-focus isolate outline-hidden

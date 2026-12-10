@@ -21,8 +21,7 @@
 	);
 	--primary-container-foreground: oklch(from var(--neob-accent) 18% min(c, 0.018) h);
 	--primary-container-edge: var(--edge);
-	/* Unoutlined value indicators need more contrast on light surfaces than bordered fills. */
-	--indicator: light-dark(oklch(from var(--neob-accent) 56% min(c, 0.16) h), var(--primary-container));
+	--indicator: var(--primary-container);
 	--primary-soft: light-dark(oklch(from var(--neob-accent) 93% min(c, 0.025) h), oklch(from var(--neob-accent) 30% min(c, 0.025) h));
 	--button-face: var(--primary-container);
 	--button-face-foreground: var(--primary-container-foreground);

@@ -107,7 +107,7 @@ export function InputGroup({
 			<div
 				onClick={handleContainerClick}
 				className={cn(
-					`neo-focus-ring-focus isolate flex w-full items-center overflow-hidden rounded-lg border-2 border-edge bg-field font-medium text-field-foreground shadow-cel-inset-sm outline-hidden transition-all duration-(--duration-control) ease-spring dark:border-border`,
+					`neo-focus-ring-focus isolate flex w-full items-center overflow-hidden rounded-lg border-2 border-edge bg-field font-medium text-field-foreground shadow-cel-inset-sm outline-hidden transition-all duration-(--duration-control) ease-spring`,
 					size === 'sm' && 'h-8 px-2 text-sm',
 					size === 'default' && 'h-10 px-3.5 text-base',
 					size === 'lg' && 'h-12 px-4.5 text-lg',

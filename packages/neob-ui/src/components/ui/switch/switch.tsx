@@ -24,25 +24,24 @@ export interface SwitchProperties extends Omit<
 
 const VARIANT_TRACK_CLASSES = {
 	default: 'bg-primary-container',
-	cyan: 'bg-cyan dark:bg-cyan-light',
-	gold: 'bg-gold dark:bg-gold-light',
-	zinc: 'bg-zinc dark:bg-zinc-light',
-	coral: 'bg-coral dark:bg-coral-light',
-	blue: 'bg-blue dark:bg-blue-light',
-	purple: 'bg-purple dark:bg-purple-light',
-	pink: 'bg-pink dark:bg-pink-light',
-	yellow: 'bg-yellow dark:bg-yellow-light',
-	red: 'bg-red dark:bg-red-light',
-	green: 'bg-green dark:bg-green-light',
-	success: 'bg-green dark:bg-green-light',
-} as const;
+	cyan: 'bg-cyan',
+	gold: 'bg-gold',
+	zinc: 'bg-zinc',
+	coral: 'bg-coral',
+	blue: 'bg-blue',
+	purple: 'bg-purple',
+	pink: 'bg-pink',
+	yellow: 'bg-yellow',
+	red: 'bg-red',
+	green: 'bg-green',
+	success: 'bg-green',
+} satisfies Record<NonNullable<SwitchProperties['variant']>, string>;
 
 const SWITCH_ROOT_CLASSES = `
 	group peer relative isolate inline-flex h-6 w-11 shrink-0 cursor-pointer items-center
-	rounded-md border border-edge bg-muted/80 shadow-cel-inset-sm transition-all
+	rounded-md border border-edge bg-muted shadow-cel-inset-sm transition-all
 	duration-240 [transition-timing-function:cubic-bezier(0.2,1.15,0.3,1)] neo-focus-ring outline-hidden
 	disabled:cursor-not-allowed disabled:opacity-disabled
-	dark:bg-muted
 `;
 
 const SWITCH_THUMB_CLASSES = `
@@ -94,32 +93,15 @@ export function Switch({
 					className={cn(
 						'w-1/4 shrink-0 transition-[width,background-color] duration-240 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:w-3/4',
 						VARIANT_TRACK_CLASSES[variant],
-						isInvalid && 'bg-red-light dark:bg-red',
 					)}
 				/>
-				<span
-					className={cn(
-						'min-w-0 flex-1 bg-muted/80 transition-colors duration-240 ease-[cubic-bezier(0.2,1.15,0.3,1)] dark:bg-muted',
-						isInvalid && 'bg-red-light dark:bg-red',
-					)}
-				/>
+				<span className="min-w-0 flex-1 bg-muted transition-colors duration-240 ease-[cubic-bezier(0.2,1.15,0.3,1)]" />
 			</span>
 			<BaseSwitch.Thumb className={SWITCH_THUMB_CLASSES}>
-				<span
-					className={cn(
-						'absolute inset-0 flex scale-100 items-center justify-center text-control-foreground opacity-100 transition-all duration-120 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:scale-75 group-data-checked:opacity-0',
-						isInvalid && 'text-button-danger-foreground',
-					)}
-				>
+				<span className="absolute inset-0 flex scale-100 items-center justify-center text-control-foreground opacity-100 transition-all duration-120 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:scale-75 group-data-checked:opacity-0">
 					<XIcon className="size-3.5" weight="bold" />
 				</span>
-				<span
-					className={cn(
-						'absolute inset-0 flex scale-75 items-center justify-center opacity-0 transition-all duration-120 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:scale-100 group-data-checked:opacity-100',
-						'text-control-foreground',
-						isInvalid && 'text-button-danger-foreground',
-					)}
-				>
+				<span className="absolute inset-0 flex scale-75 items-center justify-center text-control-foreground opacity-0 transition-all duration-120 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:scale-100 group-data-checked:opacity-100">
 					<CheckIcon className="size-3.5" weight="bold" />
 				</span>
 			</BaseSwitch.Thumb>

@@ -128,8 +128,6 @@
 }
 
 @utility neo-focus-ring-* {
-	--color-ring: var(--ring);
-	--color-ring-offset: var(--ring-offset);
 	--focus-ring-inner-size-value: --value([length], integer, --default(var(--focus-ring-inner-size)));
 	--focus-ring-outer-size-value: --modifier([length], integer, --default(var(--focus-ring-outer-size)));
 	position: relative;
@@ -142,8 +140,8 @@
 		pointer-events: none;
 		z-index: -1;
 		box-shadow:
-			0 0 0 0 var(--color-ring-offset),
-			0 0 0 0 var(--color-ring);
+			0 0 0 0 var(--ring-offset),
+			0 0 0 0 var(--ring);
 		opacity: 0;
 		transition:
 			box-shadow var(--duration-focus-ring) var(--ease-spring),
@@ -152,15 +150,13 @@
 
 	&:focus-visible::before {
 		box-shadow:
-			0 0 0 var(--focus-ring-inner-size-value) var(--color-ring-offset),
-			0 0 0 var(--focus-ring-outer-size-value) var(--color-ring);
+			0 0 0 var(--focus-ring-inner-size-value) var(--ring-offset),
+			0 0 0 var(--focus-ring-outer-size-value) var(--ring);
 		opacity: 1;
 	}
 }
 
 @utility neo-focus-ring-focus-* {
-	--color-ring: var(--ring);
-	--color-ring-offset: var(--ring-offset);
 	--focus-ring-inner-size-value: --value([length], integer, --default(var(--focus-ring-inner-size)));
 	--focus-ring-outer-size-value: --modifier([length], integer, --default(var(--focus-ring-outer-size)));
 	position: relative;
@@ -168,8 +164,8 @@
 
 	&:focus,
 	&:focus-within {
-		--tw-ring-offset-shadow: 0 0 0 var(--focus-ring-inner-size-value) var(--color-ring-offset);
-		--tw-ring-shadow: 0 0 0 var(--focus-ring-outer-size-value) var(--color-ring);
+		--tw-ring-offset-shadow: 0 0 0 var(--focus-ring-inner-size-value) var(--ring-offset);
+		--tw-ring-shadow: 0 0 0 var(--focus-ring-outer-size-value) var(--ring);
 	}
 }
 

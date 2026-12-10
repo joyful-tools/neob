@@ -176,7 +176,7 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 				id={triggerId}
 				className={cn(
 					buttonVariants({ variant: null, size }),
-					'w-full justify-between border-2 border-edge bg-field font-bold text-field-foreground shadow-cel-inset-md transition-[background-color,border-color,box-shadow] duration-(--duration-control) ease-spring dark:border-border',
+					'w-full justify-between border-2 border-edge bg-field font-bold text-field-foreground shadow-cel-inset-md transition-[background-color,border-color,box-shadow] duration-(--duration-control) ease-spring',
 					size === 'default' && 'rounded-lg',
 					isInvalid && 'neo-invalid',
 					className,
