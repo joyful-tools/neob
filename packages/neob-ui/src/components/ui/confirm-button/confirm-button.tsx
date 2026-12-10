@@ -312,7 +312,7 @@ export function ConfirmButton({
 							initialFocus={cancelButtonRef}
 							finalFocus={false}
 							className={cn(
-								`relative flex max-h-[min(var(--available-height),calc(100vh-1rem))] max-w-[min(24rem,calc(100vw-1rem))] min-w-[min(14rem,calc(100vw-1rem))] flex-col items-center overflow-hidden rounded-xl border-2 border-edge bg-white p-3 wrap-anywhere text-black shadow-md outline-hidden dark:bg-zinc dark:text-white`,
+								`relative flex max-h-[min(var(--available-height),calc(100vh-1rem))] max-w-[min(24rem,calc(100vw-1rem))] min-w-[min(14rem,calc(100vw-1rem))] flex-col items-center overflow-hidden rounded-xl border-2 border-edge bg-popover p-3 wrap-anywhere text-popover-foreground shadow-md outline-hidden`,
 							)}
 							role="dialog"
 							aria-labelledby={titleId}
@@ -336,7 +336,7 @@ export function ConfirmButton({
 								transition={{ duration: closing ? contentExitDuration : 0.18, ease: 'easeOut' }}
 								className="flex w-full flex-col items-center"
 							>
-								<Popover.Title id={titleId} className="w-full text-center text-sm font-bold text-black dark:text-white">
+								<Popover.Title id={titleId} className="w-full text-center text-sm font-bold text-popover-foreground">
 									{title}
 								</Popover.Title>
 								{description && (

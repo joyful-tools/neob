@@ -39,7 +39,7 @@ export interface TableCellProperties extends TdHTMLAttributes<HTMLTableCellEleme
 function TableRoot({ className, children, edgeFade = true, ref, ...properties }: TableProperties) {
 	const edgeFadeRef = useEdgeFade<HTMLDivElement>({ axis: 'x', enabled: edgeFade });
 	return (
-		<div className="w-full overflow-hidden rounded-lg border-2 border-edge shadow-cel-sm">
+		<div className="w-full overflow-hidden rounded-lg border-2 border-edge bg-card text-card-foreground shadow-cel-sm">
 			<div
 				ref={edgeFadeRef}
 				tabIndex={0}
@@ -58,12 +58,9 @@ TableRoot.displayName = 'Table';
 
 /**
  * Table header container (thead).
- * Uses high-contrast black/white fill.
  */
 function TableHeader({ className, ref, ...properties }: TableHeaderProperties) {
-	return (
-		<thead ref={ref} className={cn('border-b-2 border-edge bg-black text-white dark:bg-zinc dark:text-white', className)} {...properties} />
-	);
+	return <thead ref={ref} className={cn('border-b-2 border-edge bg-muted text-foreground', className)} {...properties} />;
 }
 TableHeader.displayName = 'Table.Header';
 
@@ -87,7 +84,7 @@ TableFooter.displayName = 'Table.Footer';
  * Table row (tr).
  */
 function TableRow({ className, ref, ...properties }: TableRowProperties) {
-	return <tr ref={ref} className={cn(`border-b-2 border-edge/10`, className)} {...properties} />;
+	return <tr ref={ref} className={cn(`border-b border-border/30`, className)} {...properties} />;
 }
 TableRow.displayName = 'Table.Row';
 
@@ -98,7 +95,7 @@ function TableHead({ className, ref, ...properties }: TableHeadProperties) {
 	return (
 		<th
 			ref={ref}
-			className={cn('h-10 px-4 text-left align-middle font-display text-sm font-black tracking-wider text-white uppercase', className)}
+			className={cn('h-10 px-4 text-left align-middle font-display text-sm font-black tracking-wider text-foreground uppercase', className)}
 			{...properties}
 		/>
 	);
@@ -109,7 +106,7 @@ TableHead.displayName = 'Table.Head';
  * Standard cell (td).
  */
 function TableCell({ className, ref, ...properties }: TableCellProperties) {
-	return <td ref={ref} className={cn('p-4 align-middle font-medium text-black dark:text-white', className)} {...properties} />;
+	return <td ref={ref} className={cn('p-4 align-middle font-medium text-card-foreground', className)} {...properties} />;
 }
 TableCell.displayName = 'Table.Cell';
 

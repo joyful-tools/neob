@@ -26,7 +26,7 @@ import type { Action } from '@/lib/actions';
 
 const CONTENT_CLASS_NAME = `
 	relative grid w-full max-w-[calc(100vw-2rem)] gap-4 rounded-xl
-	border-4 border-edge bg-white dark:bg-zinc p-6 dark:text-white
+	border-4 border-edge bg-popover p-6 text-popover-foreground
 	sm:max-w-lg
 `;
 
@@ -210,11 +210,7 @@ AlertDialogTitle.displayName = 'AlertDialog.Title';
 /** Alert dialog description text. */
 function AlertDialogDescription({ className, ref, ...properties }: AlertDialogDescriptionProperties) {
 	return (
-		<AlertDialogPrimitive.Description
-			ref={ref}
-			className={cn('text-base font-medium text-black dark:text-white/80', className)}
-			{...properties}
-		/>
+		<AlertDialogPrimitive.Description ref={ref} className={cn('text-base font-medium text-muted-foreground', className)} {...properties} />
 	);
 }
 AlertDialogDescription.displayName = 'AlertDialog.Description';

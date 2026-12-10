@@ -30,12 +30,9 @@ export function Meter({
 			aria-labelledby={ariaLabelledby}
 		>
 			<BaseMeter.Track
-				className={cn(
-					`h-4 w-full overflow-hidden rounded-full border-2 border-edge bg-white shadow-cel-inset-sm dark:bg-zinc`,
-					trackClassName,
-				)}
+				className={cn(`h-4 w-full overflow-hidden rounded-full border-2 border-edge bg-card shadow-cel-inset-sm`, trackClassName)}
 			>
-				<BaseMeter.Indicator className={cn('h-full bg-cyan transition-all duration-300 ease-out', indicatorClassName)} />
+				<BaseMeter.Indicator className={cn('h-full bg-indicator transition-all duration-300 ease-out', indicatorClassName)} />
 			</BaseMeter.Track>
 		</BaseMeter.Root>
 	);

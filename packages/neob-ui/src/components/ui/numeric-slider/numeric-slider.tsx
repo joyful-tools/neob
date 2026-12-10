@@ -175,8 +175,8 @@ export function NumericSlider({
 			onKeyDown={handleKeyDown}
 			style={{ touchAction: 'none' }}
 			className={cn(
-				`flex size-8 cursor-ns-resize items-center justify-center text-black/40 transition-all duration-75 select-none hover:scale-110 hover:text-black dark:text-white/40 dark:hover:text-white`,
-				pointerLockActive && 'scale-110 text-cyan dark:text-cyan-light',
+				`flex size-8 cursor-ns-resize items-center justify-center text-muted-foreground transition-all duration-75 select-none hover:scale-110 hover:text-foreground`,
+				pointerLockActive && 'scale-110 text-primary hover:text-primary',
 				disabled && 'cursor-not-allowed opacity-50',
 				className,
 			)}

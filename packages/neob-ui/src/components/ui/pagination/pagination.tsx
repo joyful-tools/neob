@@ -127,14 +127,14 @@ function PaginationPageSize({
 			aria-busy={isPending || undefined}
 			data-pending={isPending ? '' : undefined}
 		>
-			{label && <span className="text-sm font-bold text-black dark:text-white">{label}</span>}
+			{label && <span className="text-sm font-bold text-foreground">{label}</span>}
 			<div className="p-1">
 				<Select
 					value={String(optimisticValue)}
 					action={(nextValue) => runAction(Number(nextValue))}
 					aria-label={labels.pageSize}
 					size="sm"
-					className="h-7 gap-1 border-2 border-edge px-2 text-xs font-black dark:border-edge [&_svg]:size-3 [&>span:last-child]:ml-0"
+					className="h-7 gap-1 border-2 border-edge px-2 text-xs font-black dark:border-border [&_svg]:size-3 [&>span:last-child]:ml-0"
 					containerClassName="p-1"
 				>
 					{options.map((size) => (
@@ -240,7 +240,7 @@ function PaginationControls({ controls = 'full', pageSelector = 'input', classNa
 							</Select>
 						</div>
 					) : (
-						<div className="neo-focus-ring-focus isolate -ml-0.5 flex h-7 items-center justify-center rounded-none border-2 border-edge bg-white shadow-cel-sm outline-hidden transition-all duration-(--duration-control) ease-spring select-none focus-within:z-10 dark:border-edge dark:bg-zinc">
+						<div className="neo-focus-ring-focus isolate -ml-0.5 flex h-7 items-center justify-center rounded-none border-2 border-edge bg-field text-field-foreground shadow-cel-inset-sm outline-hidden transition-all duration-(--duration-control) ease-spring select-none focus-within:z-10 dark:border-border">
 							<input
 								type="number"
 								data-neo-number-input=""

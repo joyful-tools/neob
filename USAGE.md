@@ -67,7 +67,7 @@ In this library's own `packages/neob-ui/src/index.css`:
 ```css
 @import 'tailwindcss';          /* 1st */
 @source './**/*.{ts,tsx}';      /* 2nd — scan source for class names */
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 @theme { … }                    /* token + utility registration */
 ```
 
@@ -90,11 +90,10 @@ tree-shaking-safe.
 Dark mode is driven by the `dark` custom variant:
 
 ```css
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 ```
 
-It only activates for elements **inside** an ancestor carrying the `.dark`
-class. Toggling is manual (`README.md`):
+It activates on `.dark` and its descendants. Toggling is manual (`README.md`):
 
 ```js
 document.documentElement.classList.add('dark');
@@ -102,12 +101,12 @@ document.documentElement.classList.add('dark');
 
 Consequences:
 
-- Always pair a color with its dark counterpart in component classes
-  (`bg-white dark:bg-zinc`, `text-black dark:text-white`). Look at any
-  existing component — this pairing is universal.
-- Color tokens resolve through an HSL var indirection. `@theme` maps
-  `--color-background: hsl(var(--background))`, and `@layer base` redefines
-  the raw `--background` (and friends) under `:root` vs `.dark`.
+- Prefer semantic pairs such as `bg-card text-card-foreground`.
+  The tokens use OKLCH and `light-dark()` so they
+  follow `.dark` without a second set of classes. Use named colors when the
+  hue itself matters.
+- Set `--neob-accent` on `:root` to change actions, selection, and focus.
+  See the [package theming guide](./packages/neob-ui/README.md#set-your-brand-color).
 - **Never** use raw Tailwind color shades (`bg-blue-500`, `text-gray-900`).
   Use curated tokens (`bg-blue`, `bg-zinc`, `text-muted-foreground`). This
   is enforced by review and by `AGENTS.md`.
@@ -302,8 +301,7 @@ hover styles on touch devices that lack real hover.
 
 - [ ] Read the component's `*.stories.tsx` and source this session
 - [ ] Used the barrel `index.ts` to locate exports (not a dist grep)
-- [ ] Colors are curated tokens, each paired with a `dark:` variant — no raw
-      Tailwind shades
+- [ ] Colors use semantic pairs or curated palette tokens — no raw Tailwind shades
 - [ ] Conditional classes go through `cn(...)`
 - [ ] Compound parts imported via the parent namespace (`Tabs.List`, not
       `TabsList`)

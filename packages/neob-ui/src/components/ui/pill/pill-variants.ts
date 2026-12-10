@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority';
 
 export const pillVariants = cva(
 	`
-		inline-flex shrink-0 items-center justify-center
+		inline-flex shrink-0 items-center justify-center border-2 border-edge
 		leading-none font-medium select-none
 	`,
 	{
@@ -19,17 +19,17 @@ export const pillVariants = cva(
 				sm: 'rounded-sm',
 			},
 			color: {
-				default: 'bg-muted text-muted-foreground',
-				cyan: 'bg-cyan/15 text-cyan-darkest dark:bg-cyan/20 dark:text-cyan-light',
-				gold: 'bg-gold/15 text-gold-darkest dark:bg-gold/20 dark:text-gold-light',
-				red: 'bg-red/15 text-red-darkest dark:bg-red/20 dark:text-red-light',
-				green: 'bg-green/15 text-green-darkest dark:bg-green/20 dark:text-green-light',
-				blue: 'bg-blue/15 text-blue-darkest dark:bg-blue/20 dark:text-blue-light',
-				purple: 'bg-purple/15 text-purple-darkest dark:bg-purple/20 dark:text-purple-light',
-				pink: 'bg-pink/15 text-pink-darkest dark:bg-pink/20 dark:text-pink-light',
-				yellow: 'bg-yellow/15 text-yellow-darkest dark:bg-yellow/20 dark:text-yellow-light',
-				zinc: 'bg-zinc/15 text-zinc-darkest dark:bg-zinc/30 dark:text-zinc-lightest',
-				white: 'bg-white/90 text-black',
+				default: 'bg-control text-control-foreground',
+				cyan: 'bg-cyan text-cyan-darkest',
+				gold: 'bg-gold text-gold-darkest',
+				red: 'bg-red text-red-darkest',
+				green: 'bg-green text-green-darkest',
+				blue: 'bg-blue text-blue-darkest',
+				purple: 'bg-purple text-purple-darkest',
+				pink: 'bg-pink text-pink-darkest',
+				yellow: 'bg-yellow text-yellow-darkest',
+				zinc: 'bg-control text-control-foreground',
+				white: 'border-button-edge bg-white text-black',
 			},
 		},
 		defaultVariants: {

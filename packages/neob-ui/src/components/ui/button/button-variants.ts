@@ -32,17 +32,17 @@ export const buttonVariants = cva(
 				default: `
 					${standardButtonStyles}
 					${raisedButtonStyles}
-					bg-primary-foreground text-primary
+					border-button-edge bg-button-face text-button-face-foreground
 				`,
 				danger: `
 					${standardButtonStyles}
 					${raisedButtonStyles}
-					bg-red text-black dark:bg-red-dark dark:text-white
+					border-button-edge bg-button-danger-face text-button-danger-foreground
 				`,
 				subtle: `
 					${standardButtonStyles}
 					${subtleButtonStyles}
-					bg-primary-foreground text-primary
+					bg-control text-control-foreground
 				`,
 				ghost: `
 					${standardButtonStyles}
@@ -55,12 +55,12 @@ export const buttonVariants = cva(
 				'dark-default': `
 					${standardButtonStyles}
 					${raisedButtonStyles}
-					bg-zinc text-white
+					border-button-dark-edge bg-zinc text-white
 				`,
 				'dark-subtle': `
 					${standardButtonStyles}
 					${subtleButtonStyles}
-					bg-black text-white
+					border-button-dark-edge bg-black text-white
 				`,
 				'dark-ghost': `
 					${standardButtonStyles}
@@ -69,16 +69,16 @@ export const buttonVariants = cva(
 				`,
 			},
 			color: {
-				cyan: 'bg-cyan text-black dark:bg-cyan-dark dark:text-white',
-				gold: 'bg-gold text-black dark:bg-gold-dark dark:text-white',
-				zinc: 'bg-zinc text-white dark:bg-zinc-dark',
-				coral: 'bg-coral text-black dark:bg-coral-dark dark:text-white',
-				blue: 'bg-blue text-black dark:bg-blue-dark dark:text-white',
-				purple: 'bg-purple text-black dark:bg-purple-dark dark:text-white',
-				pink: 'bg-pink text-black dark:bg-pink-dark dark:text-white',
-				yellow: 'bg-yellow text-black dark:bg-yellow-dark dark:text-white',
-				red: 'bg-red text-black dark:bg-red-dark dark:text-white',
-				green: 'bg-green text-black dark:bg-green-dark dark:text-white',
+				cyan: 'bg-cyan text-black',
+				gold: 'bg-gold text-black',
+				zinc: 'bg-zinc text-white',
+				coral: 'bg-coral text-black',
+				blue: 'bg-blue text-black',
+				purple: 'bg-purple text-black',
+				pink: 'bg-pink text-black',
+				yellow: 'bg-yellow text-black',
+				red: 'bg-red text-black',
+				green: 'bg-green text-black',
 			},
 			size: {
 				default: 'h-10 px-4 py-2',
@@ -89,6 +89,16 @@ export const buttonVariants = cva(
 			},
 		},
 		compoundVariants: [
+			{
+				variant: ['default', 'subtle', 'danger', 'dark-default', 'dark-subtle'],
+				color: ['cyan', 'gold', 'coral', 'blue', 'purple', 'pink', 'yellow', 'red', 'green'],
+				class: 'border-button-edge',
+			},
+			{
+				variant: ['default', 'subtle', 'danger', 'dark-default', 'dark-subtle'],
+				color: 'zinc',
+				class: 'border-button-dark-edge',
+			},
 			// Link variant should have no padding/height - it's inline text
 			{
 				variant: 'link',

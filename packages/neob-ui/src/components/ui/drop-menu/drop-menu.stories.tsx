@@ -1,3 +1,4 @@
+import { MotionGlobalConfig } from 'motion/react';
 import { action } from 'storybook/actions';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
@@ -9,7 +10,7 @@ import { DropMenu, DropMenuItem } from './drop-menu';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 /**
- * DropMenu renders an animated dropdown container with staggered children scale-in and scaleFly-out transitions.
+ * DropMenu items scale in one by one and fade out together.
  */
 const meta = {
 	title: 'Experiments/DropMenu',
@@ -53,7 +54,7 @@ export const Default: Story = {
 		await userEvent.click(canvas.getByRole('button', { name: 'Open Menu' }));
 		const body = within(document.body);
 		await waitFor(() => expect(body.getByRole('menu')).toBeVisible());
-		await expect(body.getByRole('menuitem', { name: 'Hello 0' })).toBeVisible();
+		await waitFor(() => expect(body.getByRole('menuitem', { name: 'Hello 0' })).toBeVisible());
 		await userEvent.hover(canvas.getByRole('button', { name: 'Open Menu' }));
 		await expect(body.getByRole('menu')).toBeVisible();
 	}),
@@ -61,12 +62,50 @@ export const Default: Story = {
 
 export const OpenCloseTransitions: Story = {
 	...Default,
+	beforeEach: () => {
+		if (!('__vitest_browser__' in globalThis)) return;
+		const matchMedia = globalThis.matchMedia;
+		const skipAnimations = MotionGlobalConfig.skipAnimations;
+		MotionGlobalConfig.skipAnimations = false;
+		globalThis.matchMedia = (query: string) =>
+			matchMedia.call(globalThis, query === '(prefers-reduced-motion: reduce)' ? 'not all' : query);
+		return () => {
+			globalThis.matchMedia = matchMedia;
+			MotionGlobalConfig.skipAnimations = skipAnimations;
+		};
+	},
 	play: guardPlay(async ({ canvasElement }) => {
 		const trigger = within(canvasElement).getByRole('button', { name: 'Open Menu' });
 		const body = within(document.body);
-		await userEvent.click(trigger);
-		const menu = await body.findByRole('menu');
-		await waitFor(() => expect(getComputedStyle(menu).opacity).toBe('1'));
+		const openMenu = async () => {
+			await userEvent.click(trigger);
+			const menu = await body.findByRole('menu');
+			if (!globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				const items = within(menu).getAllByRole('menuitem');
+				const entrances = await waitFor(() =>
+					items.map((item, index) => {
+						const wrapper = item.parentElement;
+						const scale = wrapper
+							?.getAnimations()
+							.find(({ effect }) => effect instanceof KeyframeEffect && effect.getKeyframes().some((frame) => 'transform' in frame));
+						if (!wrapper || !scale) throw new Error(`Expected a scale entrance on item ${index}`);
+						expect(scale.effect?.getTiming()).toMatchObject({ delay: index * 60, duration: 300 });
+						return { wrapper, scale };
+					}),
+				);
+				expect(menu.getAnimations()).toHaveLength(0);
+				const { wrapper, scale } = entrances[0];
+				scale.pause();
+				scale.currentTime = 0;
+				expect(new DOMMatrixReadOnly(getComputedStyle(wrapper).transform).a).toBeCloseTo(0);
+				scale.currentTime = 180;
+				expect(new DOMMatrixReadOnly(getComputedStyle(wrapper).transform).a).toBeCloseTo(1.1);
+				scale.finish();
+				await Promise.all(menu.getAnimations({ subtree: true }).map((animation) => animation.finished));
+			}
+			return menu;
+		};
+		const menu = await openMenu();
 
 		fireEvent.keyDown(menu, { key: 'Escape' });
 		await waitFor(() => expect(menu).toHaveAttribute('data-ending-style'));
@@ -74,8 +113,7 @@ export const OpenCloseTransitions: Story = {
 		expect(getComputedStyle(menu).opacity).toBe('1');
 		await waitFor(() => expect(menu).not.toBeVisible());
 
-		await userEvent.click(trigger);
-		await waitFor(() => expect(body.getByRole('menuitem', { name: 'Hello 0' })).toBeVisible());
+		await openMenu();
 	}),
 };
 

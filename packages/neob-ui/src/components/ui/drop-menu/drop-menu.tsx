@@ -45,22 +45,16 @@ const DropMenuContext = createContext<{
 	readonly prefersReducedMotion: boolean;
 } | null>(null);
 
+const backOut: [number, number, number, number] = [1 / 3, 1.5672, 2 / 3, 1];
+
 const itemVariants: Variants = {
-	hidden: { scale: 0.9, opacity: 0, y: -6 },
 	show: {
-		scale: 1,
-		opacity: 1,
-		y: 0,
-		transition: {
-			type: 'spring',
-			duration: 0.4,
-			bounce: 0.18,
-			opacity: { duration: 0.2 },
-		},
+		transform: ['scale(0)', 'scale(1)'],
+		opacity: [0, 1],
+		transition: { type: 'tween', duration: 0.3, ease: backOut },
 	},
 	exit: {
-		scale: 1,
-		y: 0,
+		transform: 'scale(1)',
 		opacity: 0,
 		transition: {
 			duration: 0.16,
@@ -70,9 +64,8 @@ const itemVariants: Variants = {
 };
 
 const reducedItemVariants: Variants = {
-	hidden: { opacity: 0, scale: 1, y: 0, transition: { duration: 0 } },
-	show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0 } },
-	exit: { opacity: 0, scale: 1, y: 0, transition: { duration: 0 } },
+	show: { opacity: 1, transform: 'none', transition: { duration: 0 } },
+	exit: { opacity: 0, transform: 'none', transition: { duration: 0 } },
 };
 
 /**
@@ -85,11 +78,10 @@ export function DropMenu({ trigger, children, className, edgeFade = true }: Drop
 	const [isOpen, setIsOpen] = useState(false);
 	const [anchorElement, setAnchorElement] = useState<HTMLButtonElement | null>(null);
 	const containerVariants: Variants = {
-		hidden: {},
 		show: {
 			transition: {
 				// Bound the total stagger so long menus remain immediately usable.
-				delayChildren: (index: number, total: number) => (prefersReducedMotion ? 0 : index * Math.min(0.04, 0.12 / Math.max(total - 1, 1))),
+				delayChildren: (index: number, total: number) => (prefersReducedMotion ? 0 : index * Math.min(0.06, 0.3 / Math.max(total - 1, 1))),
 			},
 		},
 		exit: {},
@@ -117,10 +109,11 @@ export function DropMenu({ trigger, children, className, edgeFade = true }: Drop
 						<Menu.Popup
 							ref={edgeFadeRef}
 							role="menu"
-							render={<motion.div variants={containerVariants} initial="hidden" animate={isOpen ? 'show' : 'exit'} />}
+							render={<motion.div variants={containerVariants} initial={false} animate={isOpen ? 'show' : 'exit'} />}
 							className={cn(
+								'max-h-(--available-height) min-h-[min(8rem,var(--available-height))] min-w-44 scroll-py-2 overflow-y-auto overscroll-contain outline-hidden select-none',
 								// Items own the exit fade; fading their parent as well compounds opacity.
-								'neo-popup-motion max-h-(--available-height) min-h-[min(8rem,var(--available-height))] min-w-44 scroll-py-2 overflow-y-auto overscroll-contain outline-hidden select-none data-ending-style:opacity-100',
+								!isOpen && 'neo-popup-motion data-ending-style:opacity-100',
 								edgeFade && 'edge-fade-y',
 								className,
 							)}
@@ -160,7 +153,7 @@ export function DropMenuItem({ children, action, className }: DropMenuItemProper
 						variant="default"
 						size="sm"
 						className={cn(
-							'w-full bg-white px-4 py-2 font-mono font-black text-black hover:bg-yellow focus-visible:bg-yellow dark:bg-zinc dark:text-white dark:hover:text-black dark:focus-visible:text-black',
+							'w-full border-edge bg-popover px-4 py-2 font-mono font-black text-popover-foreground hover:bg-primary-soft hover:text-primary focus-visible:bg-primary-soft focus-visible:text-primary',
 							className,
 						)}
 					/>

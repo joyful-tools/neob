@@ -1,0 +1,320 @@
+/* eslint better-tailwindcss/no-unknown-classes: ["error", { "ignore": ["^neo-theme-root$"] }] -- Theme boundaries are base selectors. */
+import { useRef } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+import { Card } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Pill } from '@/components/ui/pill';
+import { RadioGroup } from '@/components/ui/radio-group';
+import { Select } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Tabs } from '@/components/ui/tabs';
+import { Toggle } from '@/components/ui/toggle';
+import { guardPlay } from '@/lib/storybook-interactions';
+
+import { colorChannels, contrast } from '../../../../.storybook/color-contrast';
+
+import type { PillProperties } from '@/components/ui/pill';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { CSSProperties } from 'react';
+
+const pillColors = ['default', 'cyan', 'gold', 'red', 'green', 'blue', 'purple', 'pink', 'yellow', 'zinc', 'white'] satisfies NonNullable<
+	PillProperties['color']
+>[];
+
+type ThemeOverrides = Partial<Record<`--${string}`, string>>;
+
+interface ColorThemeProperties {
+	readonly accent?: string;
+	readonly lightTheme?: ThemeOverrides;
+	readonly darkTheme?: ThemeOverrides;
+}
+
+function ColorTheme({ accent, lightTheme = {}, darkTheme = {}, darkMode }: ColorThemeProperties & { readonly darkMode: boolean }) {
+	const themeScopeRef = useRef<HTMLDivElement>(null);
+	const themeStyle: CSSProperties & ThemeOverrides = {
+		'--neob-accent': accent || undefined,
+		...(darkMode ? darkTheme : lightTheme),
+	};
+	return (
+		<div
+			ref={themeScopeRef}
+			data-testid="theme-scope"
+			className="neo-theme-root min-h-dvh bg-background p-6 text-foreground"
+			style={themeStyle}
+		>
+			<section aria-label="Theme components" className="mx-auto max-w-3xl">
+				<Card>
+					<Card.Content className="space-y-6 pt-6">
+						<div className="flex flex-wrap gap-3">
+							<Button>Save</Button>
+							<Button variant="subtle">Cancel</Button>
+							<Button variant="danger">Delete</Button>
+							<Button variant="link">Learn more</Button>
+						</div>
+						<Tabs defaultValue="general">
+							<Tabs.List aria-label="Sections">
+								<Tabs.Trigger value="general">General</Tabs.Trigger>
+								<Tabs.Trigger value="members">Members</Tabs.Trigger>
+							</Tabs.List>
+						</Tabs>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<Input label="Name" placeholder="Enter a name" />
+							<Select label="Visibility" defaultValue="team" container={themeScopeRef} items={{ team: 'Team only', public: 'Public' }} />
+						</div>
+						<div className="flex flex-wrap items-center gap-5">
+							<Checkbox label="Selected" defaultChecked />
+							<Checkbox label="Invalid" error="This option is unavailable." defaultChecked />
+							<Switch label="Enabled" defaultChecked />
+							<Toggle defaultPressed>Pinned</Toggle>
+							<RadioGroup defaultValue="one" aria-label="Choice">
+								<RadioGroup.Item value="one" aria-label="One" />
+							</RadioGroup>
+						</div>
+						<ButtonGroup defaultValue="all" aria-label="Filter">
+							<ButtonGroup.Button value="all">All</ButtonGroup.Button>
+							<ButtonGroup.Button value="active">Active</ButtonGroup.Button>
+						</ButtonGroup>
+						<div className="flex flex-wrap gap-2">
+							{pillColors.map((color) => (
+								<Pill key={color} color={color} data-testid={`pill-${color}`}>
+									{color}
+								</Pill>
+							))}
+						</div>
+					</Card.Content>
+				</Card>
+			</section>
+		</div>
+	);
+}
+ColorTheme.displayName = 'ColorTheme';
+
+const meta = {
+	title: 'Compositions/Color Theme',
+	args: { accent: '', lightTheme: {}, darkTheme: {} },
+	argTypes: {
+		accent: {
+			name: 'Accent override',
+			control: 'color',
+			description: 'Sets --neob-accent. Leave unset to use the library default.',
+		},
+		lightTheme: {
+			name: 'Light theme overrides',
+			control: 'object',
+			description:
+				'CSS variables for light mode, for example { "--control": "oklch(95% 0.02 85)", "--control-foreground": "oklch(23% 0.01 85)" }.',
+		},
+		darkTheme: {
+			name: 'Dark theme overrides',
+			control: 'object',
+			description: 'CSS variables for dark mode. All semantic roles and --palette-* colors can be overridden.',
+		},
+	},
+	render: (args, context) => <ColorTheme {...args} darkMode={context.globals.theme === 'dark'} />,
+} satisfies Meta<ColorThemeProperties>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+function resolveColor(probe: HTMLElement, token: string) {
+	probe.style.color = `var(--${token})`;
+	return getComputedStyle(probe).color;
+}
+
+function oklchHue(color: string) {
+	return Number.parseFloat(color.split(' ')[2]);
+}
+
+function solidShadowColor(sample: CanvasRenderingContext2D, shadow: string) {
+	const colors = shadow.match(/(?:oklch|oklab|rgba?|color)\([^)]*\)/g) ?? [];
+	const color = colors.find((value) => colorChannels(sample, value)[3] > 0);
+	if (!color) throw new Error('Solid control shadow is missing');
+	return color;
+}
+
+function checkContrast(sample: CanvasRenderingContext2D, probe: HTMLElement, mode: string, ink: string, surface: string, minimum: number) {
+	expect(contrast(sample, resolveColor(probe, ink), resolveColor(probe, surface)), `${mode}: ${ink} on ${surface}`).toBeGreaterThanOrEqual(
+		minimum,
+	);
+}
+
+const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
+	const canvas = within(canvasElement);
+	await userEvent.tab();
+	const firstButton = canvas.getByRole('button', { name: 'Save' });
+	await expect(firstButton).toHaveFocus();
+	expect(firstButton.matches(':focus-visible')).toBe(true);
+	const scope = canvas.getByTestId('theme-scope');
+	const ownerDocument = canvasElement.ownerDocument;
+	const root = ownerDocument.documentElement;
+	const initialDark = root.classList.contains('dark');
+	const sample = ownerDocument.createElement('canvas').getContext('2d', { willReadFrequently: true });
+	if (!sample) throw new Error('Cannot sample rendered theme colors');
+	const expectColor = (actual: string, expected: string) => {
+		const channels = colorChannels(sample, actual);
+		for (const [index, channel] of colorChannels(sample, expected).entries())
+			expect(Math.abs(channels[index] - channel)).toBeLessThanOrEqual(1);
+	};
+	const probes: HTMLElement[] = [];
+	const initialAccent = scope.style.getPropertyValue('--neob-accent');
+	const seeds = [
+		'oklch(62% 0.1 245)',
+		'oklch(75% 0.12 195)',
+		'oklch(68% 0.15 245)',
+		'oklch(72% 0.15 30)',
+		'#ffff00',
+		'#00ff00',
+		'#0000ff',
+		'#ff00ff',
+		'#808080',
+		'#000000',
+		'#ffffff',
+	];
+	try {
+		for (const mode of ['light', 'dark']) {
+			root.classList.toggle('dark', mode === 'dark');
+			for (const region of canvas.getAllByRole('region')) {
+				const controls = within(region);
+				const probe = ownerDocument.createElement('span');
+				region.append(probe);
+				probes.push(probe);
+				const button = controls.getByRole('button', { name: 'Save' });
+				const checkbox = controls.getByRole('checkbox', { name: 'Selected' });
+				const invalidCheckbox = controls.getByRole('checkbox', { name: 'Invalid' });
+				const fields = [controls.getByRole('textbox', { name: 'Name' }), controls.getByRole('combobox', { name: 'Visibility' })];
+				const radio = controls.getByRole('radio', { name: 'One' });
+				const toggle = controls.getByRole('button', { name: 'Pinned' });
+				const groupedButton = controls.getByRole('radio', { name: 'All' });
+				const tab = controls.getByRole('tab', { selected: true });
+				const inactiveTab = controls.getByRole('tab', { selected: false });
+				const indicator = tab.querySelector('div');
+				if (!(indicator instanceof HTMLElement)) throw new Error('Selected tab indicator is missing');
+				const seedColors = new Set<string>();
+				const green = resolveColor(probe, 'palette-green');
+				const danger = resolveColor(probe, 'destructive');
+				for (const seed of seeds) {
+					scope.style.setProperty('--neob-accent', seed);
+					const face = resolveColor(probe, 'primary-container');
+					const ink = resolveColor(probe, 'primary-container-foreground');
+					const edge = resolveColor(probe, 'primary-container-edge');
+					seedColors.add(face);
+					expect(resolveColor(probe, 'palette-green')).toBe(green);
+					expect(resolveColor(probe, 'destructive')).toBe(danger);
+					for (const surface of ['background', 'card', 'field', 'popover', 'muted', 'primary-soft']) {
+						for (const text of ['foreground', 'muted-foreground', 'primary', 'destructive'])
+							checkContrast(sample, probe, mode, text, surface, 4.5);
+						for (const outline of ['border', 'ring', 'ring-invalid']) checkContrast(sample, probe, mode, outline, surface, 3);
+					}
+					checkContrast(sample, probe, mode, 'control-foreground', 'control', 4.5);
+					checkContrast(sample, probe, mode, 'edge', 'control', 3);
+					checkContrast(sample, probe, mode, 'primary-foreground', 'primary', 4.5);
+					checkContrast(sample, probe, mode, 'primary-container-foreground', 'primary-container', 4.5);
+					for (const surface of ['background', 'card', 'muted']) checkContrast(sample, probe, mode, 'indicator', surface, 3);
+					checkContrast(sample, probe, mode, 'primary-container-edge', 'primary-container', 3);
+					checkContrast(sample, probe, mode, 'shadow-ink', 'primary-container', 3);
+					checkContrast(sample, probe, mode, 'button-danger-foreground', 'button-danger-face', 4.5);
+					checkContrast(sample, probe, mode, 'button-edge', 'button-danger-face', 3);
+					checkContrast(sample, probe, mode, 'destructive-foreground', 'destructive', 4.5);
+					await waitFor(
+						() => {
+							for (const element of [button, checkbox, radio, toggle, groupedButton, indicator]) {
+								const style = getComputedStyle(element);
+								expectColor(style.backgroundColor, face);
+								expectColor(style.borderBottomColor, edge);
+							}
+							for (const element of [button, checkbox, radio, toggle, groupedButton, tab])
+								expectColor(getComputedStyle(element).color, ink);
+							for (const field of fields) {
+								const style = getComputedStyle(field);
+								expectColor(style.backgroundColor, resolveColor(probe, 'field'));
+								expectColor(style.color, resolveColor(probe, 'field-foreground'));
+								expect(contrast(sample, style.borderBottomColor, style.backgroundColor), 'Field boundary contrast').toBeGreaterThanOrEqual(
+									3,
+								);
+							}
+							expectColor(getComputedStyle(inactiveTab).color, resolveColor(probe, 'foreground'));
+							expectColor(getComputedStyle(invalidCheckbox).borderBottomColor, danger);
+							expectColor(solidShadowColor(sample, getComputedStyle(invalidCheckbox).boxShadow), danger);
+						},
+						{ timeout: 3000 },
+					);
+					for (const pillColor of pillColors) {
+						const style = getComputedStyle(controls.getByTestId(`pill-${pillColor}`));
+						expect(style.borderBottomWidth).toBe('2px');
+						expect(contrast(sample, style.color, style.backgroundColor), `${pillColor} pill text`).toBeGreaterThanOrEqual(4.5);
+						expect(contrast(sample, style.borderBottomColor, style.backgroundColor), `${pillColor} pill outline`).toBeGreaterThanOrEqual(3);
+						if (pillColor !== 'default' && pillColor !== 'zinc' && pillColor !== 'white') {
+							expect(oklchHue(style.backgroundColor), `${pillColor} pill hue`).toBeCloseTo(
+								oklchHue(resolveColor(probe, `palette-${pillColor}`)),
+							);
+						}
+					}
+				}
+				expect(seedColors.size).toBeGreaterThanOrEqual(7);
+				for (const checked of [false, true]) {
+					await userEvent.click(invalidCheckbox);
+					await expect(invalidCheckbox).toHaveAttribute('aria-checked', String(checked));
+					await waitFor(() => {
+						const style = getComputedStyle(invalidCheckbox);
+						expectColor(style.borderTopColor, danger);
+						expectColor(style.borderBottomColor, danger);
+						expectColor(solidShadowColor(sample, style.boxShadow), danger);
+					});
+				}
+			}
+		}
+	} finally {
+		root.classList.toggle('dark', initialDark);
+		if (initialAccent) scope.style.setProperty('--neob-accent', initialAccent);
+		else scope.style.removeProperty('--neob-accent');
+		for (const probe of probes) probe.remove();
+	}
+});
+
+export const Default: Story = { play: verifyContrast };
+
+export const AccentOverride: Story = {
+	args: { accent: 'oklch(62% 0.14 155)' },
+};
+
+export const FullThemeOverride: Story = {
+	args: {
+		accent: 'oklch(68% 0.14 78)',
+		lightTheme: {
+			'--background': 'oklch(99% 0.004 85)',
+			'--foreground': 'oklch(20% 0.01 85)',
+			'--card': 'oklch(100% 0 0)',
+			'--field': 'oklch(99% 0.004 85)',
+			'--muted': 'oklch(96% 0.008 85)',
+			'--control': 'oklch(97.5% 0.015 85)',
+			'--control-foreground': 'oklch(18% 0.01 85)',
+			'--edge': 'oklch(24% 0.01 85)',
+			'--shadow-ink': 'var(--edge)',
+		},
+		darkTheme: {
+			'--background': 'oklch(14% 0 0)',
+			'--foreground': 'oklch(97% 0.004 85)',
+			'--card': 'oklch(20% 0 0)',
+			'--field': 'oklch(17% 0 0)',
+			'--muted': 'oklch(28% 0 0)',
+			'--control': 'oklch(88% 0.015 85)',
+			'--control-foreground': 'oklch(18% 0.01 85)',
+			'--edge': 'oklch(6% 0 0)',
+			'--shadow-ink': 'var(--edge)',
+		},
+	},
+	play: guardPlay(async ({ canvasElement, args }) => {
+		const canvas = within(canvasElement);
+		const scope = canvas.getByTestId('theme-scope');
+		const select = canvas.getByRole('combobox', { name: 'Visibility' });
+		await userEvent.click(select);
+		const popup = await within(scope).findByRole('listbox');
+		expect(getComputedStyle(popup).getPropertyValue('--neob-accent').trim()).toBe(args.accent);
+		await userEvent.click(within(popup).getByRole('option', { name: 'Public' }));
+		await expect(select).toHaveTextContent('Public');
+	}),
+};

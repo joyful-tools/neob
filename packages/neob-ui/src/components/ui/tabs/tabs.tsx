@@ -65,8 +65,8 @@ function TabsList({
 }) {
 	const listClasses =
 		variant === 'segmented'
-			? 'relative inline-flex items-center gap-1 border-2 border-edge bg-muted/40 p-2 rounded-xl dark:border-edge dark:bg-zinc/30'
-			: 'relative flex w-full space-x-1 border-b-2 border-zinc-200 pb-px dark:border-zinc-800';
+			? 'relative inline-flex items-center gap-1 border-2 border-edge bg-muted p-2 rounded-xl'
+			: 'relative flex w-full space-x-1 border-b-2 border-border pb-px';
 
 	return (
 		<TabsVariantContext.Provider value={variant}>
@@ -95,8 +95,8 @@ function TabsTrigger({
 
 	const indicatorClasses =
 		variant === 'segmented'
-			? 'absolute inset-0 rounded-lg border-2 border-edge bg-white dark:bg-zinc dark:border-edge z-0'
-			: 'absolute left-0 right-0 bottom-0 h-[4px] bg-black dark:bg-white z-10';
+			? 'absolute inset-0 rounded-lg border-2 border-primary-container-edge bg-primary-container z-0'
+			: 'absolute left-0 right-0 bottom-0 h-[4px] bg-primary z-10';
 
 	return (
 		<BaseTabs.Tab
@@ -108,13 +108,13 @@ function TabsTrigger({
 				const triggerClasses =
 					variant === 'segmented'
 						? cn(
-								`neo-focus-ring relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg border-2 border-transparent px-3.5 py-1.5 font-sans text-sm font-bold text-muted-foreground outline-hidden transition-colors duration-150 select-none hover:text-black dark:hover:text-white`,
-								isSelected && 'text-black dark:text-white',
+								`neo-focus-ring relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg border-2 border-transparent px-3.5 py-1.5 font-sans text-sm font-bold text-foreground outline-hidden transition-colors duration-150 select-none`,
+								isSelected && 'text-primary-container-foreground',
 								className,
 							)
 						: cn(
-								`neo-focus-ring relative z-10 -mb-0.75 inline-flex cursor-pointer items-center justify-center border-2 border-transparent px-4 py-2 font-sans text-sm font-semibold text-muted-foreground outline-hidden transition-colors duration-150 select-none hover:text-black dark:hover:text-white`,
-								isSelected && 'z-20 text-black dark:text-white',
+								`neo-focus-ring relative z-10 -mb-0.75 inline-flex cursor-pointer items-center justify-center border-2 border-transparent px-4 py-2 font-sans text-sm font-semibold text-foreground outline-hidden transition-colors duration-150 select-none`,
+								isSelected && 'z-20 text-primary',
 								className,
 							);
 

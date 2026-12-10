@@ -6,10 +6,7 @@ function CardRoot({ className, ref, ...properties }: HTMLAttributes<HTMLDivEleme
 	return (
 		<div
 			ref={ref}
-			className={cn(
-				`rounded-xl border-2 border-edge bg-white text-card-foreground transition-all duration-75 ease-out dark:bg-zinc`,
-				className,
-			)}
+			className={cn(`rounded-xl border-2 border-edge bg-card text-card-foreground transition-all duration-75 ease-out`, className)}
 			{...properties}
 		/>
 	);

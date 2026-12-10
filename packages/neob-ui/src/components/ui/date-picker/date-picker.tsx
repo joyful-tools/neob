@@ -136,10 +136,10 @@ const bodyVariants = {
 } satisfies Variants;
 
 const SELECTED_DAY_BUTTON_CLASSES =
-	'[&_button]:relative [&_button]:z-10 [&_button]:border-2 [&_button]:border-edge [&_button]:bg-cyan [&_button]:text-black dark:[&_button]:bg-cyan-dark dark:[&_button]:text-white hover:[&_button]:bg-cyan/90 dark:hover:[&_button]:bg-cyan-dark/90';
+	'[&_button]:relative [&_button]:z-10 [&_button]:border-2 [&_button]:border-edge [&_button]:bg-primary-container [&_button]:text-primary-container-foreground';
 
 const RANGE_INDICATOR_BASE =
-	"before:absolute before:inset-y-px before:z-0 before:bg-cyan/30 dark:before:bg-cyan/25 before:content-[''] before:transition-all before:duration-50";
+	"before:absolute before:inset-y-px before:z-0 before:bg-primary-soft before:content-[''] before:transition-all before:duration-50";
 
 const DAY_PICKER_BASE_CLASSNAMES = {
 	root: 'w-full h-full flex flex-col justify-between',
@@ -148,8 +148,7 @@ const DAY_PICKER_BASE_CLASSNAMES = {
 	month_caption: 'hidden',
 	month_grid: 'w-full border-collapse space-y-1 flex-1',
 	weekdays: 'flex w-full',
-	weekday:
-		'text-xs font-black tracking-wider text-muted-foreground dark:text-white/80 flex-1 h-9 flex items-center justify-center uppercase',
+	weekday: 'text-xs font-black tracking-wider text-muted-foreground flex-1 h-9 flex items-center justify-center uppercase',
 	weeks: 'space-y-1 mt-1 flex-1 flex flex-col justify-between',
 	week: 'flex w-full mt-1',
 	day: 'h-9 flex-1 p-0 relative flex items-center justify-center',
@@ -157,10 +156,11 @@ const DAY_PICKER_BASE_CLASSNAMES = {
 	today: '[&_button]:border-2 [&_button]:border-dashed [&_button]:border-edge font-extrabold',
 	selected: SELECTED_DAY_BUTTON_CLASSES,
 	range_middle: cn(
-		"before:absolute before:inset-x-0 before:inset-y-px before:z-0 before:bg-cyan/30 before:transition-all before:duration-50 before:content-[''] dark:before:bg-cyan/25",
+		RANGE_INDICATOR_BASE,
+		'before:inset-x-0',
 		'first:before:rounded-l-lg last:before:rounded-r-lg',
 		'[&_button]:relative [&_button]:z-10',
-		'hover:[&_button]:bg-cyan/20 dark:hover:[&_button]:bg-cyan/20',
+		'hover:[&_button]:bg-primary/15',
 	),
 	outside: 'text-muted-foreground opacity-100',
 	disabled: 'text-muted-foreground opacity-30 cursor-not-allowed pointer-events-none [&_button]:pointer-events-none',
@@ -510,8 +510,7 @@ export function DatePicker(fullProps: DatePickerProps) {
 				<Button
 					key={`${monthName}-${index}`}
 					type="button"
-					variant="subtle"
-					color={displayedMonth.month === index + 1 ? 'gold' : undefined}
+					variant={displayedMonth.month === index + 1 ? 'default' : 'subtle'}
 					action={() => {
 						changeView('days');
 						handleMonthChange(displayedMonth.with({ month: index + 1, day: 1 }));
@@ -530,8 +529,7 @@ export function DatePicker(fullProps: DatePickerProps) {
 				<Button
 					key={year}
 					type="button"
-					variant="subtle"
-					color={displayedMonth.year === year ? 'gold' : undefined}
+					variant={displayedMonth.year === year ? 'default' : 'subtle'}
 					action={() => {
 						changeView('days');
 						handleMonthChange(displayedMonth.with({ year, day: 1 }));
@@ -551,14 +549,14 @@ export function DatePicker(fullProps: DatePickerProps) {
 	return (
 		<div
 			className={cn(
-				'rdp-root relative box-border flex h-94 w-78 flex-col justify-between rounded-xl border-2 border-edge bg-white p-4 text-black shadow-sm select-none dark:bg-zinc dark:text-white',
+				'rdp-root relative box-border flex h-94 w-78 flex-col justify-between rounded-xl border-2 border-edge bg-card p-4 text-card-foreground shadow-sm select-none',
 				className,
 			)}
 			aria-busy={isPending || undefined}
 			data-pending={isPending ? '' : undefined}
 		>
 			<div className="flex h-10 items-center justify-between border-b border-edge/5 pb-2">
-				<div className="flex min-w-0 items-center gap-1 font-sans text-lg font-bold tracking-wider text-black uppercase dark:text-white">
+				<div className="flex min-w-0 items-center gap-1 font-sans text-lg font-bold tracking-wider text-card-foreground uppercase">
 					<AnimatePresence mode="popLayout" initial={false}>
 						<motion.button
 							key={`header-month-${monthLabel}`}

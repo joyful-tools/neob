@@ -102,7 +102,7 @@ function TooltipRoot({ children, content, side = 'top', delayDuration, className
 								role="tooltip"
 								render={<motion.div {...overlayMotion} />}
 								className={cn(
-									`origin-(--transform-origin) rounded-full border-2 border-edge bg-white px-2 py-1 text-xs font-bold text-black shadow-sm select-none dark:bg-zinc dark:text-white`,
+									`origin-(--transform-origin) rounded-full border-2 border-edge bg-popover px-2 py-1 text-xs font-bold text-popover-foreground shadow-sm select-none`,
 									className,
 								)}
 							>

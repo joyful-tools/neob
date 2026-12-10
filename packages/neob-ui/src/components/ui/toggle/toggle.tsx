@@ -9,8 +9,7 @@ import { cn } from '@/lib/utilities';
 import type { Action } from '@/lib/actions';
 
 const TOGGLE_ON_CLASS_NAME = `
-	data-[pressed]:bg-cyan data-[pressed]:text-black
-	dark:data-[pressed]:text-black data-[pressed]:hover:bg-cyan/90
+	data-pressed:border-primary-container-edge data-pressed:bg-primary-container data-pressed:text-primary-container-foreground
 `;
 
 interface ToggleProperties extends VariantProps<typeof buttonVariants> {

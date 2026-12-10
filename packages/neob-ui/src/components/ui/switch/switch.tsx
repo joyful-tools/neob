@@ -23,7 +23,7 @@ export interface SwitchProperties extends Omit<
 }
 
 const VARIANT_TRACK_CLASSES = {
-	default: 'bg-zinc dark:bg-zinc-lighter',
+	default: 'bg-primary-container',
 	cyan: 'bg-cyan dark:bg-cyan-light',
 	gold: 'bg-gold dark:bg-gold-light',
 	zinc: 'bg-zinc dark:bg-zinc-light',
@@ -37,21 +37,6 @@ const VARIANT_TRACK_CLASSES = {
 	success: 'bg-green dark:bg-green-light',
 } as const;
 
-const VARIANT_ICON_CLASSES = {
-	default: 'text-zinc dark:text-zinc-lighter',
-	cyan: 'text-cyan-dark dark:text-cyan-light',
-	gold: 'text-gold-dark dark:text-gold-light',
-	zinc: 'text-zinc-dark dark:text-zinc-light',
-	coral: 'text-coral-dark dark:text-coral-light',
-	blue: 'text-blue-dark dark:text-blue-light',
-	purple: 'text-purple-dark dark:text-purple-light',
-	pink: 'text-pink-dark dark:text-pink-light',
-	yellow: 'text-yellow-dark dark:text-yellow-light',
-	red: 'text-red-dark dark:text-red-light',
-	green: 'text-green-dark dark:text-green-light',
-	success: 'text-green-dark dark:text-green-light',
-} as const;
-
 const SWITCH_ROOT_CLASSES = `
 	group peer relative isolate inline-flex h-6 w-11 shrink-0 cursor-pointer items-center
 	rounded-md border border-edge bg-muted/80 shadow-cel-inset-sm transition-all
@@ -61,10 +46,9 @@ const SWITCH_ROOT_CLASSES = `
 `;
 
 const SWITCH_THUMB_CLASSES = `
-	pointer-events-none relative flex h-[24px] w-[23px] items-center justify-center rounded-md border border-edge bg-white
+	pointer-events-none relative flex h-[24px] w-[23px] items-center justify-center rounded-md border border-edge bg-control
 	shadow-cel-xs transition-all duration-240 [transition-timing-function:cubic-bezier(0.2,1.15,0.3,1)] -translate-x-px -translate-y-px
 	group-data-[checked]:translate-x-5
-	dark:bg-zinc
 `;
 
 /**
@@ -96,7 +80,7 @@ export function Switch({
 	const switchControl = (
 		<BaseSwitch.Root
 			ref={ref}
-			className={cn(SWITCH_ROOT_CLASSES, isInvalid && 'border-red [--color-ring:var(--ring-invalid)] dark:border-red', className)}
+			className={cn(SWITCH_ROOT_CLASSES, isInvalid && 'neo-invalid', className)}
 			aria-describedby={describedBy}
 			aria-invalid={isInvalid ? true : undefined}
 			checked={optimisticValue}
@@ -123,8 +107,8 @@ export function Switch({
 			<BaseSwitch.Thumb className={SWITCH_THUMB_CLASSES}>
 				<span
 					className={cn(
-						'absolute inset-0 flex scale-100 items-center justify-center text-muted-foreground opacity-100 transition-all duration-120 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:scale-75 group-data-checked:opacity-0',
-						isInvalid && 'text-red-dark dark:text-red-light',
+						'absolute inset-0 flex scale-100 items-center justify-center text-control-foreground opacity-100 transition-all duration-120 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:scale-75 group-data-checked:opacity-0',
+						isInvalid && 'text-button-danger-foreground',
 					)}
 				>
 					<XIcon className="size-3.5" weight="bold" />
@@ -132,8 +116,8 @@ export function Switch({
 				<span
 					className={cn(
 						'absolute inset-0 flex scale-75 items-center justify-center opacity-0 transition-all duration-120 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:scale-100 group-data-checked:opacity-100',
-						VARIANT_ICON_CLASSES[variant],
-						isInvalid && 'text-red-dark dark:text-red-light',
+						'text-control-foreground',
+						isInvalid && 'text-button-danger-foreground',
 					)}
 				>
 					<CheckIcon className="size-3.5" weight="bold" />
@@ -157,14 +141,14 @@ export function Switch({
 			>
 				<span className="mt-0.5">{switchControl}</span>
 				<div className="flex flex-col gap-0.5">
-					<span className="text-base/tight font-bold text-black dark:text-white">{label}</span>
+					<span className="text-base/tight font-bold text-foreground">{label}</span>
 					{description && (
 						<span id={descriptionId} className="text-xs/normal text-muted-foreground">
 							{description}
 						</span>
 					)}
 					{error && (
-						<span id={errorId} className="text-xs/normal font-bold text-red-dark dark:text-red-light">
+						<span id={errorId} className="text-xs/normal font-bold text-destructive">
 							{error}
 						</span>
 					)}

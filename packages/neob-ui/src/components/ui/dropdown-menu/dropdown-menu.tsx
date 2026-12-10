@@ -146,7 +146,7 @@ function DropdownMenuItem({ children, className, disabled, action, ref, 'aria-cu
 			}}
 			aria-current={ariaCurrent}
 			className={cn(
-				`relative flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-black outline-hidden transition-all select-none focus:bg-cyan focus:text-black data-disabled:pointer-events-none data-disabled:opacity-disabled dark:text-white dark:focus:text-black`,
+				`relative flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-popover-foreground outline-hidden transition-all select-none focus:bg-primary-container focus:text-primary-container-foreground data-disabled:pointer-events-none data-disabled:opacity-disabled`,
 				className,
 			)}
 		>

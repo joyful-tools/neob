@@ -10,12 +10,10 @@ import type { Action } from '@/lib/actions';
 
 const RADIO_ITEM_CLASS_NAME = `
 	aspect-square size-5 shrink-0 cursor-pointer rounded-full border-2
-	border-edge bg-white shadow-cel-sm transition-all duration-[var(--duration-control)] ease-spring
+	border-edge bg-control text-control-foreground shadow-cel-sm transition-all duration-[var(--duration-control)] ease-spring
 	neo-focus-ring isolate outline-hidden
 	disabled:cursor-not-allowed disabled:opacity-disabled
-	data-[checked]:bg-black data-[checked]:text-white
-	dark:bg-zinc dark:data-[checked]:bg-white
-	dark:data-[checked]:text-black
+	data-[checked]:border-primary-container-edge data-[checked]:bg-primary-container data-[checked]:text-primary-container-foreground
 `;
 
 interface RadioGroupProperties extends Omit<

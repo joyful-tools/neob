@@ -293,7 +293,7 @@ export function InlineConfirmGroup({
 			tabIndex={0}
 			disabled={isPending}
 			action={handleCancelClick}
-			className="size-7 rounded-md border bg-zinc/10 text-black hover:bg-black hover:text-white dark:bg-zinc/20 dark:text-white dark:hover:bg-white dark:hover:text-black"
+			className="size-7 rounded-md border border-edge bg-control text-control-foreground hover:bg-primary-container hover:text-primary-container-foreground"
 			aria-label={`Cancel ${actionLabelLowercase} ${itemName}`}
 		>
 			<XIcon className="size-4" />
@@ -357,7 +357,7 @@ export function InlineConfirmGroup({
 							data-opening={opening ? '' : undefined}
 							data-closing={closing ? '' : undefined}
 							className={cn(
-								'relative flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-transparent bg-white p-1 outline-hidden dark:bg-zinc',
+								'relative flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-transparent bg-popover p-1 text-popover-foreground outline-hidden',
 								className,
 							)}
 							onClick={(event) => event.stopPropagation()}

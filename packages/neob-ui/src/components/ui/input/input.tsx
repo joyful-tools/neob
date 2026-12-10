@@ -59,10 +59,7 @@ function InputWrapper({
 	return (
 		<BaseField.Root className={cn('flex w-full flex-col gap-2', controlFirst && 'flex-col-reverse', className)} {...properties}>
 			{!hideLabel && label && (
-				<BaseField.Label
-					htmlFor={controlId}
-					className="m-0 flex items-center gap-1.5 p-0 text-sm font-bold text-black select-none dark:text-white"
-				>
+				<BaseField.Label htmlFor={controlId} className="m-0 flex items-center gap-1.5 p-0 text-sm font-bold text-foreground select-none">
 					<span>
 						{label}
 						{showOptional && <span className="text-xs font-normal text-muted-foreground"> (optional)</span>}
@@ -72,7 +69,7 @@ function InputWrapper({
 							<Tooltip content={labelTooltip} side="top">
 								<button
 									type="button"
-									className="cursor-pointer text-muted-foreground transition-colors select-none hover:text-black focus:outline-hidden dark:hover:text-white"
+									className="cursor-pointer text-muted-foreground transition-colors select-none hover:text-foreground focus:outline-hidden"
 								>
 									<InfoIcon className="size-4" />
 									<span className="sr-only">Information</span>
@@ -91,7 +88,7 @@ function InputWrapper({
 				</BaseField.Description>
 			)}
 			{error && (
-				<BaseField.Error id={errorId} match className="text-xs/normal font-bold text-red-dark dark:text-red-light" render={<span />}>
+				<BaseField.Error id={errorId} match className="text-xs/normal font-bold text-destructive" render={<span />}>
 					{error}
 				</BaseField.Error>
 			)}
@@ -115,9 +112,7 @@ function Fieldset({ legend, description, error, className, children, ...properti
 			aria-invalid={hasError ? true : undefined}
 			{...properties}
 		>
-			{legend && (
-				<BaseFieldset.Legend className="m-0 p-0 font-display text-lg font-bold text-black dark:text-white">{legend}</BaseFieldset.Legend>
-			)}
+			{legend && <BaseFieldset.Legend className="m-0 p-0 font-display text-lg font-bold text-foreground">{legend}</BaseFieldset.Legend>}
 
 			{description && (
 				<p id={descriptionId} className="-mt-2 text-xs text-muted-foreground">
@@ -128,7 +123,7 @@ function Fieldset({ legend, description, error, className, children, ...properti
 			<div className="flex flex-col gap-3">{children}</div>
 
 			{error && (
-				<p id={errorId} className="text-xs font-bold text-red-dark dark:text-red-light">
+				<p id={errorId} className="text-xs font-bold text-destructive">
 					{error}
 				</p>
 			)}
@@ -173,8 +168,8 @@ function InputRoot({
 				onBlur?.(event);
 			}}
 			className={cn(
-				`neo-focus-ring-focus isolate flex h-10 w-full overflow-hidden rounded-lg border-2 border-edge bg-white px-4 py-2 text-base font-medium text-ellipsis text-black shadow-cel-inset-md outline-hidden transition-all duration-(--duration-control) ease-spring file:border-0 file:bg-transparent file:text-sm file:font-bold file:text-foreground placeholder:text-ellipsis placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-disabled dark:bg-zinc-dark dark:text-white`,
-				isInvalid && 'border-red [--color-ring:var(--ring-invalid)] dark:border-red',
+				`neo-focus-ring-focus isolate flex h-10 w-full overflow-hidden rounded-lg border-2 border-edge bg-field px-4 py-2 text-base font-medium text-ellipsis text-field-foreground shadow-cel-inset-md outline-hidden transition-all duration-(--duration-control) ease-spring file:border-0 file:bg-transparent file:text-sm file:font-bold file:text-foreground placeholder:text-ellipsis placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-disabled dark:border-border`,
+				isInvalid && 'neo-invalid',
 				className,
 			)}
 			ref={ref}

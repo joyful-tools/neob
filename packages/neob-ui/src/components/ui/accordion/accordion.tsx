@@ -87,7 +87,7 @@ function AccordionTrigger({
 								className,
 							)}
 						>
-							<span className="font-sans font-bold text-black dark:text-white">{children}</span>
+							<span className="font-sans font-bold text-foreground">{children}</span>
 							<CaretDownIcon
 								className={cn(
 									'ml-2 size-5 shrink-0 text-muted-foreground transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]',

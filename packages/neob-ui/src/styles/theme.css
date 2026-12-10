@@ -1,38 +1,67 @@
 :root {
 	color-scheme: light;
-	--background: oklch(99% 0.003 85);
-	--foreground: oklch(20% 0.02 260);
-	--edge: oklch(14% 0.018 260);
-	--primary: oklch(26% 0.04 255);
-	--primary-foreground: oklch(98% 0.004 250);
-	--muted: oklch(95% 0.006 85);
-	--muted-foreground: oklch(42% 0.025 255);
-	--border: oklch(56% 0.02 250);
-	--ring: oklch(14% 0.018 260);
-	--ring-invalid: var(--destructive);
-	--ring-offset: oklch(99% 0.003 85);
-	--card: oklch(100% 0 0);
-	--card-foreground: oklch(20% 0.02 260);
-	--popover: oklch(100% 0 0);
-	--popover-foreground: oklch(20% 0.02 260);
-	--destructive: oklch(54% 0.18 25);
-	--destructive-foreground: oklch(98% 0.004 250);
+	--neob-accent: oklch(62% 0.1 245);
+}
 
-	--palette-cyan: oklch(75% 0.13 195);
-	--palette-gold: oklch(82% 0.13 88);
-	--palette-zinc: oklch(27% 0.025 255);
-	--palette-coral: oklch(72% 0.15 30);
-	--palette-blue: oklch(68% 0.15 245);
-	--palette-purple: oklch(69% 0.15 295);
-	--palette-pink: oklch(75% 0.14 340);
-	--palette-yellow: oklch(89% 0.13 100);
-	--palette-red: oklch(63% 0.18 25);
-	--palette-green: oklch(72% 0.14 150);
+/* Recompute roles at theme boundaries so a scoped accent also recolors its surfaces. */
+:root,
+.neo-theme-root,
+.dark {
+	--background: light-dark(oklch(from var(--neob-accent) 97.5% min(c, 0.004) h), oklch(18% 0 0));
+	--foreground: light-dark(oklch(from var(--neob-accent) 23% min(c, 0.015) h), oklch(from var(--neob-accent) 95% min(c, 0.006) h));
+	--edge: light-dark(oklch(from var(--neob-accent) 27% min(c, 0.018) h), oklch(8% 0 0));
+	--shadow-ink: var(--edge);
+	--shadow-cel-color-default: var(--shadow-ink);
+	--shadow-cel-inset-color-default: oklch(from var(--shadow-ink) l c h / 25%);
+	--primary: light-dark(oklch(from var(--neob-accent) 42% min(c, 0.12) h), oklch(from var(--neob-accent) 82% min(c, 0.1) h));
+	--primary-foreground: light-dark(oklch(99% 0 0), oklch(from var(--neob-accent) 18% min(c, 0.018) h));
+	--primary-container: light-dark(
+		oklch(from var(--neob-accent) 70% min(calc(c * 1.2), 0.18) h),
+		oklch(from var(--neob-accent) 62% min(c, 0.16) h)
+	);
+	--primary-container-foreground: oklch(from var(--neob-accent) 18% min(c, 0.018) h);
+	--primary-container-edge: var(--edge);
+	/* Unoutlined value indicators need more contrast on light surfaces than bordered fills. */
+	--indicator: light-dark(oklch(from var(--neob-accent) 56% min(c, 0.16) h), var(--primary-container));
+	--primary-soft: light-dark(oklch(from var(--neob-accent) 93% min(c, 0.025) h), oklch(from var(--neob-accent) 30% min(c, 0.025) h));
+	--button-face: var(--primary-container);
+	--button-face-foreground: var(--primary-container-foreground);
+	--button-danger-face: light-dark(oklch(from var(--destructive) 70% min(c, 0.17) h), oklch(from var(--destructive) 62% min(c, 0.17) h));
+	--button-danger-foreground: oklch(from var(--destructive) 18% min(c, 0.018) h);
+	--button-edge: var(--primary-container-edge);
+	--button-dark-edge: var(--edge);
+	--control: light-dark(var(--card), oklch(90% 0 0));
+	--control-foreground: light-dark(var(--card-foreground), oklch(23% 0 0));
+	--muted: light-dark(oklch(from var(--neob-accent) 96% min(c, 0.004) h), oklch(31% 0 0));
+	--muted-foreground: light-dark(oklch(from var(--neob-accent) 44% min(c, 0.018) h), oklch(from var(--neob-accent) 80% min(c, 0.015) h));
+	--border: light-dark(oklch(from var(--neob-accent) 56% min(c, 0.018) h), oklch(from var(--neob-accent) 65% min(c, 0.018) h));
+	--ring: var(--primary);
+	--ring-invalid: var(--destructive);
+	--ring-offset: var(--background);
+	--card: light-dark(oklch(from var(--neob-accent) 99.5% min(c, 0.002) h), oklch(24% 0 0));
+	--card-foreground: var(--foreground);
+	--field: light-dark(var(--card), oklch(21% 0 0));
+	--field-foreground: var(--card-foreground);
+	--popover: light-dark(oklch(from var(--neob-accent) 99.5% min(c, 0.002) h), oklch(27% 0 0));
+	--popover-foreground: var(--foreground);
+	--destructive: light-dark(oklch(48% 0.17 19), oklch(77% 0.17 19));
+	--destructive-foreground: light-dark(oklch(99% 0.004 20), oklch(18% 0.022 20));
+
+	--palette-cyan: oklch(70% 0.12 192);
+	--palette-gold: oklch(78% 0.15 76);
+	--palette-zinc: light-dark(oklch(28% 0.017 300), oklch(31% 0.018 300));
+	--palette-coral: oklch(70% 0.17 42);
+	--palette-blue: oklch(65% 0.16 251);
+	--palette-purple: oklch(65% 0.19 293);
+	--palette-pink: oklch(70% 0.18 350);
+	--palette-yellow: oklch(85% 0.17 99);
+	--palette-red: oklch(65% 0.19 19);
+	--palette-green: oklch(68% 0.15 158);
 
 	--scrollbar-track: transparent;
-	--scrollbar-thumb: oklch(65% 0.025 250);
-	--scrollbar-thumb-hover: oklch(42% 0.03 255);
-	--scrollbar-thumb-active: var(--edge);
+	--scrollbar-thumb: var(--border);
+	--scrollbar-thumb-hover: var(--muted-foreground);
+	--scrollbar-thumb-active: var(--foreground);
 	--duration-overlay-in: 300ms;
 	--duration-overlay-out: 160ms;
 	--ease-overlay-in: cubic-bezier(0.16, 1, 0.3, 1);
@@ -41,39 +70,6 @@
 
 .dark {
 	color-scheme: dark;
-
-	--background: oklch(20.5% 0.018 255);
-	--foreground: oklch(94% 0.008 250);
-	--edge: oklch(9% 0.018 260);
-	--primary: oklch(90% 0.018 250);
-	--primary-foreground: oklch(30% 0.025 260);
-	--muted: oklch(30% 0.025 255);
-	--muted-foreground: oklch(75% 0.025 250);
-	--border: oklch(58% 0.035 250);
-	--ring: oklch(78% 0.13 220);
-	--ring-offset: oklch(20.5% 0.018 255);
-	--card: oklch(29% 0.022 255);
-	--card-foreground: oklch(94% 0.008 250);
-	--popover: oklch(30% 0.022 255);
-	--popover-foreground: oklch(94% 0.008 250);
-	--destructive: oklch(68% 0.17 25);
-	--destructive-foreground: oklch(12% 0.018 260);
-
-	--palette-cyan: oklch(78% 0.13 195);
-	--palette-gold: oklch(84% 0.13 88);
-	--palette-zinc: oklch(34% 0.025 255);
-	--palette-coral: oklch(75% 0.15 30);
-	--palette-blue: oklch(73% 0.14 245);
-	--palette-purple: oklch(74% 0.14 295);
-	--palette-pink: oklch(78% 0.13 340);
-	--palette-yellow: oklch(90% 0.13 100);
-	--palette-red: oklch(68% 0.17 25);
-	--palette-green: oklch(76% 0.19 150);
-
-	--scrollbar-track: transparent;
-	--scrollbar-thumb: oklch(50% 0.03 250);
-	--scrollbar-thumb-hover: oklch(72% 0.025 250);
-	--scrollbar-thumb-active: var(--foreground);
 }
 
 @theme {
@@ -82,26 +78,44 @@
 	--font-sans: 'Rubik', ui-sans-serif, system-ui, sans-serif;
 	--font-display: 'Rubik', 'Rubik Variable', ui-sans-serif, system-ui, sans-serif;
 	--font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+}
 
+@theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-muted: var(--muted);
 	--color-muted-foreground: var(--muted-foreground);
 	--color-primary: var(--primary);
+	--color-primary-soft: var(--primary-soft);
 	--color-primary-foreground: var(--primary-foreground);
+	--color-primary-container: var(--primary-container);
+	--color-primary-container-foreground: var(--primary-container-foreground);
+	--color-primary-container-edge: var(--primary-container-edge);
+	--color-indicator: var(--indicator);
+	--color-button-face: var(--button-face);
+	--color-button-face-foreground: var(--button-face-foreground);
+	--color-button-danger-face: var(--button-danger-face);
+	--color-button-danger-foreground: var(--button-danger-foreground);
+	--color-button-edge: var(--button-edge);
+	--color-button-dark-edge: var(--button-dark-edge);
+	--color-control: var(--control);
+	--color-control-foreground: var(--control-foreground);
 	--color-border: var(--border);
 	--color-ring: var(--ring);
 	--color-ring-invalid: var(--ring-invalid);
 	--color-card: var(--card);
+	--color-field: var(--field);
+	--color-field-foreground: var(--field-foreground);
 	--color-ring-offset: var(--ring-offset);
 	--color-card-foreground: var(--card-foreground);
 	--color-popover: var(--popover);
 	--color-popover-foreground: var(--popover-foreground);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
-	--color-black: oklch(0% 0 0);
+	/* A missing hue keeps neutral endpoints from rotating the hue of palette mixes. */
+	--color-black: oklch(0% 0 none);
 	--color-edge: var(--edge);
-	--color-white: oklch(100% 0 0);
+	--color-white: oklch(100% 0 none);
 	--color-cyan: var(--palette-cyan);
 	--color-gold: var(--palette-gold);
 	--color-zinc: var(--palette-zinc);
@@ -118,72 +132,74 @@
 	--color-scrollbar-thumb-hover: var(--scrollbar-thumb-hover);
 	--color-scrollbar-thumb-active: var(--scrollbar-thumb-active);
 
-	--color-cyan-lightest: color-mix(in oklab, var(--color-cyan) 25%, var(--color-white));
-	--color-gold-lightest: color-mix(in oklab, var(--color-gold) 25%, var(--color-white));
-	--color-zinc-lightest: color-mix(in oklab, var(--color-zinc) 25%, var(--color-white));
-	--color-coral-lightest: color-mix(in oklab, var(--color-coral) 25%, var(--color-white));
-	--color-blue-lightest: color-mix(in oklab, var(--color-blue) 25%, var(--color-white));
-	--color-purple-lightest: color-mix(in oklab, var(--color-purple) 25%, var(--color-white));
-	--color-pink-lightest: color-mix(in oklab, var(--color-pink) 25%, var(--color-white));
-	--color-yellow-lightest: color-mix(in oklab, var(--color-yellow) 25%, var(--color-white));
-	--color-red-lightest: color-mix(in oklab, var(--color-red) 25%, var(--color-white));
-	--color-green-lightest: color-mix(in oklab, var(--color-green) 25%, var(--color-white));
+	--color-cyan-lightest: color-mix(in oklch, var(--color-cyan) 25%, var(--color-white));
+	--color-gold-lightest: color-mix(in oklch, var(--color-gold) 25%, var(--color-white));
+	--color-zinc-lightest: color-mix(in oklch, var(--color-zinc) 25%, var(--color-white));
+	--color-coral-lightest: color-mix(in oklch, var(--color-coral) 25%, var(--color-white));
+	--color-blue-lightest: color-mix(in oklch, var(--color-blue) 25%, var(--color-white));
+	--color-purple-lightest: color-mix(in oklch, var(--color-purple) 25%, var(--color-white));
+	--color-pink-lightest: color-mix(in oklch, var(--color-pink) 25%, var(--color-white));
+	--color-yellow-lightest: color-mix(in oklch, var(--color-yellow) 25%, var(--color-white));
+	--color-red-lightest: color-mix(in oklch, var(--color-red) 25%, var(--color-white));
+	--color-green-lightest: color-mix(in oklch, var(--color-green) 25%, var(--color-white));
 
-	--color-cyan-lighter: color-mix(in oklab, var(--color-cyan) 40%, var(--color-white));
-	--color-gold-lighter: color-mix(in oklab, var(--color-gold) 40%, var(--color-white));
-	--color-zinc-lighter: color-mix(in oklab, var(--color-zinc) 40%, var(--color-white));
-	--color-coral-lighter: color-mix(in oklab, var(--color-coral) 40%, var(--color-white));
-	--color-blue-lighter: color-mix(in oklab, var(--color-blue) 40%, var(--color-white));
-	--color-purple-lighter: color-mix(in oklab, var(--color-purple) 40%, var(--color-white));
-	--color-pink-lighter: color-mix(in oklab, var(--color-pink) 40%, var(--color-white));
-	--color-yellow-lighter: color-mix(in oklab, var(--color-yellow) 40%, var(--color-white));
-	--color-red-lighter: color-mix(in oklab, var(--color-red) 40%, var(--color-white));
-	--color-green-lighter: color-mix(in oklab, var(--color-green) 40%, var(--color-white));
+	--color-cyan-lighter: color-mix(in oklch, var(--color-cyan) 40%, var(--color-white));
+	--color-gold-lighter: color-mix(in oklch, var(--color-gold) 40%, var(--color-white));
+	--color-zinc-lighter: color-mix(in oklch, var(--color-zinc) 40%, var(--color-white));
+	--color-coral-lighter: color-mix(in oklch, var(--color-coral) 40%, var(--color-white));
+	--color-blue-lighter: color-mix(in oklch, var(--color-blue) 40%, var(--color-white));
+	--color-purple-lighter: color-mix(in oklch, var(--color-purple) 40%, var(--color-white));
+	--color-pink-lighter: color-mix(in oklch, var(--color-pink) 40%, var(--color-white));
+	--color-yellow-lighter: color-mix(in oklch, var(--color-yellow) 40%, var(--color-white));
+	--color-red-lighter: color-mix(in oklch, var(--color-red) 40%, var(--color-white));
+	--color-green-lighter: color-mix(in oklch, var(--color-green) 40%, var(--color-white));
 
-	--color-cyan-light: color-mix(in oklab, var(--color-cyan) 70%, var(--color-white));
-	--color-gold-light: color-mix(in oklab, var(--color-gold) 70%, var(--color-white));
-	--color-zinc-light: color-mix(in oklab, var(--color-zinc) 70%, var(--color-white));
-	--color-coral-light: color-mix(in oklab, var(--color-coral) 70%, var(--color-white));
-	--color-blue-light: color-mix(in oklab, var(--color-blue) 70%, var(--color-white));
-	--color-purple-light: color-mix(in oklab, var(--color-purple) 70%, var(--color-white));
-	--color-pink-light: color-mix(in oklab, var(--color-pink) 70%, var(--color-white));
-	--color-yellow-light: color-mix(in oklab, var(--color-yellow) 70%, var(--color-white));
-	--color-red-light: color-mix(in oklab, var(--color-red) 70%, var(--color-white));
-	--color-green-light: color-mix(in oklab, var(--color-green) 70%, var(--color-white));
+	--color-cyan-light: color-mix(in oklch, var(--color-cyan) 70%, var(--color-white));
+	--color-gold-light: color-mix(in oklch, var(--color-gold) 70%, var(--color-white));
+	--color-zinc-light: color-mix(in oklch, var(--color-zinc) 70%, var(--color-white));
+	--color-coral-light: color-mix(in oklch, var(--color-coral) 70%, var(--color-white));
+	--color-blue-light: color-mix(in oklch, var(--color-blue) 70%, var(--color-white));
+	--color-purple-light: color-mix(in oklch, var(--color-purple) 70%, var(--color-white));
+	--color-pink-light: color-mix(in oklch, var(--color-pink) 70%, var(--color-white));
+	--color-yellow-light: color-mix(in oklch, var(--color-yellow) 70%, var(--color-white));
+	--color-red-light: color-mix(in oklch, var(--color-red) 70%, var(--color-white));
+	--color-green-light: color-mix(in oklch, var(--color-green) 70%, var(--color-white));
 
-	--color-cyan-dark: color-mix(in oklab, var(--color-cyan) 70%, var(--color-black));
-	--color-gold-dark: color-mix(in oklab, var(--color-gold) 70%, var(--color-black));
-	--color-zinc-dark: color-mix(in oklab, var(--color-zinc) 70%, var(--color-black));
-	--color-coral-dark: color-mix(in oklab, var(--color-coral) 70%, var(--color-black));
-	--color-blue-dark: color-mix(in oklab, var(--color-blue) 70%, var(--color-black));
-	--color-purple-dark: color-mix(in oklab, var(--color-purple) 70%, var(--color-black));
-	--color-pink-dark: color-mix(in oklab, var(--color-pink) 70%, var(--color-black));
-	--color-yellow-dark: color-mix(in oklab, var(--color-yellow) 70%, var(--color-black));
-	--color-red-dark: color-mix(in oklab, var(--color-red) 70%, var(--color-black));
-	--color-green-dark: color-mix(in oklab, var(--color-green) 70%, var(--color-black));
+	--color-cyan-dark: color-mix(in oklch, var(--color-cyan) 62%, var(--color-black));
+	--color-gold-dark: color-mix(in oklch, var(--color-gold) 62%, var(--color-black));
+	--color-zinc-dark: color-mix(in oklch, var(--color-zinc) 62%, var(--color-black));
+	--color-coral-dark: color-mix(in oklch, var(--color-coral) 62%, var(--color-black));
+	--color-blue-dark: color-mix(in oklch, var(--color-blue) 62%, var(--color-black));
+	--color-purple-dark: color-mix(in oklch, var(--color-purple) 62%, var(--color-black));
+	--color-pink-dark: color-mix(in oklch, var(--color-pink) 62%, var(--color-black));
+	--color-yellow-dark: color-mix(in oklch, var(--color-yellow) 62%, var(--color-black));
+	--color-red-dark: color-mix(in oklch, var(--color-red) 62%, var(--color-black));
+	--color-green-dark: color-mix(in oklch, var(--color-green) 62%, var(--color-black));
 
-	--color-cyan-darker: color-mix(in oklab, var(--color-cyan) 40%, var(--color-black));
-	--color-gold-darker: color-mix(in oklab, var(--color-gold) 40%, var(--color-black));
-	--color-zinc-darker: color-mix(in oklab, var(--color-zinc) 40%, var(--color-black));
-	--color-coral-darker: color-mix(in oklab, var(--color-coral) 40%, var(--color-black));
-	--color-blue-darker: color-mix(in oklab, var(--color-blue) 40%, var(--color-black));
-	--color-purple-darker: color-mix(in oklab, var(--color-purple) 40%, var(--color-black));
-	--color-pink-darker: color-mix(in oklab, var(--color-pink) 40%, var(--color-black));
-	--color-yellow-darker: color-mix(in oklab, var(--color-yellow) 40%, var(--color-black));
-	--color-red-darker: color-mix(in oklab, var(--color-red) 40%, var(--color-black));
-	--color-green-darker: color-mix(in oklab, var(--color-green) 40%, var(--color-black));
+	--color-cyan-darker: color-mix(in oklch, var(--color-cyan) 40%, var(--color-black));
+	--color-gold-darker: color-mix(in oklch, var(--color-gold) 40%, var(--color-black));
+	--color-zinc-darker: color-mix(in oklch, var(--color-zinc) 40%, var(--color-black));
+	--color-coral-darker: color-mix(in oklch, var(--color-coral) 40%, var(--color-black));
+	--color-blue-darker: color-mix(in oklch, var(--color-blue) 40%, var(--color-black));
+	--color-purple-darker: color-mix(in oklch, var(--color-purple) 40%, var(--color-black));
+	--color-pink-darker: color-mix(in oklch, var(--color-pink) 40%, var(--color-black));
+	--color-yellow-darker: color-mix(in oklch, var(--color-yellow) 40%, var(--color-black));
+	--color-red-darker: color-mix(in oklch, var(--color-red) 40%, var(--color-black));
+	--color-green-darker: color-mix(in oklch, var(--color-green) 40%, var(--color-black));
 
-	--color-cyan-darkest: color-mix(in oklab, var(--color-cyan) 25%, var(--color-black));
-	--color-gold-darkest: color-mix(in oklab, var(--color-gold) 25%, var(--color-black));
-	--color-zinc-darkest: color-mix(in oklab, var(--color-zinc) 25%, var(--color-black));
-	--color-coral-darkest: color-mix(in oklab, var(--color-coral) 25%, var(--color-black));
-	--color-blue-darkest: color-mix(in oklab, var(--color-blue) 25%, var(--color-black));
-	--color-purple-darkest: color-mix(in oklab, var(--color-purple) 25%, var(--color-black));
-	--color-pink-darkest: color-mix(in oklab, var(--color-pink) 25%, var(--color-black));
-	--color-yellow-darkest: color-mix(in oklab, var(--color-yellow) 25%, var(--color-black));
-	--color-red-darkest: color-mix(in oklab, var(--color-red) 25%, var(--color-black));
-	--color-green-darkest: color-mix(in oklab, var(--color-green) 25%, var(--color-black));
+	--color-cyan-darkest: color-mix(in oklch, var(--color-cyan) 25%, var(--color-black));
+	--color-gold-darkest: color-mix(in oklch, var(--color-gold) 25%, var(--color-black));
+	--color-zinc-darkest: color-mix(in oklch, var(--color-zinc) 25%, var(--color-black));
+	--color-coral-darkest: color-mix(in oklch, var(--color-coral) 25%, var(--color-black));
+	--color-blue-darkest: color-mix(in oklch, var(--color-blue) 25%, var(--color-black));
+	--color-purple-darkest: color-mix(in oklch, var(--color-purple) 25%, var(--color-black));
+	--color-pink-darkest: color-mix(in oklch, var(--color-pink) 25%, var(--color-black));
+	--color-yellow-darkest: color-mix(in oklch, var(--color-yellow) 25%, var(--color-black));
+	--color-red-darkest: color-mix(in oklch, var(--color-red) 25%, var(--color-black));
+	--color-green-darkest: color-mix(in oklch, var(--color-green) 25%, var(--color-black));
+}
 
+@theme {
 	--animate-overlay-in: overlay-in var(--duration-overlay-in) var(--ease-overlay-in);
 	--animate-overlay-out: overlay-out var(--duration-overlay-out) var(--ease-overlay-out) forwards;
 	--animate-modal-in: modal-in var(--duration-overlay-in) var(--ease-overlay-in);
@@ -204,14 +220,12 @@
 	--shadow-cel-depth-md: 2px;
 	--shadow-cel-depth-lg: 4px;
 	--shadow-cel-depth-xl: 8px;
-	--shadow-cel-color-default: var(--edge);
 	--shadow-cel-inset-depth: var(--shadow-cel-depth);
 	--shadow-cel-inset-depth-xs: var(--shadow-cel-depth-xs);
 	--shadow-cel-inset-depth-sm: var(--shadow-cel-depth-sm);
 	--shadow-cel-inset-depth-md: var(--shadow-cel-depth-md);
 	--shadow-cel-inset-depth-lg: var(--shadow-cel-depth-lg);
 	--shadow-cel-inset-depth-xl: var(--shadow-cel-depth-xl);
-	--shadow-cel-inset-color-default: oklch(from var(--edge) l c h / 25%);
 	--underline-slide-thickness: 1px;
 	--underline-slide-duration: 300ms;
 	--focus-ring-inner-size: 2px;

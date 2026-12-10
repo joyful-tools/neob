@@ -37,6 +37,17 @@
 	animation: var(--animate-shiny-fade);
 }
 
+@utility neo-invalid {
+	--ring: var(--ring-invalid);
+	--border: var(--destructive);
+	--edge: var(--destructive);
+	--button-edge: var(--destructive);
+	--primary-container-edge: var(--destructive);
+	--shadow-cel-color-default: var(--destructive);
+	--shadow-cel-inset-color-default: oklch(from var(--destructive) l c h / 25%);
+	border-color: var(--destructive);
+}
+
 @utility button-physical {
 	--button-rest-depth: var(--shadow-cel-depth-sm);
 	--button-hover-depth: var(--shadow-cel-depth-md);
@@ -117,6 +128,8 @@
 }
 
 @utility neo-focus-ring-* {
+	--color-ring: var(--ring);
+	--color-ring-offset: var(--ring-offset);
 	--focus-ring-inner-size-value: --value([length], integer, --default(var(--focus-ring-inner-size)));
 	--focus-ring-outer-size-value: --modifier([length], integer, --default(var(--focus-ring-outer-size)));
 	position: relative;
@@ -146,6 +159,8 @@
 }
 
 @utility neo-focus-ring-focus-* {
+	--color-ring: var(--ring);
+	--color-ring-offset: var(--ring-offset);
 	--focus-ring-inner-size-value: --value([length], integer, --default(var(--focus-ring-inner-size)));
 	--focus-ring-outer-size-value: --modifier([length], integer, --default(var(--focus-ring-outer-size)));
 	position: relative;

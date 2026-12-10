@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { guardPlay } from '@/lib/storybook-interactions';
 
@@ -52,14 +52,17 @@ export const Default: Story = {
 
 		await expect(optAll).toHaveAttribute('aria-checked', 'true');
 		await expect(optPending).toHaveAttribute('aria-checked', 'false');
+		expect(optAll.getBoundingClientRect().top).toBeGreaterThan(optPending.getBoundingClientRect().top);
 
 		await userEvent.click(optPending);
 		await expect(optAll).toHaveAttribute('aria-checked', 'false');
 		await expect(optPending).toHaveAttribute('aria-checked', 'true');
+		await waitFor(() => expect(optPending.getBoundingClientRect().top).toBeGreaterThan(optAll.getBoundingClientRect().top));
 
 		await userEvent.click(optCompleted);
 		await expect(optPending).toHaveAttribute('aria-checked', 'false');
 		await expect(optCompleted).toHaveAttribute('aria-checked', 'true');
+		await waitFor(() => expect(optCompleted.getBoundingClientRect().top).toBeGreaterThan(optPending.getBoundingClientRect().top));
 	}),
 };
 

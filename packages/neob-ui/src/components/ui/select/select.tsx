@@ -175,9 +175,10 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 			<BaseSelect.Trigger
 				id={triggerId}
 				className={cn(
-					buttonVariants({ size }),
-					'w-full justify-between bg-white font-bold text-black dark:bg-zinc dark:text-white',
-					isInvalid && 'border-red [--color-ring:var(--ring-invalid)] dark:border-red',
+					buttonVariants({ variant: null, size }),
+					'w-full justify-between border-2 border-edge bg-field font-bold text-field-foreground shadow-cel-inset-md transition-[background-color,border-color,box-shadow] duration-(--duration-control) ease-spring dark:border-border',
+					size === 'default' && 'rounded-lg',
+					isInvalid && 'neo-invalid',
 					className,
 				)}
 				aria-describedby={describedBy}
@@ -202,7 +203,7 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 				<BaseSelect.Positioner side="bottom" align="start" sideOffset={6} className="z-50">
 					<BaseSelect.Popup
 						className={cn(
-							'neo-popup-motion flex flex-col overflow-hidden rounded-xl border-2 border-edge bg-white p-2 text-black shadow-sm dark:bg-zinc dark:text-white',
+							'neo-popup-motion flex flex-col overflow-hidden rounded-xl border-2 border-edge bg-popover p-2 text-popover-foreground shadow-sm',
 							'max-h-[min(300px,var(--available-height))] min-w-[calc(var(--anchor-width)+4px)]',
 							popupClassName,
 						)}
@@ -255,9 +256,9 @@ function Option<T>({ children, value, disabled, className }: SelectOptionProps<T
 			value={value}
 			disabled={disabled}
 			className={cn(
-				'relative flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-sm font-bold text-black outline-hidden transition-colors select-none',
+				'relative flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-sm font-bold text-popover-foreground outline-hidden transition-colors select-none',
 				'data-disabled:pointer-events-none data-disabled:opacity-disabled',
-				'data-highlighted:bg-black data-highlighted:text-white dark:text-white dark:data-highlighted:bg-white dark:data-highlighted:text-black',
+				'data-highlighted:bg-primary-container data-highlighted:text-primary-container-foreground',
 				className,
 			)}
 		>

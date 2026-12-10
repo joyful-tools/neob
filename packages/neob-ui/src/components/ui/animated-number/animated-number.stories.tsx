@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utilities';
 
 import { AnimatedNumber, NumberFlowGroup, RollingDigit } from './animated-number';
 
@@ -35,7 +36,7 @@ export const InteractiveCounter: Story = {
 		const [value, setValue] = useState(1284);
 
 		return (
-			<Card className="flex min-w-85 flex-col items-center gap-6 border-3 border-edge bg-card p-6 text-card-foreground shadow-cel transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+			<Card className="flex min-w-85 flex-col items-center gap-6 border-3 border-edge bg-card p-6 text-card-foreground shadow-cel-md transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
 				<div className="flex flex-col items-center gap-1">
 					<span className="font-mono text-xs font-bold tracking-wider text-muted-foreground uppercase">Live Counter</span>
 					<div className="overflow-hidden rounded-xl border-3 border-edge bg-muted px-6 py-4 shadow-cel-inset-md transition-[width,height,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-zinc">
@@ -94,22 +95,18 @@ export const ContinuousOdometerReel: Story = {
 		};
 
 		return (
-			<Card className="flex min-w-95 flex-col items-center gap-6 border-4 border-edge bg-gold p-8 text-edge shadow-cel-lg transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+			<Card className="flex min-w-95 flex-col items-center gap-6 border-4 border-edge bg-gold p-8 text-black shadow-cel-lg transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
 				<div className="flex flex-col items-center gap-2">
-					<div className="rounded-md border-2 border-edge bg-edge px-3 py-1 font-mono text-xs font-black text-gold uppercase">
+					<div className="rounded-md border-2 border-edge bg-zinc px-3 py-1 font-mono text-xs font-black text-gold uppercase">
 						High-Speed Odometer
 					</div>
-					<div className="overflow-hidden rounded-2xl border-4 border-edge bg-card px-8 py-5 shadow-cel transition-[width,height,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-zinc">
+					<div className="overflow-hidden rounded-2xl border-4 border-edge bg-card px-8 py-5 shadow-cel-md transition-[width,height,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-zinc">
 						<RollingDigit value={odometerValue} continuous className="text-6xl font-black tracking-widest text-foreground" />
 					</div>
 				</div>
 
 				<div className="flex gap-3">
-					<Button
-						color="gold"
-						action={triggerRandomSpin}
-						className="border-2 border-edge bg-cyan font-mono text-sm font-bold text-edge hover:bg-cyan-light"
-					>
+					<Button color="cyan" action={triggerRandomSpin} className="font-mono text-sm font-bold hover:bg-cyan-light">
 						Spin Odometer (+50 to +450)
 					</Button>
 				</div>
@@ -136,10 +133,10 @@ export const FinancialMarketTicker: Story = {
 		const diff = Number((price - previousPrice).toFixed(2));
 
 		return (
-			<Card className="flex w-95 flex-col gap-5 border-3 border-edge bg-card p-6 text-card-foreground shadow-cel transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+			<Card className="flex w-95 flex-col gap-5 border-3 border-edge bg-card p-6 text-card-foreground shadow-cel-md transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
 				<div className="flex items-center justify-between">
 					<div className="flex items-center gap-2">
-						<div className="flex size-9 items-center justify-center rounded-lg border-2 border-edge bg-cyan font-bold text-edge shadow-cel-sm">
+						<div className="flex size-9 items-center justify-center rounded-lg border-2 border-edge bg-cyan font-bold text-black shadow-cel-sm">
 							<CurrencyDollar className="size-5" />
 						</div>
 						<div>
@@ -149,9 +146,10 @@ export const FinancialMarketTicker: Story = {
 					</div>
 
 					<div
-						className={`flex items-center gap-1 rounded-full border-2 border-edge px-2.5 py-1 font-mono text-xs font-bold shadow-cel-sm transition-all duration-300 ${
-							isPositive ? 'bg-green text-edge' : 'bg-coral text-edge'
-						}`}
+						className={cn(
+							'flex items-center gap-1 rounded-full border-2 border-edge px-2.5 py-1 font-mono text-xs font-bold text-black shadow-cel-sm transition-all duration-300',
+							isPositive ? 'bg-green' : 'bg-coral',
+						)}
 					>
 						{isPositive ? <TrendUp className="size-3.5" /> : <TrendDown className="size-3.5" />}
 						<span>{isPositive ? `+${diff}` : `${diff}`}</span>
@@ -168,20 +166,10 @@ export const FinancialMarketTicker: Story = {
 				</div>
 
 				<div className="flex gap-2">
-					<Button
-						variant="danger"
-						size="sm"
-						action={() => simulateTrade('down')}
-						className="flex-1 border-2 border-edge font-mono text-xs text-edge"
-					>
+					<Button variant="danger" size="sm" action={() => simulateTrade('down')} className="flex-1 font-mono text-xs">
 						Simulate Dip
 					</Button>
-					<Button
-						color="gold"
-						size="sm"
-						action={() => simulateTrade('up')}
-						className="flex-1 border-2 border-edge bg-green font-mono text-xs text-edge hover:bg-green-light"
-					>
+					<Button color="green" size="sm" action={() => simulateTrade('up')} className="flex-1 font-mono text-xs hover:bg-green-light">
 						Simulate Rally
 					</Button>
 				</div>
@@ -264,11 +252,11 @@ export const AnimatedNumberModes: Story = {
 		const [value, setValue] = useState(42);
 
 		return (
-			<Card className="flex min-w-85 flex-col items-center gap-6 border-3 border-edge bg-card p-6 text-card-foreground shadow-cel transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
+			<Card className="flex min-w-85 flex-col items-center gap-6 border-3 border-edge bg-card p-6 text-card-foreground shadow-cel-md transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
 				<div className="grid w-full grid-cols-2 gap-4">
 					<div className="flex flex-col items-center gap-2 overflow-hidden rounded-xl border-2 border-edge bg-muted p-4 shadow-cel-inset-md transition-[width,height,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-zinc">
 						<span className="font-mono text-xs font-bold text-muted-foreground">Rolling Mode</span>
-						<AnimatedNumber mode="rolling" value={value} className="text-4xl font-extrabold text-cyan" />
+						<AnimatedNumber mode="rolling" value={value} className="text-4xl font-extrabold text-primary" />
 					</div>
 					<div className="flex flex-col items-center gap-2 overflow-hidden rounded-xl border-2 border-edge bg-muted p-4 shadow-cel-inset-md transition-[width,height,padding] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:bg-zinc">
 						<span className="font-mono text-xs font-bold text-muted-foreground">Tween Mode</span>

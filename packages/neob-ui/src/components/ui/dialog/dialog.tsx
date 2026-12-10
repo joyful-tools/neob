@@ -14,8 +14,8 @@ import type { HTMLAttributes, ReactNode, Ref } from 'react';
 
 const CONTENT_CLASS_NAME = `
 	relative grid w-full max-w-[calc(100vw-2rem)] gap-4 rounded-xl
-	border-4 border-edge bg-white dark:bg-zinc p-6 shadow-xl
-	sm:max-w-lg dark:text-white
+	border-4 border-edge bg-popover text-popover-foreground p-6 shadow-xl
+	sm:max-w-lg
 `;
 
 const DialogContext = createContext<{

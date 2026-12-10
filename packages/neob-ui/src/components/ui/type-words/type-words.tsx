@@ -168,7 +168,7 @@ export function TypeWords({ text, speed = 12, className, onglyph, onstart, onfin
 			{/* Screen reader content for accessibility */}
 			<span className="sr-only">{text}</span>
 
-			<div ref={elementRef} aria-hidden="true" style={{ wordBreak: 'break-word' }} className={cn('text-black dark:text-white', className)}>
+			<div ref={elementRef} aria-hidden="true" style={{ wordBreak: 'break-word' }} className={cn('text-foreground', className)}>
 				<span className="whitespace-pre-wrap">{oldText}</span>
 				{currentText.map((glyph, i) => (
 					<span key={i} className="appear whitespace-pre-wrap">

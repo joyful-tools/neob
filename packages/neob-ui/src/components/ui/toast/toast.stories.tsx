@@ -561,7 +561,6 @@ export const MobileWide: Story = { ...MobileNarrow, play: mobileLayoutPlay(430) 
 export const MobileBreakpoint: Story = { ...MobileNarrow, play: mobileLayoutPlay(600) };
 export const DesktopBreakpoint: Story = { ...MobileNarrow, play: mobileLayoutPlay(601) };
 export const Landscape: Story = { ...MobileNarrow, play: mobileLayoutPlay(844, 390) };
-export const MobileDark: Story = { ...Mobile, globals: { theme: 'dark' } };
 
 export const MobileNavigation: Story = {
 	...Mobile,

@@ -1,4 +1,4 @@
-import { BellIcon, CheckCircleIcon, FloppyDiskIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import { BellIcon, FloppyDiskIcon, UsersThreeIcon } from '@phosphor-icons/react';
 import { action } from 'storybook/actions';
 import { expect, userEvent, within } from 'storybook/test';
 
@@ -17,8 +17,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 function ProjectSettings() {
 	return (
-		<main className="min-h-dvh bg-muted/30 text-foreground">
-			<div className="border-b-2 border-edge bg-cyan-light dark:bg-cyan-dark">
+		<main className="min-h-dvh bg-background text-foreground">
+			<div className="border-b-2 border-edge bg-card">
 				<div className="mx-auto flex w-full max-w-6xl flex-col justify-between gap-5 px-5 py-7 sm:flex-row sm:items-end sm:px-8 lg:px-10">
 					<div className="flex items-start gap-4">
 						<div>
@@ -44,15 +44,11 @@ function ProjectSettings() {
 							<Tabs.Trigger value="notifications">Notifications</Tabs.Trigger>
 							<Tabs.Trigger value="team">Team</Tabs.Trigger>
 						</Tabs.List>
-						<Pill color="green" size="md">
-							<CheckCircleIcon aria-hidden="true" className="size-3.5" weight="fill" />
-							Workspace healthy
-						</Pill>
 					</div>
 
 					<Tabs.Content value="general">
 						<div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(17rem,0.8fr)]">
-							<Card className="shadow-cel-sm">
+							<Card>
 								<Card.Header>
 									<Card.Title>Workspace profile</Card.Title>
 									<p className="text-sm/relaxed text-muted-foreground">The public details teammates use to recognize this workspace.</p>
@@ -67,11 +63,13 @@ function ProjectSettings() {
 										}}
 									>
 										<Input label="Workspace name" name="workspaceName" defaultValue="Northstar Studio" required />
-										<Select label="Default visibility" name="visibility" defaultValue="team" containerClassName="max-w-64">
-											<Select.Option value="team">Team only</Select.Option>
-											<Select.Option value="organization">Entire organization</Select.Option>
-											<Select.Option value="public">Public</Select.Option>
-										</Select>
+										<Select
+											label="Default visibility"
+											name="visibility"
+											defaultValue="team"
+											containerClassName="max-w-64"
+											items={{ team: 'Team only', organization: 'Entire organization', public: 'Public' }}
+										/>
 										<InputArea
 											label="Description"
 											name="description"
@@ -102,12 +100,7 @@ function ProjectSettings() {
 											/>
 										</div>
 										<div>
-											<Switch
-												label="Activity status"
-												description="Show teammates when you are active."
-												variant="success"
-												controlFirst={true}
-											/>
+											<Switch label="Activity status" description="Show teammates when you are active." controlFirst={true} />
 										</div>
 									</Card.Content>
 								</Card>
@@ -132,7 +125,7 @@ function ProjectSettings() {
 					</Tabs.Content>
 
 					<Tabs.Content value="notifications">
-						<Card className="shadow-cel-sm">
+						<Card>
 							<Card.Header>
 								<Card.Title className="flex items-center gap-2">
 									<BellIcon aria-hidden="true" className="size-6" weight="bold" />
@@ -142,13 +135,13 @@ function ProjectSettings() {
 							</Card.Header>
 							<Card.Content className="grid gap-6 md:grid-cols-2">
 								<Switch label="Product updates" description="New releases, improvements, and scheduled maintenance." defaultChecked />
-								<Switch label="Mentions and replies" description="Messages that need your attention." defaultChecked variant="cyan" />
+								<Switch label="Mentions and replies" description="Messages that need your attention." defaultChecked />
 							</Card.Content>
 						</Card>
 					</Tabs.Content>
 
 					<Tabs.Content value="team">
-						<Card className="shadow-cel-sm">
+						<Card>
 							<Card.Header>
 								<Card.Title className="flex items-center gap-2">
 									<UsersThreeIcon aria-hidden="true" className="size-6" weight="bold" />

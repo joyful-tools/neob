@@ -15,11 +15,23 @@ interface ToastOptions {
 type ToastVariant = 'custom' | 'success' | 'error' | 'info' | 'warning';
 
 const toastStyles: Record<ToastVariant, { background: string; description: string }> = {
-	custom: { background: 'bg-white dark:bg-zinc', description: 'text-muted-foreground' },
-	success: { background: 'bg-green-light dark:bg-green-dark', description: 'text-green-darkest dark:text-green-lightest' },
-	error: { background: 'bg-red-light dark:bg-red-dark', description: 'text-red-darkest dark:text-red-lightest' },
-	info: { background: 'bg-blue-light dark:bg-blue-dark', description: 'text-blue-darkest dark:text-blue-lightest' },
-	warning: { background: 'bg-yellow-light dark:bg-yellow-dark', description: 'text-yellow-darkest dark:text-yellow-lightest' },
+	custom: { background: 'bg-popover text-popover-foreground', description: 'text-muted-foreground' },
+	success: {
+		background: 'bg-green-light text-green-darkest dark:bg-green-dark dark:text-green-lightest',
+		description: 'text-green-darkest dark:text-green-lightest',
+	},
+	error: {
+		background: 'bg-red-light text-red-darkest dark:bg-red-dark dark:text-red-lightest',
+		description: 'text-red-darkest dark:text-red-lightest',
+	},
+	info: {
+		background: 'bg-blue-light text-blue-darkest dark:bg-blue-dark dark:text-blue-lightest',
+		description: 'text-blue-darkest dark:text-blue-lightest',
+	},
+	warning: {
+		background: 'bg-yellow-light text-yellow-darkest dark:bg-yellow-dark dark:text-yellow-lightest',
+		description: 'text-yellow-darkest dark:text-yellow-lightest',
+	},
 };
 
 interface ToastContentProperties {
@@ -113,10 +125,7 @@ function ToastContent({ id, title, variant, options }: ToastContentProperties) {
 		>
 			<h3
 				ref={titleRef}
-				className={cn(
-					'col-start-1 row-start-1 min-w-0 text-base/snug font-bold wrap-anywhere text-black dark:text-white',
-					!inlineAction && 'col-span-2',
-				)}
+				className={cn('col-start-1 row-start-1 min-w-0 text-base/snug font-bold wrap-anywhere text-current', !inlineAction && 'col-span-2')}
 			>
 				{title}
 			</h3>

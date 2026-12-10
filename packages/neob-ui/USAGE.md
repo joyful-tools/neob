@@ -113,6 +113,59 @@ Use a component's variant and size props before adding custom CSS. When an
 override is necessary, prefer the published semantic color tokens and visual
 utilities over raw values.
 
+Set `--neob-accent` on `:root` for a single brand color. **Compositions → Color Theme** has separate Default, Accent Override, and Full Theme Override stories. Edit Accent override, Light theme overrides, or Dark theme overrides in Controls, and use the Storybook theme toolbar to check both modes. To use exact colors
+instead, set the role and its foreground together after importing neob:
+
+```css
+:root {
+  --primary: light-dark(oklch(43% 0.11 185), oklch(82% 0.09 185));
+  --primary-foreground: light-dark(oklch(99% 0 0), oklch(18% 0.02 185));
+}
+```
+
+| Role                                                                                                  | Used for                                                                                                 |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `--primary` / `--primary-foreground`                                                                  | Accent text, links, text selection, and focus.                                                           |
+| `--primary-container` / `--primary-container-foreground`                                              | Actions, selected controls and dates, and highlighted options. `--primary-container-edge` outlines them. |
+| `--control` / `--control-foreground`                                                                  | Neutral button faces, switch thumbs, unchecked controls, and neutral pills.                              |
+| `--indicator`                                                                                         | Progress, slider, and loading fills with sufficient contrast against the track or page.                  |
+| `--primary-soft`                                                                                      | Lower-emphasis accent surfaces such as date ranges.                                                      |
+| `--background` / `--foreground`, `--card` / `--card-foreground`, `--popover` / `--popover-foreground` | The page, raised surfaces and fields, and floating surfaces.                                             |
+| `--field` / `--field-foreground`                                                                      | Recessed text inputs, selects, comboboxes, text areas, and OTP fields.                                   |
+| `--muted` / `--muted-foreground`                                                                      | Quiet surfaces, help text, and placeholders.                                                             |
+| `--edge`, `--shadow-ink`                                                                              | Matching dark structural outlines and solid shadows.                                                     |
+| `--ring`, `--ring-offset`, `--ring-invalid`                                                           | Keyboard focus, its separating band, and invalid-field focus.                                            |
+| `--destructive` / `--destructive-foreground`                                                          | Destructive actions and validation. These don't follow the brand color.                                  |
+
+All semantic roles, palette sources, and button roles are public CSS variables. Override any of them after importing neob. Use `light-dark(...)` for independent light and dark values:
+
+```css
+:root {
+  --neob-accent: oklch(70% 0.14 250);
+  --card: light-dark(oklch(99% 0.005 85), oklch(24% 0.005 85));
+  --card-foreground: light-dark(oklch(23% 0.01 85), oklch(95% 0.005 85));
+  --control: light-dark(oklch(99% 0.005 85), oklch(90% 0.005 85));
+  --control-foreground: oklch(23% 0.01 85);
+  --edge: light-dark(oklch(27% 0.01 85), oklch(8% 0.005 85));
+  --shadow-ink: var(--edge);
+}
+```
+
+Set app-wide overrides on `:root` so portaled dialogs and menus inherit them too.
+For a scoped theme, put `neo-theme-root` on a wrapper and set `--neob-accent`
+on that wrapper. Add `dark` to select dark mode. Portals outside that wrapper
+inherit the app-wide theme. Set exact role overrides on the same theme boundary.
+The seed's lightness is normalized for each role; hue and capped chroma carry
+the brand without letting very light or dark seeds make controls illegible.
+Dark page and card surfaces stay neutral as the accent changes. Actions and selected controls share a solid accent face in both modes, with dark text, outlines, and shadows. Named color pills use the palette color directly rather than a pale tint. Use `--border` for recessed field boundaries; invalid controls pair their red outline with a red shadow.
+For a different treatment, override `--button-face` and `--button-face-foreground`
+together. `--button-edge` outlines light faces; `--button-dark-edge` outlines
+explicitly dark buttons such as `color="zinc"`.
+Use `color="gold"` when you mean gold regardless of the brand; override
+`--palette-gold` to change that family and its derived shades. If you replace
+role pairs or palette colors, check normal text at 4.5:1 and control boundaries
+and focus indicators at 3:1 against their adjacent surfaces in both modes.
+
 ---
 
 ## §7 — Mount the global dialog backdrop once

@@ -55,8 +55,8 @@ function getInputStyles(size: ComboboxSize, hasError: boolean, focusRingClass = 
 
 	return cn(
 		focusRingClass,
-		`isolate flex w-full items-center justify-between bg-white font-bold text-black outline-hidden transition-all duration-(--duration-control) ease-spring select-none disabled:cursor-not-allowed disabled:opacity-disabled dark:bg-zinc dark:text-white`,
-		hasError ? 'border-red [--color-ring:var(--ring-invalid)] dark:border-red' : 'border-edge dark:border-edge',
+		`isolate flex w-full items-center justify-between bg-field font-bold text-field-foreground outline-hidden transition-all duration-(--duration-control) ease-spring select-none disabled:cursor-not-allowed disabled:opacity-disabled`,
+		hasError ? 'neo-invalid' : 'border-edge dark:border-border',
 		sizeClasses[size],
 	);
 }
@@ -210,7 +210,7 @@ function Content({
 					ref={ref}
 					aria-label={ariaLabel}
 					className={cn(
-						`neo-popup-motion flex max-h-[min(var(--available-height),24rem)] w-[max(var(--anchor-width),150px)] min-w-0 flex-col overflow-hidden rounded-xl border-2 border-edge bg-white px-0 py-1.5 text-black shadow-sm outline-hidden select-none dark:bg-zinc dark:text-white`,
+						`neo-popup-motion flex max-h-[min(var(--available-height),24rem)] w-[max(var(--anchor-width),150px)] min-w-0 flex-col overflow-hidden rounded-xl border-2 border-edge bg-popover px-0 py-1.5 text-popover-foreground shadow-sm outline-hidden select-none`,
 						className,
 					)}
 					{...properties}
@@ -251,7 +251,7 @@ function TriggerValue({ className, ref, placeholder, ...props }: ComboboxTrigger
 				ref={ref}
 				className={cn(
 					getInputStyles(size, hasError, 'neo-focus-ring'),
-					'relative flex w-full button-physical cursor-pointer items-center',
+					'relative flex w-full cursor-pointer items-center shadow-cel-inset-md',
 					iconStyles.padding,
 				)}
 				aria-describedby={describedBy}
@@ -281,7 +281,7 @@ function TriggerValue({ className, ref, placeholder, ...props }: ComboboxTrigger
 					<BaseCombobox.Value placeholder={placeholder} />
 				</span>
 				<BaseCombobox.Icon
-					className={cn('absolute top-1/2 flex -translate-y-1/2 items-center text-black/60 dark:text-white/60', iconStyles.iconRight)}
+					className={cn('absolute top-1/2 flex -translate-y-1/2 items-center text-muted-foreground', iconStyles.iconRight)}
 				>
 					<CaretDownIcon size={iconStyles.iconSize} className="fill-current" />
 				</BaseCombobox.Icon>
@@ -410,8 +410,8 @@ function getChipsContainerStyles(size: ComboboxSize, hasError: boolean) {
 	};
 
 	return cn(
-		`neo-focus-ring-focus isolate flex w-full flex-col gap-1 bg-white font-bold text-black shadow-cel-inset-md outline-hidden transition-all duration-(--duration-control) ease-spring select-none disabled:cursor-not-allowed disabled:opacity-disabled dark:bg-zinc dark:text-white`,
-		hasError ? 'border-red [--color-ring:var(--ring-invalid)] dark:border-red' : 'border-edge dark:border-edge',
+		`neo-focus-ring-focus isolate flex w-full flex-col gap-1 bg-field font-bold text-field-foreground shadow-cel-inset-md outline-hidden transition-all duration-(--duration-control) ease-spring select-none disabled:cursor-not-allowed disabled:opacity-disabled`,
+		hasError ? 'neo-invalid' : 'border-edge dark:border-border',
 		sizeClasses[size],
 	);
 }
@@ -469,7 +469,7 @@ function TriggerMultipleWithInput<ValueType>({
 					placeholder={placeholder}
 					aria-label={ariaLabel ?? 'Search options'}
 					className={cn(
-						'w-full border-0 bg-transparent px-1 py-0.5 text-sm font-medium text-black outline-hidden dark:text-white',
+						'w-full border-0 bg-transparent px-1 py-0.5 text-sm font-medium text-field-foreground outline-hidden',
 						inputClassName,
 					)}
 					aria-describedby={describedBy}
@@ -492,7 +492,7 @@ function TriggerMultipleWithInput<ValueType>({
 							placeholder={placeholder}
 							aria-label={ariaLabel ?? 'Search options'}
 							className={cn(
-								'field-sizing-content max-w-full min-w-0 flex-[1_1_auto] border-0 bg-transparent px-1 py-0.5 text-sm font-medium whitespace-nowrap text-black outline-hidden dark:text-white',
+								'field-sizing-content max-w-full min-w-0 flex-[1_1_auto] border-0 bg-transparent px-1 py-0.5 text-sm font-medium whitespace-nowrap text-field-foreground outline-hidden',
 								inputClassName,
 							)}
 							aria-describedby={describedBy}
@@ -523,7 +523,7 @@ function Chip({ removeLabel = 'Remove', className, children, ref, ...props }: Co
 		<BaseCombobox.Chip
 			ref={ref}
 			className={cn(
-				'flex h-6 items-center gap-1.5 rounded-md border border-edge bg-muted pr-0.75 pl-2 text-xs font-bold text-black shadow-cel-sm dark:bg-zinc dark:text-white',
+				'flex h-6 items-center gap-1.5 rounded-md border border-edge bg-control pr-0.75 pl-2 text-xs font-bold text-control-foreground shadow-cel-sm',
 				className,
 			)}
 			{...props}
@@ -553,9 +553,9 @@ function Item({ children, className, ref, ...props }: ComboboxItemProps) {
 		<BaseCombobox.Item
 			ref={ref}
 			className={cn(
-				'relative mx-1.5 flex cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-sm font-bold text-black outline-hidden select-none dark:text-white',
-				'data-highlighted:bg-black data-highlighted:text-white dark:data-highlighted:bg-white dark:data-highlighted:text-black [&[data-highlighted]_*]:text-white dark:[&[data-highlighted]_*]:text-black',
-				'data-disabled:cursor-not-allowed data-disabled:opacity-disabled data-disabled:data-highlighted:bg-transparent data-disabled:data-highlighted:text-black dark:data-disabled:data-highlighted:text-white',
+				'relative mx-1.5 flex cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-sm font-bold text-popover-foreground outline-hidden select-none',
+				'data-highlighted:bg-primary-container data-highlighted:text-primary-container-foreground [&[data-highlighted]_*]:text-primary-container-foreground',
+				'data-disabled:cursor-not-allowed data-disabled:opacity-disabled data-disabled:data-highlighted:bg-transparent data-disabled:data-highlighted:text-popover-foreground',
 				className,
 			)}
 			{...props}
@@ -604,7 +604,7 @@ function Input({ className, ref, 'aria-label': ariaLabel = 'Search options', ...
 			ref={ref}
 			aria-label={ariaLabel}
 			className={cn(
-				'neo-focus-ring-focus isolate mx-2 mt-1 mb-2 flex h-9 min-w-0 self-stretch overflow-hidden rounded-md border-2 border-edge bg-white px-3 py-1.5 text-sm font-medium shadow-cel-inset-md outline-hidden dark:bg-zinc dark:text-white',
+				'neo-focus-ring-focus isolate mx-2 mt-1 mb-2 flex h-9 min-w-0 self-stretch overflow-hidden rounded-md border-2 border-edge bg-field px-3 py-1.5 text-sm font-medium text-field-foreground shadow-cel-inset-md outline-hidden dark:border-border',
 				className,
 			)}
 			{...props}

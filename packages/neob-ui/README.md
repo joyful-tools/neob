@@ -127,6 +127,18 @@ When active, color tokens automatically shift to their dark variant.
 
 Apply `neo-theme-root` to the application shell when you want `neob` to provide the page background, foreground, font rendering, and theme defaults. Apply `neo-app-shell` separately only when the application intentionally needs overscroll containment.
 
+### Set your brand color
+
+Set `--neob-accent` on `:root` after importing the stylesheet. neob derives coordinated action fills, selected states, and focus colors in both modes. An explicitly gold button or a destructive action keeps its meaning.
+
+```css
+:root {
+  --neob-accent: oklch(58% 0.13 185);
+}
+```
+
+The default uses a restrained ink-blue accent with neutral surfaces and solid accent fills for actions and selection. **Compositions → Color Theme** has focused Default, Accent Override, and Full Theme Override stories, with editable theme values in Controls. Use the Storybook theme toolbar to switch between light and dark. **Compositions → Project Settings** shows the roles in a complete screen. For exact brand colors or scoped themes, see [the color roles in USAGE.md](./USAGE.md#6--prefer-public-variants-and-tokens).
+
 ## Development & Documentation
 
 To run the Storybook server locally for interactive documentation, testing, and component previews:

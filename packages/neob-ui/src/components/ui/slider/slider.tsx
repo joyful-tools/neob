@@ -128,18 +128,18 @@ export function Slider({
 			>
 				<BaseSlider.Track
 					className={cn(
-						'relative h-4 w-full rounded-full bg-white select-none data-[orientation=vertical]:h-full data-[orientation=vertical]:w-4 dark:bg-zinc',
+						'relative h-4 w-full rounded-full bg-card select-none data-[orientation=vertical]:h-full data-[orientation=vertical]:w-4',
 						disabled && 'bg-muted/70 dark:bg-muted',
 						trackClassName,
 					)}
 				>
 					<BaseSlider.Indicator
-						className={cn('z-0 rounded-[inherit] bg-cyan select-none', disabled && 'bg-muted-foreground/30', indicatorClassName)}
+						className={cn('z-0 rounded-[inherit] bg-indicator select-none', disabled && 'bg-muted-foreground/30', indicatorClassName)}
 					/>
 					<span
 						aria-hidden="true"
 						className={cn(
-							'pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-edge shadow-cel-inset-sm',
+							'pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-edge shadow-cel-inset-sm dark:border-border',
 							disabled && 'border-muted-foreground/50 shadow-none',
 						)}
 					/>
@@ -162,7 +162,7 @@ export function Slider({
 							index={index}
 							getAriaLabel={() => getThumbLabel(index, thumbCount, label, ariaLabel, thumbLabels)}
 							className={cn(
-								'neo-focus-ring-focus isolate flex size-6 cursor-pointer rounded-md border border-edge bg-white shadow-cel-xs outline-hidden transition-[background-color,border-color,box-shadow] duration-75 select-none data-disabled:cursor-not-allowed data-dragging:shadow-cel-sm dark:bg-zinc',
+								'neo-focus-ring-focus isolate flex size-6 cursor-pointer rounded-md border border-edge bg-control shadow-cel-xs outline-hidden transition-[background-color,border-color,box-shadow] duration-75 select-none data-disabled:cursor-not-allowed data-dragging:shadow-cel-sm',
 								disabled && 'border-muted-foreground/50 bg-muted shadow-none dark:bg-muted',
 								thumbClassName,
 							)}

@@ -12,15 +12,12 @@ const CheckboxGroupContext = createContext<{ controlFirst?: boolean }>({ control
 
 const CHECKBOX_ROOT_CLASSES = `
 	peer relative flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center
-	rounded-sm border-2 border-edge bg-white shadow-cel-sm transition-all
+	rounded-sm border-2 border-edge bg-control text-control-foreground shadow-cel-sm transition-all
 	duration-[var(--duration-control)] ease-spring
 	outline-hidden neo-focus-ring isolate
-	data-[checked]:bg-black data-[checked]:text-white
-	data-[indeterminate]:bg-black data-[indeterminate]:text-white
+	data-[checked]:border-primary-container-edge data-[checked]:bg-primary-container data-[checked]:text-primary-container-foreground
+	data-[indeterminate]:border-primary-container-edge data-[indeterminate]:bg-primary-container data-[indeterminate]:text-primary-container-foreground
 	disabled:cursor-not-allowed disabled:opacity-disabled
-	dark:bg-zinc dark:data-[checked]:bg-white
-	dark:data-[checked]:text-black dark:data-[indeterminate]:bg-white
-	dark:data-[indeterminate]:text-black
 `;
 
 export interface CheckboxProperties extends Omit<
@@ -83,7 +80,7 @@ function CheckboxRoot({
 	const checkboxControl = (
 		<BaseCheckbox.Root
 			ref={ref}
-			className={cn(CHECKBOX_ROOT_CLASSES, isInvalid && 'border-red [--color-ring:var(--ring-invalid)] dark:border-red', className)}
+			className={cn(CHECKBOX_ROOT_CLASSES, isInvalid && 'neo-invalid', className)}
 			aria-describedby={describedBy}
 			aria-invalid={isInvalid ? true : undefined}
 			checked={optimisticValue}
@@ -117,7 +114,7 @@ function CheckboxRoot({
 			>
 				<span className="mt-0.5">{checkboxControl}</span>
 				<div className="flex flex-col gap-0.5">
-					<span className="text-base/tight font-bold text-black dark:text-white">{label}</span>
+					<span className="text-base/tight font-bold text-foreground">{label}</span>
 					{description && (
 						<span id={descriptionId} className="text-xs/normal text-muted-foreground">
 							{description}
@@ -126,7 +123,7 @@ function CheckboxRoot({
 				</div>
 			</label>
 			{error && (
-				<span id={errorId} className="pl-8 text-xs font-bold text-red-dark dark:text-red-light">
+				<span id={errorId} className="pl-8 text-xs font-bold text-destructive">
 					{error}
 				</span>
 			)}
@@ -182,7 +179,7 @@ function CheckboxGroup({
 				data-pending={isPending ? '' : undefined}
 			>
 				<fieldset className={cn('m-0 flex flex-col gap-4 border-0 p-0', className)}>
-					{legend && <legend className="font-display text-lg font-bold text-black dark:text-white">{legend}</legend>}
+					{legend && <legend className="font-display text-lg font-bold text-foreground">{legend}</legend>}
 					{description && (
 						<p id={descriptionId} className="-mt-2 text-xs text-muted-foreground">
 							{description}
@@ -190,7 +187,7 @@ function CheckboxGroup({
 					)}
 					<div className="flex flex-col gap-3">{children}</div>
 					{error && (
-						<p id={errorId} className="text-xs font-bold text-red-dark dark:text-red-light">
+						<p id={errorId} className="text-xs font-bold text-destructive">
 							{error}
 						</p>
 					)}
