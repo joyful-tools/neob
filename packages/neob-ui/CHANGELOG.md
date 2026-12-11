@@ -1,5 +1,21 @@
 # @joyful.tools/neob
 
+## 2.5.0
+
+### Minor Changes
+
+- [`eebb54e`](https://github.com/joyful-tools/neob/commit/eebb54e96ccd31ff06972b26237eb10768c6c7c5) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Coordinate light and dark themes through shared surface, accent, field, and container roles, with a restrained ink-blue default accent. Set `--neob-accent` on `:root` or a `neo-theme-root` wrapper to recolor actions, selected controls, and focus together. Dark page and card surfaces remain neutral. Customize any semantic role or palette source, with independent light and dark values. Selects and comboboxes share the recessed field treatment with text inputs; overlays, tables, and neutral controls follow their shared semantic roles. Buttons, tabs, checkboxes, radios, and toggles share solid accent fills in both modes, with readable dark text and visible cel shadows. Selected dates and highlighted menu options share that fill. Light mode uses brighter fills and lighter tracks; dark mode retains deeper accent fills. Progress, slider, and loading fills share the accent container through the customizable `--indicator` role. Progress endpoints use the shared outline to keep the value visible with brighter fills. Named switch variants use the same palette as buttons and pills in both modes. Invalid switches retain their selected color and use shared error outlines and shadows. Field borders use the shared edge in both modes. Colored pills use richer palette colors directly instead of pale tints, with consistent outlines and contrasting text. Neutral controls use visible faces with matching dark outlines and solid shadows. Invalid controls use matching red outlines and shadows. Inactive tab labels retain the normal text color. Palette tints and shades preserve their source hue. Named color props and status colors keep their meaning; existing color props still work.
+
+- [`c22a66e`](https://github.com/joyful-tools/neob/commit/c22a66e16c97808cd4f4b70d93eb8305969bf04c) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Unify the default theme around soft 10px control corners, 20px surfaces, and a restrained blue accent with light neutral surfaces and charcoal dark surfaces. Customize rounding across the theme with `--neob-radius`, including square corners, while preserving circular radios and pills. Align button and select shapes, match segmented-tab corners to their inset, and let confirmation animations follow themed corners instead of fixed radii. Prevent a pending opening animation from overriding an early cancellation. Demonstrate scoped color and shape overrides in the theme composition.
+
+### Patch Changes
+
+- [`f128a96`](https://github.com/joyful-tools/neob/commit/f128a969a2d595a72c2262c343ff5c6da558910f) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Refine popup and overlay transitions with eased 300ms openings and responsive 160ms closes. Keep closing movement and fading in sync for a smoother exit. Add directional scale and movement, preserve combobox exit animations, bound DropMenu item staggering, and respect reduced motion across dialogs, tooltips, and hover previews.
+
+  Keep Collapsible panels visible until their exits finish, avoid opacity resets when reopening Accordion panels, and coordinate disclosure height and content transitions. Keep closed disclosure content out of keyboard navigation. Remove overlapping DropMenu exit fades and apply the shared motion preferences to disclosure panels and HoverInfo.
+
+- [`eebb54e`](https://github.com/joyful-tools/neob/commit/eebb54e96ccd31ff06972b26237eb10768c6c7c5) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Restore DropMenu's staggered scale-in on every open. Items pop in from zero with a slight overshoot, 60ms apart for short menus. Long menus keep a bounded delay, and reduced motion skips the animation.
+
 ## 2.4.4
 
 ### Patch Changes
