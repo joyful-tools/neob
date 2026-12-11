@@ -127,9 +127,7 @@ export const Basic: Story = {
 
 		scrollContainer.scrollTop = 960;
 		scrollContainer.dispatchEvent(new Event('scroll'));
-		await new Promise((resolve) => setTimeout(resolve, 50));
-
-		await expect(canvas.getByText('015')).toBeInTheDocument();
+		await expect(await canvas.findByText('015')).toBeInTheDocument();
 		await expect(canvas.queryByText('000')).not.toBeInTheDocument();
 		await waitFor(() => {
 			expect(scrollContainer).toHaveAttribute('data-edge-fade-top');

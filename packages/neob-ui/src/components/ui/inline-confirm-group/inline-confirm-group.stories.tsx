@@ -303,7 +303,8 @@ export const Default = {
 		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 		const deleteMorphBounds = packageDeleteConfirmation.getBoundingClientRect();
 		expect(Math.abs(deleteMorphBounds.right - deleteTriggerBounds.right)).toBeLessThan(1);
-		await userEvent.click(body.getByRole('button', { name: 'Cancel delete package.json' }));
+		// Cancel before the next animation frame can start expanding the popup.
+		fireEvent.click(body.getByRole('button', { name: 'Cancel delete package.json' }));
 		const restoredTrigger = await canvas.findByRole('button', { name: 'Delete package.json' }, { timeout: 2500 });
 		await waitFor(() => {
 			expect(restoredTrigger).toBeVisible();
@@ -329,14 +330,16 @@ export const Default = {
 			expect(canvas.queryByText('invoices.csv')).not.toBeInTheDocument();
 		});
 
-		await userEvent.click(canvas.getByRole('button', { name: 'Delete release-notes.md' }));
+		const releaseDeleteTrigger = canvas.getByRole('button', { name: 'Delete release-notes.md' });
+		const releaseDeleteRadius = getComputedStyle(releaseDeleteTrigger).borderTopLeftRadius;
+		await userEvent.click(releaseDeleteTrigger);
 		const deleteConfirmation = body.getByRole('group', { name: 'Delete confirmation for release-notes.md' });
 		await waitFor(
 			() => {
 				const deleteConfirmationStyle = getComputedStyle(deleteConfirmation);
 				expect(deleteConfirmation).not.toHaveAttribute('data-opening');
 				expect(deleteConfirmationStyle.opacity).toBe('1');
-				expect(deleteConfirmationStyle.borderTopLeftRadius).toBe('8px');
+				expect(deleteConfirmationStyle.borderTopLeftRadius).toBe(releaseDeleteRadius);
 			},
 			{ timeout: 2500 },
 		);

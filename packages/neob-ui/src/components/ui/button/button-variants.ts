@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority';
 
 const standardButtonStyles = `
-	button-physical rounded-lg border-2 border-edge text-sm font-bold
+	button-physical border-2 border-edge text-sm font-bold
 `;
 
 const subtleButtonStyles = `
@@ -18,8 +18,8 @@ const ghostButtonStyles = `
 export const buttonVariants = cva(
 	`
 		neo-focus-ring
-		relative isolate inline-flex cursor-pointer items-center justify-center
-		gap-2 whitespace-nowrap outline-hidden select-none
+		relative isolate inline-flex cursor-pointer items-center justify-center gap-2
+		rounded-lg whitespace-nowrap outline-hidden select-none
 		disabled:pointer-events-none disabled:opacity-disabled data-pending:opacity-100
 	`,
 	{
@@ -76,8 +76,8 @@ export const buttonVariants = cva(
 			size: {
 				default: 'h-10 px-4 py-2',
 				sm: 'h-8 rounded-md px-3 py-1 text-xs',
-				lg: 'h-12 rounded-xl px-8 py-3 text-base',
-				xl: 'h-14 rounded-xl px-8 py-4 text-xl font-black uppercase',
+				lg: 'h-12 px-8 py-3 text-base',
+				xl: 'h-14 px-8 py-4 text-xl font-black uppercase',
 				icon: 'size-10 p-0',
 			},
 		},

@@ -137,6 +137,12 @@ instead, set the role and its foreground together after importing neob:
 | `--ring`, `--ring-offset`, `--ring-invalid`                                                           | Keyboard focus, its separating band, and invalid-field focus.                                            |
 | `--destructive` / `--destructive-foreground`                                                          | Destructive actions and validation. These don't follow the brand color.                                  |
 
+Set `--neob-radius` to control the corner scale. The default `0.625rem` gives
+controls 10px corners and larger surfaces 20px corners at the default font size.
+Use `0px` for square corners or `0.75rem` for softer corners. Pills and radio
+buttons retain their fully rounded shapes. Set the variable on `:root` or a
+scoped theme wrapper; standard `rounded-*` classes still override individual elements.
+
 All semantic roles, palette sources, and button roles are public CSS variables. Override any of them after importing neob. Use `light-dark(...)` for independent light and dark values:
 
 ```css

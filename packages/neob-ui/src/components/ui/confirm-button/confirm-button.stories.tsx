@@ -63,10 +63,10 @@ export const Default: Story = {
 		trigger1.focus();
 		await userEvent.keyboard('{Enter}');
 		await expect(await body.findByText('Are you sure?')).toBeInTheDocument();
-		await expect(body.getByRole('button', { name: 'Cancel' })).toHaveFocus();
 		const keyboardDialog = body.getByRole('dialog', { name: 'Are you sure?' });
 		await waitFor(() => {
 			expect(keyboardDialog).not.toHaveAttribute('data-opening');
+			expect(body.getByRole('button', { name: 'Cancel' })).toHaveFocus();
 		});
 
 		await userEvent.keyboard('{ArrowRight}');
@@ -78,6 +78,10 @@ export const Default: Story = {
 		const confirmationContent = body.getByText('Are you sure?').parentElement;
 		const morphLabel = keyboardDialog.querySelector<HTMLElement>('[data-morph-label]');
 		if (!confirmationContent || !morphLabel) throw new Error('Expected confirmation content and morph label.');
+		await waitFor(() => {
+			expect(getComputedStyle(morphLabel).opacity).toBe('0');
+			expect(getComputedStyle(keyboardDialog).transform).toBe('none');
+		});
 
 		const skipAnimations = MotionGlobalConfig.skipAnimations;
 		MotionGlobalConfig.skipAnimations = false;
@@ -113,9 +117,9 @@ export const Default: Story = {
 			expect(animatedDialog.style.transform).not.toBe('');
 		});
 		await expect(animatedDialog).toBeInTheDocument();
-		await expect(body.getByRole('button', { name: 'Cancel' })).toHaveFocus();
 		await waitFor(() => {
 			expect(animatedDialog).not.toHaveAttribute('data-opening');
+			expect(body.getByRole('button', { name: 'Cancel' })).toHaveFocus();
 		});
 		fireEvent.click(canvasElement);
 		expect(animatedDialog).toHaveAttribute('data-closing', '');

@@ -66,6 +66,7 @@ export function ConfirmButton({
 	const [surfaceHandedOff, setSurfaceHandedOff] = useState(false);
 	const [opening, setOpening] = useState(false);
 	const [closing, setClosing] = useState(false);
+	const openRef = useRef(false);
 	const titleId = useId();
 	const descriptionId = useId();
 	const wasOpen = useRef(false);
@@ -78,6 +79,7 @@ export function ConfirmButton({
 
 	const closeOverlay = useCallback(() => {
 		if (closingRef.current) return;
+		openRef.current = false;
 
 		if (!morphTarget) {
 			setOpen(false);
@@ -102,6 +104,7 @@ export function ConfirmButton({
 	}, [borderAnimation, morphBorderTarget, morphTarget, popupAnimation]);
 
 	const openOverlay = useCallback(() => {
+		openRef.current = true;
 		setOpening(true);
 		setOpen(true);
 	}, []);
@@ -161,8 +164,6 @@ export function ConfirmButton({
 		}
 	}
 
-	const borderRadius = size === 'sm' ? 6 : size === 'lg' || size === 'xl' ? 12 : 8;
-
 	useLayoutEffect(() => {
 		if (!open || !anchorElement || !popupElement || !triggerButtonRef.current) return;
 
@@ -170,6 +171,7 @@ export function ConfirmButton({
 		if (!ownerWindow) return;
 
 		let animationFrame = ownerWindow.requestAnimationFrame(() => {
+			if (!openRef.current) return;
 			const anchorBounds = anchorElement.getBoundingClientRect();
 			const popupBounds = popupElement.getBoundingClientRect();
 			if (popupBounds.width === 0 || popupBounds.height === 0) return;
@@ -178,6 +180,8 @@ export function ConfirmButton({
 
 			const triggerStyles = ownerWindow.getComputedStyle(triggerButtonRef.current!);
 			const popupStyles = ownerWindow.getComputedStyle(popupElement);
+			const triggerRadius = Number.parseFloat(triggerStyles.borderTopLeftRadius);
+			const popupRadius = popupStyles.borderTopLeftRadius;
 			const popupBackgroundColor = popupStyles.backgroundColor;
 			const popupColor = popupStyles.color;
 			const popupBoxShadow = popupStyles.boxShadow;
@@ -204,7 +208,7 @@ export function ConfirmButton({
 				y: anchorBounds.top + anchorBounds.height / 2 - (popupBounds.top + popupBounds.height / 2),
 				scaleX,
 				scaleY,
-				borderRadius: `${borderRadius / scaleX}px / ${borderRadius / scaleY}px`,
+				borderRadius: `${triggerRadius / scaleX}px / ${triggerRadius / scaleY}px`,
 				backgroundColor: triggerStyles.backgroundColor,
 				color: triggerStyles.color,
 				boxShadow: triggerStyles.boxShadow,
@@ -228,6 +232,8 @@ export function ConfirmButton({
 			borderAnimation.set(borderTarget);
 			popupAnimation.set(target);
 			animationFrame = ownerWindow.requestAnimationFrame(() => {
+				// Cancelling between frames must not restart the opening animation.
+				if (!openRef.current) return;
 				setSurfaceHandedOff(true);
 				void popupAnimation
 					.start({
@@ -235,7 +241,7 @@ export function ConfirmButton({
 						y: 0,
 						scaleX: 1,
 						scaleY: 1,
-						borderRadius: '12px / 12px',
+						borderRadius: `${popupRadius} / ${popupRadius}`,
 						backgroundColor: popupBackgroundColor,
 						color: popupColor,
 						boxShadow: popupBoxShadow,
@@ -260,7 +266,7 @@ export function ConfirmButton({
 		return () => {
 			ownerWindow.cancelAnimationFrame(animationFrame);
 		};
-	}, [anchorElement, borderAnimation, borderRadius, open, popupAnimation, popupElement]);
+	}, [anchorElement, borderAnimation, open, popupAnimation, popupElement]);
 
 	return (
 		<Popover.Root open={open} onOpenChange={handleOpenChange}>
@@ -274,7 +280,6 @@ export function ConfirmButton({
 					tabIndex={open ? -1 : undefined}
 					onClick={openOverlay}
 					style={{
-						borderRadius,
 						transition: 'none',
 						pointerEvents: open ? 'none' : undefined,
 						visibility: surfaceHandedOff ? 'hidden' : undefined,
@@ -306,9 +311,7 @@ export function ConfirmButton({
 					>
 						<Popover.Popup
 							ref={setPopupElement}
-							render={
-								<motion.div initial={{ opacity: 0 }} animate={popupAnimation} style={{ borderRadius: 12, transformOrigin: 'center' }} />
-							}
+							render={<motion.div initial={{ opacity: 0 }} animate={popupAnimation} style={{ transformOrigin: 'center' }} />}
 							initialFocus={cancelButtonRef}
 							finalFocus={false}
 							className={cn(

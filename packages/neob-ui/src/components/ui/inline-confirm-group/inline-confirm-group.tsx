@@ -65,6 +65,7 @@ export function InlineConfirmGroup({
 	const [surfaceHandedOff, setSurfaceHandedOff] = useState(false);
 	const [opening, setOpening] = useState(false);
 	const [closing, setClosing] = useState(false);
+	const openReference = useRef(false);
 	const wasOpen = useRef(false);
 	const triggerButtonReference = useRef<HTMLButtonElement>(null);
 	const confirmButtonReference = useRef<HTMLButtonElement>(null);
@@ -82,6 +83,7 @@ export function InlineConfirmGroup({
 
 	const closeConfirmation = useCallback(() => {
 		if (closingReference.current) return;
+		openReference.current = false;
 
 		if (!morphTarget) {
 			setOpen(false);
@@ -106,6 +108,7 @@ export function InlineConfirmGroup({
 	}, [borderAnimation, morphBorderTarget, morphTarget, popupAnimation]);
 
 	const openConfirmation = useCallback(() => {
+		openReference.current = true;
 		setOpening(true);
 		setOpen(true);
 	}, []);
@@ -193,6 +196,7 @@ export function InlineConfirmGroup({
 		if (!ownerWindow) return;
 
 		let animationFrame = ownerWindow.requestAnimationFrame(() => {
+			if (!openReference.current) return;
 			const anchorBounds = anchorElement.getBoundingClientRect();
 			const popupBounds = popupElement.getBoundingClientRect();
 			if (popupBounds.width === 0 || popupBounds.height === 0) return;
@@ -201,6 +205,8 @@ export function InlineConfirmGroup({
 
 			const triggerStyles = ownerWindow.getComputedStyle(triggerButtonReference.current!);
 			const popupStyles = ownerWindow.getComputedStyle(popupElement);
+			const triggerRadius = Number.parseFloat(triggerStyles.borderTopLeftRadius);
+			const popupRadius = popupStyles.borderTopLeftRadius;
 			const popupBackgroundColor = popupStyles.backgroundColor;
 			const popupColor = popupStyles.color;
 			const popupBorderTopWidth = popupStyles.borderTopWidth;
@@ -228,7 +234,7 @@ export function InlineConfirmGroup({
 				y: anchorBounds.top + anchorBounds.height / 2 - (popupBounds.top + popupBounds.height / 2),
 				scaleX,
 				scaleY,
-				borderRadius: `${8 / scaleX}px / ${8 / scaleY}px`,
+				borderRadius: `${triggerRadius / scaleX}px / ${triggerRadius / scaleY}px`,
 				backgroundColor: targetBackgroundColor,
 				color: targetColor,
 				opacity: 1,
@@ -240,6 +246,8 @@ export function InlineConfirmGroup({
 			borderAnimation.set(borderTarget);
 			popupAnimation.set(target);
 			animationFrame = ownerWindow.requestAnimationFrame(() => {
+				// Cancelling between frames must not restart the opening animation.
+				if (!openReference.current) return;
 				setSurfaceHandedOff(true);
 				void popupAnimation
 					.start({
@@ -247,7 +255,7 @@ export function InlineConfirmGroup({
 						y: 0,
 						scaleX: 1,
 						scaleY: 1,
-						borderRadius: '8px / 8px',
+						borderRadius: `${popupRadius} / ${popupRadius}`,
 						backgroundColor: popupBackgroundColor,
 						color: popupColor,
 						opacity: 1,
@@ -347,7 +355,7 @@ export function InlineConfirmGroup({
 					>
 						<Popover.Popup
 							ref={setPopupElement}
-							render={<motion.div initial={{ opacity: 0 }} animate={popupAnimation} style={{ borderRadius: 8, transformOrigin }} />}
+							render={<motion.div initial={{ opacity: 0 }} animate={popupAnimation} style={{ transformOrigin }} />}
 							initialFocus={cancelButtonReference}
 							finalFocus={false}
 							role="group"

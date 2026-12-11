@@ -164,6 +164,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
 	const probes: HTMLElement[] = [];
 	const initialAccent = scope.style.getPropertyValue('--neob-accent');
 	const seeds = [
+		'oklch(68% 0.18 44)',
 		'oklch(62% 0.1 245)',
 		'oklch(75% 0.12 195)',
 		'oklch(68% 0.15 245)',
@@ -317,8 +318,9 @@ export const AccentOverride: Story = {
 
 export const FullThemeOverride: Story = {
 	args: {
-		accent: 'oklch(68% 0.14 78)',
+		accent: 'oklch(62% 0.14 245)',
 		lightTheme: {
+			'--neob-radius': '0.75rem',
 			'--background': 'oklch(99% 0.004 85)',
 			'--foreground': 'oklch(20% 0.01 85)',
 			'--card': 'oklch(100% 0 0)',
@@ -330,6 +332,7 @@ export const FullThemeOverride: Story = {
 			'--shadow-ink': 'var(--edge)',
 		},
 		darkTheme: {
+			'--neob-radius': '0.75rem',
 			'--background': 'oklch(14% 0 0)',
 			'--foreground': 'oklch(97% 0.004 85)',
 			'--card': 'oklch(20% 0 0)',
@@ -347,7 +350,11 @@ export const FullThemeOverride: Story = {
 		const select = canvas.getByRole('combobox', { name: 'Visibility' });
 		await userEvent.click(select);
 		const popup = await within(scope).findByRole('listbox');
+		const popupSurface = popup.parentElement;
+		if (!popupSurface) throw new Error('Select popup surface is missing');
 		expect(getComputedStyle(popup).getPropertyValue('--neob-accent').trim()).toBe(args.accent);
+		expect(getComputedStyle(select).borderTopLeftRadius).toBe('12px');
+		expect(getComputedStyle(popupSurface).borderTopLeftRadius).toBe('24px');
 		await userEvent.click(within(popup).getByRole('option', { name: 'Public' }));
 		await expect(select).toHaveTextContent('Public');
 	}),

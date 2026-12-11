@@ -65,7 +65,7 @@ function TabsList({
 }) {
 	const listClasses =
 		variant === 'segmented'
-			? 'relative inline-flex items-center gap-1 border-2 border-edge bg-muted p-2 rounded-xl'
+			? 'relative inline-flex items-center gap-1 rounded-group border-2 border-edge bg-muted p-1'
 			: 'relative flex w-full space-x-1 border-b-2 border-border pb-px';
 
 	return (
@@ -95,7 +95,7 @@ function TabsTrigger({
 
 	const indicatorClasses =
 		variant === 'segmented'
-			? 'absolute inset-0 rounded-lg border-2 border-primary-container-edge bg-primary-container z-0'
+			? 'absolute inset-0 rounded-[inherit] border-2 border-primary-container-edge bg-primary-container z-0'
 			: 'absolute left-0 right-0 bottom-0 h-[4px] bg-primary z-10';
 
 	return (
