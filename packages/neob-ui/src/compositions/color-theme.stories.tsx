@@ -164,7 +164,6 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
 	const probes: HTMLElement[] = [];
 	const initialAccent = scope.style.getPropertyValue('--neob-accent');
 	const seeds = [
-		'oklch(68% 0.18 44)',
 		'oklch(62% 0.1 245)',
 		'oklch(75% 0.12 195)',
 		'oklch(68% 0.15 245)',
