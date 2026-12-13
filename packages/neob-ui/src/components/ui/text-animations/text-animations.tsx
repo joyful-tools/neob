@@ -18,8 +18,10 @@ const RANDOM_CHARS = [
 	...'あいうえおかきくけこ', // Japanese characters for visual texture
 ];
 
-function pickRandom<T>(array: T[]): T {
-	return array[Math.floor(Math.random() * array.length)];
+function scramble(characters: string[], revealed: number) {
+	return characters
+		.map((char, index) => (index < revealed || /\s/u.test(char) ? char : RANDOM_CHARS[Math.floor(Math.random() * RANDOM_CHARS.length)]))
+		.join('');
 }
 
 /**
@@ -27,54 +29,45 @@ function pickRandom<T>(array: T[]): T {
  */
 export function TextScramble({ text, speed = 50, className }: TextScrambleProperties) {
 	// Initialize scrambled text state lazily to avoid triggering synchronous setState in effect
-	const [scrambledText, setScrambledText] = useState(() => {
-		return [...text].map((char) => (/\s/u.test(char) ? char : pickRandom(RANDOM_CHARS))).join('');
-	});
+	const [scrambledText, setScrambledText] = useState(() => scramble([...text], 0));
 
 	const [prevText, setPrevText] = useState(text);
 
 	// Adjust state during render when text prop changes to avoid cascading effects
 	if (text !== prevText) {
 		setPrevText(text);
-		setScrambledText([...text].map((char) => (/\s/u.test(char) ? char : pickRandom(RANDOM_CHARS))).join(''));
+		setScrambledText(scramble([...text], 0));
 	}
 
 	useEffect(() => {
-		let index = 0;
+		let revealed = 0;
 		const textChars = [...text];
 
 		const interval = setInterval(() => {
-			if (index < textChars.length) {
-				const nextScrambled = textChars
-					.map((char, i) => {
-						// Keep correct characters up to current index
-						if (i <= index) {
-							return char;
-						}
-						// Keep whitespace intact
-						if (/\s/u.test(char)) {
-							return char;
-						}
-						// Randomize the rest
-						return pickRandom(RANDOM_CHARS);
-					})
-					.join('');
-
-				setScrambledText(nextScrambled);
-				index += 1;
-			} else {
-				clearInterval(interval);
-			}
+			revealed += 1;
+			setScrambledText(scramble(textChars, revealed));
+			if (revealed >= textChars.length) clearInterval(interval);
 		}, speed);
 
 		return () => clearInterval(interval);
 	}, [text, speed]);
 
+	const scrambledTokens = scrambledText.split(/(\s+)/u);
 	return (
 		<>
 			<span className="sr-only">{text}</span>
 			<span aria-hidden="true" className={className}>
-				{scrambledText}
+				{text.split(/(\s+)/u).map((token, index) => {
+					if (!token || /\s/u.test(token)) return token;
+					const scrambled = scrambledTokens[index];
+
+					return (
+						<span key={index} className="relative inline-block max-w-full wrap-anywhere">
+							<span className={cn(scrambled !== token && 'invisible')}>{token}</span>
+							{scrambled !== token && <span className="absolute inset-0 overflow-clip select-none">{scrambled}</span>}
+						</span>
+					);
+				})}
 			</span>
 		</>
 	);
@@ -101,20 +94,14 @@ export function TextShake({ text, className }: TextAnimationProperties) {
 	return (
 		<>
 			<span className="sr-only">{text}</span>
-			<span aria-hidden="true" className={cn('inline-flex flex-wrap select-none', className)}>
+			<span aria-hidden="true" className={cn('whitespace-pre-wrap select-none', className)}>
 				{tokenItems.map((item, tokenIndex) => {
 					const { token, startIndex } = item;
 
-					if (/\s+/u.test(token)) {
-						return (
-							<span key={tokenIndex} className="whitespace-pre">
-								{token}
-							</span>
-						);
-					}
+					if (/\s+/u.test(token)) return token;
 
 					return (
-						<span key={tokenIndex} className="inline-block">
+						<span key={tokenIndex} className="inline-block max-w-full wrap-anywhere">
 							{[...token].map((letter, letterIndex) => {
 								const currentIndex = startIndex + letterIndex;
 
@@ -125,7 +112,7 @@ export function TextShake({ text, className }: TextAnimationProperties) {
 								return (
 									<span
 										key={currentIndex}
-										className="neo-shake whitespace-pre"
+										className="neo-shake"
 										style={{
 											animationDelay: offset,
 										}}
@@ -171,20 +158,14 @@ export function TextWave({ text, className }: TextAnimationProperties) {
 	return (
 		<>
 			<span className="sr-only">{text}</span>
-			<span aria-hidden="true" className={cn('inline-flex flex-wrap select-none', className)}>
+			<span aria-hidden="true" className={cn('whitespace-pre-wrap select-none', className)}>
 				{tokenItems.map((item, tokenIndex) => {
 					const { token, startIndex } = item;
 
-					if (/\s+/u.test(token)) {
-						return (
-							<span key={tokenIndex} className="whitespace-pre">
-								{token}
-							</span>
-						);
-					}
+					if (/\s+/u.test(token)) return token;
 
 					return (
-						<span key={tokenIndex} className="inline-block">
+						<span key={tokenIndex} className="inline-block max-w-full wrap-anywhere">
 							{[...token].map((letter, letterIndex) => {
 								const currentIndex = startIndex + letterIndex;
 
@@ -194,7 +175,7 @@ export function TextWave({ text, className }: TextAnimationProperties) {
 								return (
 									<span
 										key={currentIndex}
-										className="neo-wave whitespace-pre"
+										className="neo-wave"
 										style={{
 											animationDelay: offset,
 										}}

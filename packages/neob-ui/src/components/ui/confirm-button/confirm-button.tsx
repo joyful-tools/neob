@@ -3,13 +3,14 @@ import { motion, useAnimationControls, type TargetAndTransition, type Transition
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button, buttonVariants } from '@/components/ui/button';
+import { useConfirmationScale } from '@/hooks/use-confirmation-scale';
 import { useQueuedAction } from '@/hooks/use-queued-action';
 import { afterAction } from '@/lib/actions';
 import { cn } from '@/lib/utilities';
 
 import type { ButtonProperties } from '@/components/ui/button';
 import type { Action } from '@/lib/actions';
-import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 
 interface ConfirmButtonProperties {
 	readonly children: ReactNode;
@@ -41,6 +42,21 @@ const springClose: Transition = {
 
 const contentExitDuration = 0.06;
 
+const labelProperties = [
+	'width',
+	'white-space',
+	'overflow-wrap',
+	'word-break',
+	'font-family',
+	'font-size',
+	'font-style',
+	'font-weight',
+	'letter-spacing',
+	'line-height',
+	'text-align',
+	'text-transform',
+];
+
 export function ConfirmButton({
 	children,
 	title,
@@ -61,8 +77,7 @@ export function ConfirmButton({
 	const [popupElement, setPopupElement] = useState<HTMLDivElement | null>(null);
 	const [morphTarget, setMorphTarget] = useState<TargetAndTransition | null>(null);
 	const [morphBorderTarget, setMorphBorderTarget] = useState<TargetAndTransition | null>(null);
-	const [morphScale, setMorphScale] = useState({ x: 1, y: 1 });
-	const [morphLabelStyle, setMorphLabelStyle] = useState<CSSProperties>();
+	const { popupScale, labelScale } = useConfirmationScale();
 	const [surfaceHandedOff, setSurfaceHandedOff] = useState(false);
 	const [opening, setOpening] = useState(false);
 	const [closing, setClosing] = useState(false);
@@ -73,6 +88,8 @@ export function ConfirmButton({
 	const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
 	const cancelButtonRef = useRef<HTMLButtonElement>(null);
 	const triggerButtonRef = useRef<HTMLButtonElement>(null);
+	const triggerLabelRef = useRef<HTMLSpanElement>(null);
+	const morphLabelRef = useRef<HTMLSpanElement>(null);
 	const closingRef = useRef(false);
 	const popupAnimation = useAnimationControls();
 	const borderAnimation = useAnimationControls();
@@ -165,7 +182,10 @@ export function ConfirmButton({
 	}
 
 	useLayoutEffect(() => {
-		if (!open || !anchorElement || !popupElement || !triggerButtonRef.current) return;
+		const trigger = triggerButtonRef.current;
+		const triggerLabel = triggerLabelRef.current;
+		const morphLabel = morphLabelRef.current;
+		if (!open || !anchorElement || !popupElement || !trigger || !triggerLabel || !morphLabel) return;
 
 		const ownerWindow = popupElement.ownerDocument.defaultView;
 		if (!ownerWindow) return;
@@ -178,7 +198,8 @@ export function ConfirmButton({
 			const scaleX = anchorBounds.width / popupBounds.width;
 			const scaleY = anchorBounds.height / popupBounds.height;
 
-			const triggerStyles = ownerWindow.getComputedStyle(triggerButtonRef.current!);
+			const triggerStyles = ownerWindow.getComputedStyle(trigger);
+			const labelStyles = ownerWindow.getComputedStyle(triggerLabel);
 			const popupStyles = ownerWindow.getComputedStyle(popupElement);
 			const triggerRadius = Number.parseFloat(triggerStyles.borderTopLeftRadius);
 			const popupRadius = popupStyles.borderTopLeftRadius;
@@ -221,14 +242,9 @@ export function ConfirmButton({
 
 			setMorphTarget(target);
 			setMorphBorderTarget(borderTarget);
-			setMorphScale({ x: scaleX, y: scaleY });
-			setMorphLabelStyle({
-				fontSize: triggerStyles.fontSize,
-				fontWeight: triggerStyles.fontWeight,
-				letterSpacing: triggerStyles.letterSpacing,
-				lineHeight: triggerStyles.lineHeight,
-				textTransform: triggerStyles.textTransform === 'uppercase' ? 'uppercase' : 'none',
-			});
+			for (const property of labelProperties) {
+				morphLabel.style.setProperty(property, labelStyles.getPropertyValue(property));
+			}
 			borderAnimation.set(borderTarget);
 			popupAnimation.set(target);
 			animationFrame = ownerWindow.requestAnimationFrame(() => {
@@ -286,14 +302,9 @@ export function ConfirmButton({
 					}}
 					data-morph-source={surfaceHandedOff ? 'hidden' : undefined}
 				>
-					<motion.span
-						initial={false}
-						animate={open && !closing ? { opacity: 0, scale: 0.35 } : { opacity: 1, scale: 1 }}
-						transition={open && !closing ? springOpen : springClose}
-						className="inline-flex items-center gap-2"
-					>
+					<span ref={triggerLabelRef} className="inline-flex items-center gap-2">
 						{children}
-					</motion.span>
+					</span>
 				</button>
 			</div>
 			{open ? (
@@ -311,7 +322,13 @@ export function ConfirmButton({
 					>
 						<Popover.Popup
 							ref={setPopupElement}
-							render={<motion.div initial={{ opacity: 0 }} animate={popupAnimation} style={{ transformOrigin: 'center' }} />}
+							render={
+								<motion.div
+									initial={{ opacity: 0, scaleX: 1, scaleY: 1 }}
+									animate={popupAnimation}
+									style={{ ...popupScale, transformOrigin: 'center' }}
+								/>
+							}
 							initialFocus={cancelButtonRef}
 							finalFocus={false}
 							className={cn(
@@ -378,19 +395,15 @@ export function ConfirmButton({
 							<motion.span
 								aria-hidden="true"
 								initial={false}
-								animate={
-									closing ? { opacity: 1, scaleX: 1 / morphScale.x, scaleY: 1 / morphScale.y } : { opacity: 0, scaleX: 0.35, scaleY: 0.35 }
-								}
-								transition={
-									closing
-										? { ...springClose, opacity: { delay: contentExitDuration, duration: 0.12, ease: 'easeOut' } }
-										: { duration: 0.12, ease: 'easeOut' }
-								}
-								style={morphLabelStyle}
+								animate={{ opacity: closing ? 1 : 0 }}
+								transition={{ delay: closing ? contentExitDuration : 0, duration: 0.12, ease: 'easeOut' }}
+								style={labelScale}
 								className="pointer-events-none absolute inset-0 flex items-center justify-center"
 								data-morph-label=""
 							>
-								<span className="inline-flex items-center gap-2">{children}</span>
+								<span ref={morphLabelRef} className="inline-flex shrink-0 items-center gap-2">
+									{children}
+								</span>
 							</motion.span>
 						</Popover.Popup>
 					</Popover.Positioner>

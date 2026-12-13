@@ -21,14 +21,14 @@ export function ExternalLink({ children, openInNewTab = true, showIcon = true, c
 			target={openInNewTab ? '_blank' : undefined}
 			rel={openInNewTab ? 'noopener noreferrer' : undefined}
 			className={cn(
-				'group neo-focus-ring relative inline-flex items-center underline-slide font-semibold text-black outline-hidden active:[--underline-slide-thickness:2px] dark:text-white',
+				'group neo-focus-ring relative inline-flex max-w-full items-center underline-slide font-semibold text-black outline-hidden active:[--underline-slide-thickness:2px] dark:text-white',
 				className,
 			)}
 			{...properties}
 		>
-			<span>{children}</span>
+			<span className="min-w-0 wrap-anywhere">{children}</span>
 			{showIcon && (
-				<span className="inline-flex w-0 items-center overflow-hidden opacity-0 transition-[width,opacity,margin] duration-150 ease-out group-hover:ml-1 group-hover:w-4 group-hover:opacity-100 group-focus-visible:ml-1 group-focus-visible:w-4 group-focus-visible:opacity-100">
+				<span className="ml-1 inline-flex w-4 shrink-0 -translate-x-1 items-center opacity-0 transition-[translate,opacity] duration-150 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100">
 					<ArrowSquareOutIcon className="size-3.5 shrink-0" weight="bold" data-testid="icon" />
 				</span>
 			)}

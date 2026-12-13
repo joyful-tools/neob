@@ -4,6 +4,7 @@ import { motion, useAnimationControls, type TargetAndTransition, type Transition
 import { cloneElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { useConfirmationScale } from '@/hooks/use-confirmation-scale';
 import { useQueuedAction } from '@/hooks/use-queued-action';
 import { afterAction } from '@/lib/actions';
 import { cn } from '@/lib/utilities';
@@ -61,7 +62,7 @@ export function InlineConfirmGroup({
 	const [popupElement, setPopupElement] = useState<HTMLDivElement | null>(null);
 	const [morphTarget, setMorphTarget] = useState<TargetAndTransition | null>(null);
 	const [morphBorderTarget, setMorphBorderTarget] = useState<TargetAndTransition | null>(null);
-	const [morphScale, setMorphScale] = useState({ x: 1, y: 1 });
+	const { popupScale, labelScale } = useConfirmationScale();
 	const [surfaceHandedOff, setSurfaceHandedOff] = useState(false);
 	const [opening, setOpening] = useState(false);
 	const [closing, setClosing] = useState(false);
@@ -242,7 +243,6 @@ export function InlineConfirmGroup({
 
 			setMorphTarget(target);
 			setMorphBorderTarget(borderTarget);
-			setMorphScale({ x: scaleX, y: scaleY });
 			borderAnimation.set(borderTarget);
 			popupAnimation.set(target);
 			animationFrame = ownerWindow.requestAnimationFrame(() => {
@@ -329,14 +329,7 @@ export function InlineConfirmGroup({
 					style={{ pointerEvents: open ? 'none' : undefined, visibility: surfaceHandedOff ? 'hidden' : undefined }}
 					data-morph-source={surfaceHandedOff ? 'hidden' : undefined}
 				>
-					<motion.span
-						initial={false}
-						animate={open && !closing ? { opacity: 0, scale: 0.35 } : { opacity: 1, scale: 1 }}
-						transition={spring}
-						className="inline-flex items-center justify-center"
-					>
-						{renderActionIcon('size-5')}
-					</motion.span>
+					{renderActionIcon('size-5')}
 				</Button>
 			</div>
 			{open ? (
@@ -355,7 +348,13 @@ export function InlineConfirmGroup({
 					>
 						<Popover.Popup
 							ref={setPopupElement}
-							render={<motion.div initial={{ opacity: 0 }} animate={popupAnimation} style={{ transformOrigin }} />}
+							render={
+								<motion.div
+									initial={{ opacity: 0, scaleX: 1, scaleY: 1 }}
+									animate={popupAnimation}
+									style={{ ...popupScale, transformOrigin }}
+								/>
+							}
 							initialFocus={cancelButtonReference}
 							finalFocus={false}
 							role="group"
@@ -400,14 +399,9 @@ export function InlineConfirmGroup({
 							<motion.span
 								aria-hidden="true"
 								initial={false}
-								animate={
-									closing ? { opacity: 1, scaleX: 1 / morphScale.x, scaleY: 1 / morphScale.y } : { opacity: 0, scaleX: 0.35, scaleY: 0.35 }
-								}
-								transition={
-									closing
-										? { ...spring, opacity: { delay: contentExitDuration, duration: 0.12, ease: 'easeOut' } }
-										: { duration: 0.12, ease: 'easeOut' }
-								}
+								animate={{ opacity: closing ? 1 : 0 }}
+								transition={{ delay: closing ? contentExitDuration : 0, duration: 0.12, ease: 'easeOut' }}
+								style={labelScale}
 								className="pointer-events-none absolute inset-0 flex items-center justify-center"
 								data-morph-label=""
 							>

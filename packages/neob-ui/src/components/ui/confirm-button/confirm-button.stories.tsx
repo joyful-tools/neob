@@ -60,6 +60,9 @@ export const Default: Story = {
 
 		// Keyboard interaction test (opens and cancels via Escape)
 		const trigger1 = canvas.getByRole('button', { name: 'Delete Item' });
+		const triggerLabel = trigger1.firstElementChild;
+		if (!triggerLabel) throw new Error('Expected a trigger label.');
+		const triggerLabelBounds = triggerLabel.getBoundingClientRect();
 		trigger1.focus();
 		await userEvent.keyboard('{Enter}');
 		await expect(await body.findByText('Are you sure?')).toBeInTheDocument();
@@ -77,7 +80,8 @@ export const Default: Story = {
 
 		const confirmationContent = body.getByText('Are you sure?').parentElement;
 		const morphLabel = keyboardDialog.querySelector<HTMLElement>('[data-morph-label]');
-		if (!confirmationContent || !morphLabel) throw new Error('Expected confirmation content and morph label.');
+		const closingLabel = morphLabel?.firstElementChild;
+		if (!confirmationContent || !morphLabel || !closingLabel) throw new Error('Expected confirmation content and morph label.');
 		await waitFor(() => {
 			expect(getComputedStyle(morphLabel).opacity).toBe('0');
 			expect(getComputedStyle(keyboardDialog).transform).toBe('none');
@@ -99,6 +103,9 @@ export const Default: Story = {
 				if (Number(getComputedStyle(morphLabel).opacity) > 0.01) {
 					observedClosingLabel = true;
 					expect(Number(getComputedStyle(confirmationContent).opacity)).toBeLessThanOrEqual(0.01);
+					const bounds = closingLabel.getBoundingClientRect();
+					expect(bounds.width).toBeCloseTo(triggerLabelBounds.width, 0);
+					expect(bounds.height).toBeCloseTo(triggerLabelBounds.height, 0);
 				}
 			}
 			expect(observedClosingLabel).toBe(true);

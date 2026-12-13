@@ -226,6 +226,9 @@ export const Default = {
 		await expect(body.queryByRole('group', { name: 'Download confirmation for invoices.csv' })).not.toBeInTheDocument();
 
 		const archiveTrigger = canvas.getByRole('button', { name: 'Archive invoices.csv' });
+		const triggerIcon = archiveTrigger.querySelector('svg');
+		if (!triggerIcon) throw new Error('Expected a trigger icon.');
+		const triggerIconBounds = triggerIcon.getBoundingClientRect();
 		const archiveTriggerBounds = archiveTrigger.getBoundingClientRect();
 		fireEvent.click(archiveTrigger);
 		const archiveConfirmation = body.getByRole('group', { name: 'Archive confirmation for invoices.csv' });
@@ -268,7 +271,8 @@ export const Default = {
 
 		const confirmationContent = body.getByRole('button', { name: 'Cancel archive invoices.csv' }).parentElement;
 		const morphLabel = archiveConfirmation.querySelector<HTMLElement>('[data-morph-label]');
-		if (!confirmationContent || !morphLabel) throw new Error('Expected confirmation content and morph label.');
+		const closingIcon = morphLabel?.querySelector('svg');
+		if (!confirmationContent || !morphLabel || !closingIcon) throw new Error('Expected confirmation content and morph icon.');
 
 		const skipAnimations = MotionGlobalConfig.skipAnimations;
 		MotionGlobalConfig.skipAnimations = false;
@@ -284,6 +288,9 @@ export const Default = {
 				if (Number(getComputedStyle(morphLabel).opacity) > 0.01) {
 					observedClosingLabel = true;
 					expect(Number(getComputedStyle(confirmationContent).opacity)).toBeLessThanOrEqual(0.01);
+					const bounds = closingIcon.getBoundingClientRect();
+					expect(bounds.width).toBeCloseTo(triggerIconBounds.width, 0);
+					expect(bounds.height).toBeCloseTo(triggerIconBounds.height, 0);
 				}
 			}
 			expect(observedClosingLabel).toBe(true);
