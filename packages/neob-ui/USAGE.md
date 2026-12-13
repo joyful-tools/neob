@@ -330,8 +330,18 @@ pending owners expose `data-pending` and `aria-busy` immediately.
 
 Text entry and filtering stay urgent through `onChange` or `onInput`. `Slider`,
 `NumericSlider`, and `ResizablePanel` use `onInput` for continuous feedback and
-`action` for the pointer or keyboard commit. `OTPField` keeps `onValueChange` for
-editing and uses `action` only when the completed code is submitted.
+`action` for the pointer or keyboard commit.
+
+`OTPField` reports the entered characters through `onValueChange` as a string,
+without placeholders for empty slots. Clearing a digit leaves the other digits in
+place. Backspace on an empty slot clears the previous digit. Typing replaces the
+selected digit and advances, even when you type the same digit again. Pasting a
+full code replaces all slots. A shorter paste starts at the focused slot and
+leaves the other digits alone.
+
+`action` runs once when a user edit results in a changed, complete code. Set
+`autoSubmit` to submit the surrounding form as well. Retyping the same code or
+setting `value` programmatically doesn't trigger either one.
 
 Applications own Suspense and Error Boundary placement; neob does not insert
 internal boundaries.

@@ -1,18 +1,4 @@
-import {
-	createContext,
-	useCallback,
-	useContext,
-	useEffect,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
-	ClipboardEvent,
-	KeyboardEvent,
-	PointerEvent,
-	ReactNode,
-	RefObject,
-} from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, KeyboardEvent, ReactNode } from 'react';
 
 import { useQueuedAction } from '@/hooks/use-queued-action';
 import { cn } from '@/lib/utilities';
@@ -22,18 +8,18 @@ import type { Action } from '@/lib/actions';
 type ValidationMode = 'numeric' | 'alphanumeric';
 
 interface OTPContextValue {
-	readonly value: string[];
-	readonly length: number;
+	readonly slots: string[];
 	readonly disabled: boolean;
+	readonly autoFocus: boolean;
 	readonly validationMode: ValidationMode;
 	readonly name?: string;
 	readonly activeInputIndex: number;
-	readonly inputReferences: RefObject<(HTMLInputElement | null)[]>;
-	readonly onFocus: (index: number) => void;
+	readonly focusInput: (index: number) => void;
+	readonly onFocus: (index: number, input: HTMLInputElement) => void;
 	readonly onBlur: () => void;
-	readonly onPaste: (event: ClipboardEvent) => void;
-	readonly onKeyDown: (index: number, event: KeyboardEvent) => void;
-	readonly onChange: (index: number, char: string) => void;
+	readonly onKeyDown: (index: number, event: KeyboardEvent<HTMLInputElement>) => void;
+	readonly insert: (index: number, text: string, typing?: boolean) => void;
+	readonly clear: (index: number, backward?: boolean) => void;
 	readonly registerInput: (index: number, element: HTMLInputElement | null) => void;
 }
 
@@ -68,57 +54,27 @@ const INPUT_CLASS_NAME = `
 	selection:bg-primary selection:text-primary-foreground
 `;
 
-/** Validates a single character against the specified mode */
-function validateChar(char: string, mode: ValidationMode): boolean {
-	const pattern = mode === 'numeric' ? /^\d$/ : /^[\dA-Za-z]$/;
-	return pattern.test(char);
+function normalize(text: string, mode: ValidationMode, length: number): string {
+	return text
+		.replaceAll(mode === 'numeric' ? /\D/g : /[^\dA-Za-z]/g, '')
+		.slice(0, length)
+		.toUpperCase();
 }
 
-/** Finds the index of the last non-empty character in a value array */
-function findLastFilledIndex(valueArray: string[]): number {
-	for (let index = valueArray.length - 1; index >= 0; index--) {
-		if (valueArray[index] !== '') return index;
+function createSlots(value: string, length: number): string[] {
+	return Array.from({ length }, (_, index) => value[index] ?? '');
+}
+
+function getEntryIndex(slots: string[]): number {
+	const firstEmpty = slots.indexOf('');
+	return firstEmpty === -1 ? slots.length - 1 : firstEmpty;
+}
+
+function getFocusBoundary(slots: string[]): number {
+	for (let index = slots.length - 1; index >= 0; index--) {
+		if (slots[index]) return Math.min(index + 1, slots.length - 1);
 	}
-	return -1;
-}
-
-/** Converts a value string to an array of characters, padded to the specified length */
-function valueToArray(value: string, length: number): string[] {
-	const characters = [...value].slice(0, length);
-	while (characters.length < length) {
-		characters.push('');
-	}
-	return characters;
-}
-
-/**
- * Manages controllable state that can be either controlled externally or uncontrolled internally.
- * Follows the React pattern for controlled/uncontrolled components.
- */
-function useControllableState<T>({
-	prop,
-	defaultProp,
-	onChange = () => {},
-}: {
-	prop?: T;
-	defaultProp?: T;
-	onChange?: (value: T) => void;
-}): readonly [T | undefined, (value: T) => void] {
-	const [uncontrolledValue, setUncontrolledValue] = useState(defaultProp);
-	const isControlled = prop !== undefined;
-	const value = isControlled ? prop : uncontrolledValue;
-
-	const setValue = useCallback(
-		(nextValue: T) => {
-			if (!isControlled) {
-				setUncontrolledValue(nextValue);
-			}
-			onChange(nextValue);
-		},
-		[isControlled, onChange],
-	);
-
-	return [value, setValue] as const;
+	return 0;
 }
 
 const OTPContext = createContext<OTPContextValue | undefined>(undefined);
@@ -126,7 +82,7 @@ const OTPContext = createContext<OTPContextValue | undefined>(undefined);
 function useOTPContext(): OTPContextValue {
 	const context = useContext(OTPContext);
 	if (!context) {
-		throw new Error('OTP components must be used within OneTimePasswordField.Root');
+		throw new Error('OTPField.Input must be used within OTPField');
 	}
 	return context;
 }
@@ -137,7 +93,7 @@ function useOTPContext(): OTPContextValue {
  */
 function OTPFieldRoot({
 	children,
-	length = 6,
+	length: requestedLength = 6,
 	name,
 	defaultValue,
 	value: valueProperty,
@@ -149,203 +105,172 @@ function OTPFieldRoot({
 	className,
 	autoSubmit = false,
 }: RootProperties) {
-	const [value, setValue] = useControllableState({
-		prop: valueProperty,
-		defaultProp: defaultValue ?? '',
-		onChange: onValueChange,
-	});
-	const [activeInputIndex, setActiveInputIndex] = useState(autoFocus ? 0 : -1);
-	const [selectionTrigger, setSelectionTrigger] = useState(0);
+	const length = Number.isInteger(requestedLength) && requestedLength > 0 ? requestedLength : 6;
+	const [slots, setSlots] = useState(() => createSlots(normalize(valueProperty ?? defaultValue ?? '', validationMode, length), length));
+	const [focusedIndex, setFocusedIndex] = useState(-1);
 	const { runAction, isPending } = useQueuedAction(action);
-
 	const inputReferences = useRef<(HTMLInputElement | null)[]>([]);
-	const formReference = useRef<HTMLFormElement | null>(null);
-	const pendingFocusIndex = useRef(-1);
-	const previousValue = useRef(value ?? '');
+	const pendingEdit = useRef<{ slots: string[]; focusIndex: number } | null>(null);
 
-	const valueArray = useMemo(() => valueToArray(value ?? '', length), [value, length]);
+	const value = slots.join('');
+	const normalizedValue = normalize(valueProperty ?? value, validationMode, length);
+	if (normalizedValue !== value || slots.length !== length) {
+		setSlots(createSlots(normalizedValue, length));
+	}
+
+	const boundary = getFocusBoundary(slots);
+	const activeInputIndex = focusedIndex === -1 ? getEntryIndex(slots) : Math.min(focusedIndex, boundary);
 
 	const registerInput = useCallback((index: number, element: HTMLInputElement | null) => {
 		inputReferences.current[index] = element;
 	}, []);
 
-	const updateValue = useCallback(
-		(newValue: string) => {
-			setValue(newValue);
-			if (newValue.length === length) {
-				void runAction(newValue).catch(() => {});
-			}
-		},
-		[length, runAction, setValue],
-	);
+	useEffect(() => {
+		const form = inputReferences.current[0]?.form;
+		if (!form || valueProperty !== undefined) return;
+		function reset(event: Event) {
+			queueMicrotask(() => {
+				if (!event.defaultPrevented) setSlots(createSlots(normalize(defaultValue ?? '', validationMode, length), length));
+			});
+		}
+		form.addEventListener('reset', reset);
+		return () => form.removeEventListener('reset', reset);
+	}, [defaultValue, length, validationMode, valueProperty]);
 
 	const focusInput = useCallback(
 		(index: number) => {
-			const clampedIndex = Math.max(0, Math.min(index, length - 1));
-			pendingFocusIndex.current = clampedIndex;
-			setActiveInputIndex(clampedIndex);
-			setSelectionTrigger((previous) => previous + 1);
+			const input = inputReferences.current[Math.max(0, Math.min(index, boundary))];
+			if (!input) return;
+			input.focus();
+			if (index === length) input.setSelectionRange(1, 1);
+			else input.select();
 		},
-		[length],
+		[boundary, length],
 	);
 
-	const handleFocus = useCallback((index: number) => {
-		setActiveInputIndex(index);
-		setSelectionTrigger((previous) => previous + 1);
-	}, []);
+	function handleFocus(index: number, input: HTMLInputElement) {
+		if (index > boundary) {
+			focusInput(boundary);
+			return;
+		}
+		setFocusedIndex(index);
+		input.select();
+	}
 
-	const handleBlur = useCallback(() => {
-		setActiveInputIndex(-1);
-	}, []);
+	function commit(nextSlots: string[], focusIndex: number) {
+		const nextValue = nextSlots.join('');
+		if (nextValue === value) {
+			focusInput(focusIndex);
+			return;
+		}
+		pendingEdit.current = { slots: nextSlots, focusIndex };
+		setSlots(nextSlots);
+		onValueChange?.(nextValue);
+	}
 
-	const handleChange = useCallback(
-		(index: number, char: string) => {
-			// Extract single character (handle mobile keyboards that might send multiple)
-			const targetChar = char.length > 1 ? char.slice(-1) : char;
-
-			// Validate character (empty string means deletion)
-			if (targetChar && !validateChar(targetChar, validationMode)) return;
-
-			const newValueArray = [...valueArray];
-			newValueArray[index] = targetChar ? (validationMode === 'alphanumeric' ? targetChar.toUpperCase() : targetChar) : '';
-
-			updateValue(newValueArray.join(''));
-
-			if (targetChar && index < length - 1) {
-				focusInput(index + 1);
-			}
-		},
-		[valueArray, length, validationMode, focusInput, updateValue],
-	);
-
-	const handleKeyDown = useCallback(
-		(index: number, event: KeyboardEvent) => {
-			const lastFilledIndex = findLastFilledIndex(valueArray);
-			const boundary = Math.min(lastFilledIndex + 1, length - 1);
-
-			switch (event.key) {
-				case 'Backspace': {
-					event.preventDefault();
-					if (valueArray[index]) {
-						handleChange(index, '');
-						focusInput(index);
-					} else if (index > 0) {
-						focusInput(index - 1);
-					}
-					break;
-				}
-				case 'Delete': {
-					event.preventDefault();
-					if (valueArray[index]) {
-						handleChange(index, '');
-						focusInput(index);
-					}
-					break;
-				}
-				case 'ArrowLeft': {
-					event.preventDefault();
-					focusInput(index - 1);
-					break;
-				}
-				case 'ArrowRight': {
-					event.preventDefault();
-					focusInput(Math.min(index + 1, boundary));
-					break;
-				}
-				case 'Home': {
-					event.preventDefault();
-					focusInput(0);
-					break;
-				}
-				case 'End': {
-					event.preventDefault();
-					focusInput(boundary);
-					break;
-				}
-			}
-		},
-		[valueArray, length, handleChange, focusInput],
-	);
-
-	const handlePaste = useCallback(
-		(event: ClipboardEvent) => {
-			event.preventDefault();
-			const pastedData = event.clipboardData.getData('text').trim();
-			if (!pastedData) return;
-
-			const validChars: string[] = [];
-			for (const char of pastedData) {
-				if (validateChar(char, validationMode) && validChars.length < length) {
-					validChars.push(validationMode === 'alphanumeric' ? char.toUpperCase() : char);
-				}
-			}
-
-			updateValue(validChars.join(''));
-			focusInput(Math.min(validChars.length, length - 1));
-		},
-		[length, validationMode, updateValue, focusInput],
-	);
-
-	// Synchronize focus and selection after state updates
 	useLayoutEffect(() => {
-		if (pendingFocusIndex.current >= 0 && pendingFocusIndex.current < length) {
-			const element = inputReferences.current[pendingFocusIndex.current];
-			if (element) {
-				element.focus();
-				element.setSelectionRange(0, element.value.length);
+		const edit = pendingEdit.current;
+		pendingEdit.current = null;
+		if (disabled) return;
+		if (edit?.slots !== slots) {
+			if (focusedIndex >= 0 && (edit || focusedIndex > boundary)) focusInput(focusedIndex);
+			return;
+		}
+		focusInput(edit.focusIndex);
+		if (value.length !== length) return;
+		if (action) void runAction(value).catch(() => {});
+		if (autoSubmit) inputReferences.current[0]?.form?.requestSubmit();
+	}, [slots, value, length, disabled, focusedIndex, boundary, focusInput, action, runAction, autoSubmit]);
+
+	function insert(index: number, text: string, typing = false) {
+		if (disabled) return;
+		const characters = normalize(text, validationMode, length);
+		if (!characters) {
+			focusInput(index);
+			return;
+		}
+		const start = characters.length === length ? 0 : Math.min(index, boundary);
+		const replacement = characters.slice(0, length - start);
+		const nextSlots = [...slots];
+		nextSlots.splice(start, replacement.length, ...replacement);
+		const nextIndex = start + replacement.length;
+		if (nextIndex < length || (typing && !nextSlots.includes(''))) {
+			commit(nextSlots, nextIndex);
+			return;
+		}
+		commit(nextSlots, getEntryIndex(nextSlots));
+	}
+
+	function clear(index: number, backward = false) {
+		if (disabled) return;
+		const target = backward && !slots[index] ? Math.max(0, index - 1) : index;
+		if (!slots[target]) {
+			focusInput(target);
+			return;
+		}
+		const nextSlots = [...slots];
+		nextSlots[target] = '';
+		commit(nextSlots, target);
+	}
+
+	function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+		if (disabled || event.nativeEvent.isComposing || event.altKey) return;
+		const shortcut = event.ctrlKey || event.metaKey;
+		switch (event.key) {
+			case 'Backspace': {
+				event.preventDefault();
+				if (shortcut) {
+					commit(createSlots('', length), 0);
+				} else {
+					clear(index, true);
+				}
+				break;
 			}
-			pendingFocusIndex.current = -1;
-		}
-	}, [activeInputIndex, selectionTrigger, length]);
-
-	useEffect(() => {
-		const currentValue = value ?? '';
-		if (currentValue !== previousValue.current) {
-			previousValue.current = currentValue;
-
-			if (autoSubmit && currentValue.length === length && formReference.current) {
-				formReference.current.requestSubmit();
+			case 'Delete': {
+				event.preventDefault();
+				clear(index);
+				break;
+			}
+			case 'ArrowLeft': {
+				event.preventDefault();
+				focusInput(shortcut ? 0 : index - 1);
+				break;
+			}
+			case 'ArrowRight': {
+				event.preventDefault();
+				focusInput(shortcut ? boundary : Math.min(index + 1, boundary));
+				break;
+			}
+			case 'ArrowUp':
+			case 'Home': {
+				event.preventDefault();
+				focusInput(0);
+				break;
+			}
+			case 'ArrowDown':
+			case 'End': {
+				event.preventDefault();
+				focusInput(boundary);
+				break;
 			}
 		}
-	}, [value, length, autoSubmit]);
+	}
 
-	useEffect(() => {
-		if (autoSubmit && inputReferences.current[0]) {
-			formReference.current = inputReferences.current[0].closest('form');
-		}
-	}, [autoSubmit]);
-
-	const contextValue = useMemo<OTPContextValue>(
-		() => ({
-			value: valueArray,
-			length,
-			disabled,
-			validationMode,
-			name,
-			activeInputIndex,
-			inputReferences,
-			onFocus: handleFocus,
-			onBlur: handleBlur,
-			onPaste: handlePaste,
-			onKeyDown: handleKeyDown,
-			onChange: handleChange,
-			registerInput,
-		}),
-		[
-			valueArray,
-			length,
-			disabled,
-			validationMode,
-			name,
-			activeInputIndex,
-			handleFocus,
-			handleBlur,
-			handlePaste,
-			handleKeyDown,
-			handleChange,
-			registerInput,
-		],
-	);
+	const contextValue: OTPContextValue = {
+		slots,
+		disabled,
+		autoFocus,
+		validationMode,
+		name,
+		activeInputIndex,
+		focusInput,
+		onFocus: handleFocus,
+		onBlur: () => setFocusedIndex(-1),
+		onKeyDown: handleKeyDown,
+		insert,
+		clear,
+		registerInput,
+	};
 
 	return (
 		<OTPContext.Provider value={contextValue}>
@@ -356,7 +281,7 @@ function OTPFieldRoot({
 				data-pending={isPending ? '' : undefined}
 			>
 				{children}
-				<HiddenInput />
+				{name && <input type="hidden" name={name} value={value} disabled={disabled} />}
 			</div>
 		</OTPContext.Provider>
 	);
@@ -365,71 +290,96 @@ function OTPFieldRoot({
 /** Individual OTP input field. Must be used within a Root component. */
 function OTPFieldInput({ index, className }: InputProperties) {
 	const {
-		value,
-		length,
+		slots,
 		disabled,
+		autoFocus,
 		validationMode,
-		inputReferences,
+		name,
 		activeInputIndex,
+		focusInput,
 		onFocus,
 		onBlur,
-		onPaste,
 		onKeyDown,
-		onChange,
-		name,
+		insert,
+		clear,
 		registerInput,
 	} = useOTPContext();
+	const [composition, setComposition] = useState<string | null>(null);
+	const char = slots[index] ?? '';
+	const numeric = validationMode === 'numeric';
 
-	const char = value[index] ?? '';
+	function handleInput(input: HTMLInputElement, native?: InputEvent) {
+		if (disabled) return;
+		if (composition !== null) {
+			setComposition(input.value);
+			return;
+		}
+		if (!input.value) {
+			clear(index, native?.inputType === 'deleteContentBackward');
+			return;
+		}
+		const typedText = native?.inputType === 'insertText' ? native.data : null;
+		const text = typedText || input.value;
+		const overflow = index === slots.length - 1 && typedText?.length === 1 && input.value.length > 1 && input.selectionStart === 2;
+		input.value = char;
+		if (!overflow) insert(index, text, typedText?.length === 1);
+	}
 
-	const handlePointerDown = useCallback(
-		(event: PointerEvent<HTMLInputElement>) => {
-			if (disabled) return;
+	function attachInput(element: HTMLInputElement | null) {
+		if (!element) return;
+		registerInput(index, element);
+		function handleBeforeInput(event: InputEvent) {
+			if (event.inputType !== 'deleteContentBackward' || char || disabled || event.isComposing || !event.cancelable) return;
 			event.preventDefault();
-
-			const lastFilledIndex = findLastFilledIndex(value);
-			const firstEmptyIndex = lastFilledIndex + 1;
-			const targetIndex = index > firstEmptyIndex ? Math.min(firstEmptyIndex, length - 1) : index;
-
-			const targetInput = inputReferences.current[targetIndex];
-			if (targetInput) {
-				targetInput.focus();
-				targetInput.setSelectionRange(0, targetInput.value.length);
-			}
-		},
-		[disabled, value, index, length, inputReferences],
-	);
-
-	const isTabTarget = activeInputIndex === index || (activeInputIndex === -1 && index === 0);
+			clear(index, true);
+		}
+		element.addEventListener('beforeinput', handleBeforeInput);
+		return () => {
+			registerInput(index, null);
+			element.removeEventListener('beforeinput', handleBeforeInput);
+		};
+	}
 
 	return (
 		<input
-			ref={(element) => registerInput(index, element)}
+			ref={attachInput}
 			className={cn(INPUT_CLASS_NAME, className)}
-			type={validationMode === 'numeric' ? 'tel' : 'text'}
-			inputMode={validationMode === 'numeric' ? 'numeric' : 'text'}
-			pattern={validationMode === 'numeric' ? '[0-9]*' : undefined}
-			maxLength={1}
-			value={char}
+			type={numeric ? 'tel' : 'text'}
+			inputMode={numeric ? 'numeric' : 'text'}
+			pattern={numeric ? '[0-9]*' : undefined}
+			value={composition ?? char}
 			disabled={disabled}
 			autoComplete={index === 0 ? 'one-time-code' : 'off'}
-			tabIndex={isTabTarget ? 0 : -1}
-			onFocus={() => onFocus(index)}
+			autoCorrect="off"
+			spellCheck={false}
+			autoFocus={autoFocus && activeInputIndex === index}
+			tabIndex={activeInputIndex === index ? 0 : -1}
+			onFocus={(event) => onFocus(index, event.currentTarget)}
 			onBlur={onBlur}
-			onPaste={onPaste}
-			onKeyDown={(event) => onKeyDown(index, event)}
-			onChange={(event) => onChange(index, event.target.value)}
-			onPointerDown={handlePointerDown}
-			aria-label={name ? `${name} digit ${index + 1}` : `Digit ${index + 1} of ${length}`}
+			onPaste={(event) => {
+				event.preventDefault();
+				insert(index, event.clipboardData?.getData('text/plain') ?? '');
+			}}
+			onKeyDown={(event) => {
+				if (composition === null) onKeyDown(index, event);
+			}}
+			onInput={(event) => handleInput(event.currentTarget, event.nativeEvent)}
+			onChange={(event) => {
+				if (event.nativeEvent.type === 'change') handleInput(event.currentTarget);
+			}}
+			onCompositionStart={() => setComposition(char)}
+			onCompositionEnd={(event) => {
+				setComposition(null);
+				if (event.data) insert(index, event.data);
+			}}
+			onPointerDown={(event) => {
+				if (disabled || event.button !== 0) return;
+				event.preventDefault();
+				focusInput(index);
+			}}
+			aria-label={name ? `${name} digit ${index + 1}` : `Digit ${index + 1} of ${slots.length}`}
 		/>
 	);
-}
-
-/** Hidden input for native form submission. Rendered automatically by Root when name is provided. */
-function HiddenInput() {
-	const { value, name } = useOTPContext();
-	if (!name) return;
-	return <input type="hidden" name={name} value={value.join('')} />;
 }
 
 OTPFieldRoot.displayName = 'OTPField';
