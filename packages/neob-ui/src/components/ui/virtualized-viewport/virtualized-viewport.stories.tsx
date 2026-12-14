@@ -211,18 +211,27 @@ export const DynamicHeights: Story = {
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement, step }) => {
+	play: guardPlay(async ({ args, canvasElement, step }) => {
 		const canvas = within(canvasElement);
 		const scrollContainer = canvas.getByRole('region', { name: 'Scrollable content' });
+		const anchorIndex = 7;
+		const measuredAnchorTop = args.items.slice(0, anchorIndex).reduce((offset, slab) => offset + slab.height, 0);
+		const rowOffset = () => {
+			const row = canvas.getByText(hexId(anchorIndex)).parentElement;
+			if (!row) throw new Error('Anchor row not found');
+			return row.getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top;
+		};
 
 		await expect(canvas.getByText('000')).toBeInTheDocument();
 		scrollContainer.scrollTop = 500;
-		await waitFor(() => expect(canvas.queryByText('000')).not.toBeInTheDocument());
-		expect(scrollContainer.scrollTop).toBeGreaterThanOrEqual(450);
 
 		await step('Preserve the visible row when prepending items', async () => {
+			await waitFor(() => {
+				expect(canvas.queryByText('000')).not.toBeInTheDocument();
+				expect(scrollContainer.scrollTop).toBeGreaterThanOrEqual(450);
+				expect(rowOffset() + scrollContainer.scrollTop).toBeCloseTo(measuredAnchorTop, 0);
+			});
 			const firstScrollTop = scrollContainer.scrollTop;
-			const rowOffset = () => canvas.getByText('007').getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top;
 			const before = rowOffset();
 			await userEvent.click(canvas.getByRole('button', { name: 'Prepend 10' }));
 			await waitFor(() => {
