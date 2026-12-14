@@ -1,5 +1,11 @@
 # @joyful.tools/neob
 
+## 2.6.1
+
+### Patch Changes
+
+- [`bd0c78b`](https://github.com/joyful-tools/neob/commit/bd0c78b6a1c358863110db42398f96ffbde7b8df) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Darken the edge at the end of a partial meter fill in dark mode. It follows the active theme's indicator color. The outer track outline and light mode are unchanged.
+
 ## 2.6.0
 
 ### Minor Changes
