@@ -254,6 +254,10 @@ export const Link: Story = {
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const button = canvas.getByRole('button', { name: 'Link Button' });
+		await userEvent.tab();
+		await expect(button).toHaveFocus();
+		await waitFor(() => expect(getComputedStyle(button, '::after').scale).toBe('1'));
+		expect(getComputedStyle(button, '::after').borderBottomWidth).toBe('1px');
 		await userEvent.click(button);
 		await expect(button).toBeInTheDocument();
 	}),

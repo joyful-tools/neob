@@ -145,6 +145,12 @@ function checkContrast(sample: CanvasRenderingContext2D, probe: HTMLElement, mod
 	);
 }
 
+function finishThemeTransitions(scope: HTMLElement) {
+	for (const animation of scope.getAnimations({ subtree: true })) {
+		if (animation instanceof CSSTransition) animation.finish();
+	}
+}
+
 const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) => {
 	const canvas = within(canvasElement);
 	await userEvent.tab();
@@ -160,6 +166,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) 
 	const sample = ownerDocument.createElement('canvas').getContext('2d', { willReadFrequently: true });
 	if (!sample) throw new Error('Cannot sample rendered theme colors');
 	const expectColor = (actual: string, expected: string) => {
+		if (actual === expected) return;
 		const channels = colorChannels(sample, actual);
 		for (const [index, channel] of colorChannels(sample, expected).entries())
 			expect(Math.abs(channels[index] - channel)).toBeLessThanOrEqual(1);
@@ -182,6 +189,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) 
 	try {
 		for (const mode of ['light', 'dark']) {
 			root.classList.toggle('dark', mode === 'dark');
+			finishThemeTransitions(scope);
 			for (const region of canvas.getAllByRole('region')) {
 				const controls = within(region);
 				const probe = ownerDocument.createElement('span');
@@ -221,18 +229,22 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) 
 					const pill = controls.getByTestId('pill-red');
 					const surface = getComputedStyle(scope).backgroundImage;
 					const action = getComputedStyle(button).backgroundImage;
-					await waitFor(() => {
-						expectColor(getComputedStyle(card).backgroundColor, resolveColor(probe, 'card'));
-						expectColor(getComputedStyle(deleteButton).backgroundColor, resolveColor(probe, 'button-danger-face'));
-						expectColor(getComputedStyle(deleteButton).color, resolveColor(probe, 'button-danger-foreground'));
-					});
+					expectColor(getComputedStyle(card).backgroundColor, resolveColor(probe, 'card'));
+					expectColor(getComputedStyle(deleteButton).backgroundColor, resolveColor(probe, 'button-danger-face'));
+					expectColor(getComputedStyle(deleteButton).color, resolveColor(probe, 'button-danger-foreground'));
 					expect(action).not.toBe(surface);
 					expect(getComputedStyle(card).backgroundRepeat).toBe('no-repeat, repeat');
 					for (const element of [card, tabList, ...fields, switchThumb, track])
 						expect(getComputedStyle(element).backgroundImage).toBe(surface);
 					for (const element of [deleteButton, checkbox, radio, toggle, groupedButton, indicator, switchTrack, fill, pill])
 						expect(getComputedStyle(element).backgroundImage).toBe(action);
-					expect(getComputedStyle(controls.getByRole('button', { name: 'Learn more' })).backgroundImage).not.toContain('url(');
+					const link = controls.getByRole('button', { name: 'Learn more' });
+					const linkStyle = getComputedStyle(link);
+					const underline = getComputedStyle(link, '::after');
+					expect(linkStyle.backgroundImage).toBe('none');
+					expect(underline.borderBottomColor).toBe(linkStyle.color);
+					expect(Number.parseFloat(underline.width)).toBeCloseTo(link.getBoundingClientRect().width, 1);
+					expect(Number.parseFloat(underline.bottom)).toBeCloseTo((link.clientHeight - Number.parseFloat(linkStyle.lineHeight)) / 2);
 					const caption = resolveColor(probe, 'muted-foreground');
 					expect(sampleFinish(scope, caption), `${mode}: page caption`).toBeGreaterThanOrEqual(4.5);
 					expect(sampleFinish(card, caption), `${mode}: card caption`).toBeGreaterThanOrEqual(4.5);
@@ -241,6 +253,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) 
 				}
 				for (const seed of seeds) {
 					scope.style.setProperty('--neob-accent', seed);
+					finishThemeTransitions(scope);
 					const face = resolveColor(probe, 'primary-container');
 					const ink = resolveColor(probe, 'primary-container-foreground');
 					const edge = resolveColor(probe, 'primary-container-edge');

@@ -93,10 +93,9 @@ export const buttonVariants = cva(
 				color: 'zinc',
 				class: 'border-button-dark-edge neo-action',
 			},
-			// Link variant should have no padding/height - it's inline text
 			{
 				variant: 'link',
-				class: 'h-auto p-0',
+				class: 'h-auto p-0 after:bottom-[calc(50%-0.5lh)]',
 			},
 		],
 		defaultVariants: {

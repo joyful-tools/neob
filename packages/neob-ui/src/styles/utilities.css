@@ -122,28 +122,39 @@
 @utility underline-slide-* {
 	--underline-slide-thickness-value: --value([length], [line-width], --default(var(--underline-slide-thickness)));
 	--underline-slide-duration-value: --modifier([time], --default(var(--underline-slide-duration)));
+	position: relative;
 	text-decoration: none;
-	background-image: linear-gradient(
-		transparent calc(100% - var(--underline-slide-thickness-value)),
-		currentColor var(--underline-slide-thickness-value)
-	);
-	background-position-x: right;
-	background-repeat: no-repeat;
-	background-size: 0 100%;
-	transition:
-		background-size var(--underline-slide-duration-value),
-		--underline-slide-thickness var(--duration-press) var(--ease-press);
 
-	@media (hover: hover) and (pointer: fine) {
-		&:hover,
-		&:focus-visible {
-			background-position-x: left;
-			background-size: 100% 100%;
+	&::after {
+		content: '';
+		position: absolute;
+		inset-inline: 0;
+		bottom: 0;
+		border-bottom: var(--underline-slide-thickness-value) solid currentColor;
+		pointer-events: none;
+		transform-origin: right;
+		scale: 0 1;
+		transition:
+			scale var(--underline-slide-duration-value),
+			border-bottom-width var(--duration-press) var(--ease-press);
+	}
+
+	@variant hover {
+		&::after {
+			transform-origin: left;
+			scale: 1;
 		}
 	}
 
+	&:focus-visible::after {
+		transform-origin: left;
+		scale: 1;
+	}
+
 	@media (pointer: coarse) {
-		background-size: 100% 100%;
+		&::after {
+			scale: 1;
+		}
 	}
 }
 
