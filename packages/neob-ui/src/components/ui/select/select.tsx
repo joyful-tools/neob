@@ -310,12 +310,7 @@ export interface SelectSeparatorProps {
 
 function Separator({ className, ref }: SelectSeparatorProps) {
 	return (
-		<BaseSelect.Separator
-			ref={ref}
-			role="presentation"
-			aria-hidden="true"
-			className={cn('-mx-1 my-1 h-px bg-black/10 dark:bg-white/10', className)}
-		/>
+		<BaseSelect.Separator ref={ref} role="presentation" aria-hidden="true" className={cn('-mx-1 my-1 h-px bg-border/30', className)} />
 	);
 }
 Separator.displayName = 'Select.Separator';

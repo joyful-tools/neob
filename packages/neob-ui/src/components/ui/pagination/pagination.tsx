@@ -332,7 +332,7 @@ export interface PaginationSeparatorProps {
 }
 
 function PaginationSeparator({ className }: PaginationSeparatorProps) {
-	return <div data-slot="pagination-separator" className={cn('mx-2 h-6 border-l-2 border-edge/15', className)} />;
+	return <div data-slot="pagination-separator" className={cn('mx-2 h-6 border-l-2 border-border/30', className)} />;
 }
 
 PaginationSeparator.displayName = 'Pagination.Separator';

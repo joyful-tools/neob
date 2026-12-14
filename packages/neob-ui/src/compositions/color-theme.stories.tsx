@@ -291,15 +291,15 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) 
 							for (const icon of switchThumb.children) expectColor(getComputedStyle(icon).color, resolveColor(probe, 'control-foreground'));
 							const fillStyle = getComputedStyle(fill);
 							expectColor(fillStyle.backgroundColor, getComputedStyle(button).backgroundColor);
-							expect(fillStyle.borderInlineEndWidth).toBe('2px');
-							const trackColor = getComputedStyle(track).backgroundColor;
-							expect(
-								Math.max(
-									contrast(sample, fillStyle.backgroundColor, trackColor),
-									contrast(sample, fillStyle.borderInlineEndColor, trackColor),
-								),
-								`${mode}: progress value boundary`,
-							).toBeGreaterThanOrEqual(3);
+							const trackStyle = getComputedStyle(track);
+							const marker = getComputedStyle(fill, '::after');
+							expectColor(trackStyle.borderColor, resolveColor(probe, 'track-edge'));
+							expectColor(marker.backgroundColor, resolveColor(probe, 'indicator-edge'));
+							expect(marker.width).toBe('2px');
+							for (const color of [marker.backgroundColor, trackStyle.borderColor]) {
+								const ratio = sampleFinish ? sampleFinish(track, color) : contrast(sample, color, trackStyle.backgroundColor);
+								expect(ratio, `${mode}: progress boundary on ${seed}`).toBeGreaterThanOrEqual(3);
+							}
 							for (const field of fields) {
 								const style = getComputedStyle(field);
 								expectColor(style.backgroundColor, resolveColor(probe, 'field'));
@@ -377,6 +377,11 @@ export const AccentOverride: Story = {
 			scope.style.removeProperty('--neob-action-gradient');
 			await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
 			for (const element of [scope, card, button]) expect(getComputedStyle(element).backgroundImage).toBe('none');
+			const track = canvas.getByRole('meter').firstElementChild;
+			const fill = track?.firstElementChild;
+			if (!track || !fill) throw new Error('Progress indicator is missing');
+			finishThemeTransitions(scope);
+			expect(getComputedStyle(fill).backgroundColor).not.toBe(getComputedStyle(track).backgroundColor);
 		} finally {
 			scope.style.removeProperty('--neob-grain');
 			scope.style.removeProperty('--neob-action-gradient');

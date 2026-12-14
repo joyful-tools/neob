@@ -655,7 +655,7 @@ function Group({ className, ref, ...props }: ComboboxGroupProps) {
 	return (
 		<BaseCombobox.Group
 			ref={ref}
-			className={cn('mt-2 border-t border-edge/10 pt-2 first:mt-0 first:border-t-0 first:pt-0', className)}
+			className={cn('mt-2 border-t border-border/30 pt-2 first:mt-0 first:border-t-0 first:pt-0', className)}
 			{...props}
 		/>
 	);

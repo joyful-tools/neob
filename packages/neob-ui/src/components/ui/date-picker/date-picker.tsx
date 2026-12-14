@@ -555,7 +555,7 @@ export function DatePicker(fullProps: DatePickerProps) {
 			aria-busy={isPending || undefined}
 			data-pending={isPending ? '' : undefined}
 		>
-			<div className="flex h-10 items-center justify-between border-b border-edge/5 pb-2">
+			<div className="flex h-10 items-center justify-between border-b border-border/30 pb-2">
 				<div className="flex min-w-0 items-center gap-1 font-sans text-lg font-bold tracking-wider text-card-foreground uppercase">
 					<AnimatePresence mode="popLayout" initial={false}>
 						<motion.button

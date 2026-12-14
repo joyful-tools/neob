@@ -155,7 +155,7 @@ export function ResizablePanel({
 		onKeyDown: handleKeyDown,
 	};
 
-	const handleStateClasses = isResizing || isHandleHovered ? 'bg-primary' : 'bg-edge';
+	const handleStateClasses = isResizing || isHandleHovered ? 'bg-primary' : 'bg-border';
 
 	function renderHandle() {
 		return (

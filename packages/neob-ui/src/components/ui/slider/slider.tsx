@@ -128,8 +128,7 @@ export function Slider({
 			>
 				<BaseSlider.Track
 					className={cn(
-						'relative h-4 w-full rounded-full bg-card select-none data-[orientation=vertical]:h-full data-[orientation=vertical]:w-4',
-						disabled && 'bg-muted',
+						'relative h-4 w-full rounded-full bg-muted select-none data-[orientation=vertical]:h-full data-[orientation=vertical]:w-4',
 						trackClassName,
 					)}
 				>
@@ -139,7 +138,7 @@ export function Slider({
 					<span
 						aria-hidden="true"
 						className={cn(
-							'pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-edge shadow-cel-inset-sm',
+							'pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-track-edge shadow-cel-inset-sm',
 							disabled && 'border-muted-foreground/50 shadow-none',
 						)}
 					/>
@@ -149,9 +148,9 @@ export function Slider({
 							aria-hidden="true"
 							style={getTickStyle(tick, min, max, orientation)}
 							className={cn(
-								'pointer-events-none absolute size-1 rounded-full bg-edge/60',
+								'pointer-events-none absolute size-1 rounded-full',
 								orientation === 'vertical' ? 'left-1/2 -translate-x-1/2 translate-y-1/2' : 'top-1/2 -translate-1/2',
-								disabled && 'bg-muted-foreground/35',
+								disabled ? 'bg-muted-foreground/35' : 'bg-foreground/80 dark:outline dark:outline-edge',
 								tickClassName,
 							)}
 						/>

@@ -1,4 +1,7 @@
 import { useState, useEffect } from 'react';
+import { expect, within } from 'storybook/test';
+
+import { guardPlay } from '@/lib/storybook-interactions';
 
 import { Meter } from './meter';
 
@@ -32,6 +35,57 @@ export const Default: Story = {
 		className: 'w-80',
 		'aria-label': 'Default Meter',
 	},
+	play: guardPlay(async ({ canvasElement, step }) => {
+		const meter = within(canvasElement).getByRole('meter');
+		const track = meter.firstElementChild;
+		const fill = track?.firstElementChild;
+		if (!(track instanceof HTMLElement) || !(fill instanceof HTMLElement)) throw new Error('Meter track or fill is missing');
+		await step('Fit the fill inside the track in both directions', () => {
+			const initialDirection = meter.dir;
+			try {
+				for (const direction of ['ltr', 'rtl']) {
+					meter.dir = direction;
+					const marker = getComputedStyle(fill, '::after');
+					expect(fill.clientHeight).toBe(track.clientHeight);
+					expect(marker.insetInlineEnd).toBe('0px');
+					expect(marker.height).toBe(`${track.clientHeight}px`);
+				}
+			} finally {
+				meter.dir = initialDirection;
+			}
+		});
+	}),
+};
+
+export const StorageUsage: Story = {
+	render: () => (
+		<div className="grid w-80 gap-4">
+			{[0, 4, 1024].map((used) => (
+				<div key={used} className="grid gap-1">
+					<span id={`usage-${used}`} className="text-sm font-bold">
+						{used} of 1024 MB used
+					</span>
+					<Meter value={used} max={1024} aria-labelledby={`usage-${used}`} />
+				</div>
+			))}
+		</div>
+	),
+	play: guardPlay(async ({ canvasElement, step }) => {
+		const canvas = within(canvasElement);
+		await step('Keep fractional fills proportional and omit the marker at either limit', () => {
+			for (const used of [0, 4, 1024]) {
+				const meter = canvas.getByRole('meter', { name: `${used} of 1024 MB used` });
+				const track = meter.firstElementChild;
+				const fill = track?.firstElementChild;
+				if (!track || !fill) throw new Error('Meter track or fill is missing');
+				const width = fill.getBoundingClientRect().width;
+				expect(width).toBeCloseTo((track.clientWidth * used) / 1024, 1);
+				const marker = getComputedStyle(fill, '::after');
+				if (used === 4) expect(Number.parseFloat(marker.width)).toBeCloseTo(width / 2, 1);
+				else expect(marker.content).toBe('none');
+			}
+		});
+	}),
 };
 
 export const Animated: Story = {
@@ -49,7 +103,7 @@ export const Animated: Story = {
 		}, []);
 
 		return (
-			<div className="flex w-96 flex-col items-center gap-4 rounded-xl border-2 border-edge bg-white p-4 text-black shadow-cel-sm dark:bg-zinc dark:text-white">
+			<div className="flex w-96 flex-col items-center gap-4 rounded-xl border-2 border-edge bg-card p-4 text-card-foreground shadow-cel-sm">
 				<div className="font-display text-sm font-bold">Uploading Assets...</div>
 				<Meter {...args} value={value} />
 				<div className="text-xs font-bold text-muted-foreground">{value}% Complete</div>

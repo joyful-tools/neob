@@ -255,7 +255,7 @@ function InputGroupSuffix({ children, className, ...properties }: InputGroupSuff
 	return (
 		<span
 			className={cn(
-				'ml-2 shrink-0 border-l-2 border-edge/10 pl-2 font-semibold text-muted-foreground select-none',
+				'ml-2 shrink-0 border-l-2 border-border/30 pl-2 font-semibold text-muted-foreground select-none',
 				size === 'sm' && 'text-xs',
 				size === 'lg' && 'text-lg',
 				className,

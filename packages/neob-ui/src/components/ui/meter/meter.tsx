@@ -13,7 +13,7 @@ interface MeterProperties {
 }
 
 export function Meter({
-	value,
+	value = 0,
 	max = 100,
 	className,
 	trackClassName,
@@ -23,19 +23,20 @@ export function Meter({
 }: MeterProperties) {
 	return (
 		<BaseMeter.Root
-			value={value ?? 0}
+			value={value}
 			max={max}
 			className={cn('flex w-full items-center', className)}
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledby}
 		>
 			<BaseMeter.Track
-				className={cn(`h-4 w-full overflow-hidden rounded-full border-2 border-edge bg-card shadow-cel-inset-sm`, trackClassName)}
+				className={cn('h-4 w-full overflow-hidden rounded-full border-2 border-track-edge bg-muted shadow-cel-inset-sm', trackClassName)}
 			>
 				<BaseMeter.Indicator
+					style={{ height: '100%' }}
 					className={cn(
-						'h-full bg-indicator transition-all duration-300 ease-out',
-						value !== undefined && value > 0 && value < max && 'border-e-2 border-edge',
+						'relative bg-indicator transition-[width,background-color] duration-300 ease-out',
+						value > 0 && value < max && 'after:absolute after:inset-y-0 after:inset-e-0 after:w-[min(50%,2px)] after:bg-indicator-edge',
 						indicatorClassName,
 					)}
 				/>

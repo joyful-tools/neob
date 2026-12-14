@@ -157,7 +157,7 @@ function DropdownMenuItem({ children, className, disabled, action, ref, 'aria-cu
 DropdownMenuItem.displayName = 'DropdownMenuItem';
 
 function DropdownMenuSeparator({ className }: { readonly className?: string }) {
-	return <Menu.Separator className={cn('my-1.5 h-0.5 bg-black', className)} />;
+	return <Menu.Separator className={cn('my-1.5 h-0.5 bg-border/30', className)} />;
 }
 DropdownMenuSeparator.displayName = 'DropdownMenuSeparator';
 
