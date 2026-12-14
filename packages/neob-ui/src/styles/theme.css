@@ -31,7 +31,7 @@
 	--primary-container-foreground: oklch(from var(--neob-accent) 18% min(c, 0.018) h);
 	--primary-container-edge: var(--edge);
 	--indicator: var(--primary-container);
-	--indicator-edge: light-dark(oklch(from var(--indicator) 52% min(c, 0.14) h), oklch(from var(--indicator) 72% min(c, 0.12) h));
+	--indicator-edge: light-dark(oklch(from var(--indicator) 52% min(c, 0.14) h), oklch(from var(--indicator) calc(l * 0.55) min(c, 0.08) h));
 	--primary-soft: light-dark(oklch(from var(--neob-accent) 93% min(c, 0.025) h), oklch(from var(--neob-accent) 30% min(c, 0.025) h));
 	--button-face: var(--primary-container);
 	--button-face-foreground: var(--primary-container-foreground);

@@ -18,7 +18,7 @@ import { Tabs } from '@/components/ui/tabs';
 import { Toggle } from '@/components/ui/toggle';
 import { guardPlay } from '@/lib/storybook-interactions';
 
-import { colorChannels, contrast, createFinishSampler } from '../../../../.storybook/color-contrast';
+import { colorChannels, contrast, createFinishSampler, luminance } from '../../../../.storybook/color-contrast';
 
 import type { PillProperties } from '@/components/ui/pill';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -322,9 +322,13 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 							expectColor(trackStyle.borderColor, getComputedStyle(button).borderColor);
 							expectColor(marker.backgroundColor, resolveColor(probe, 'indicator-edge'));
 							expect(marker.width).toBe('2px');
+							expect(luminance(sample, marker.backgroundColor), `${mode}: progress endpoint is darker than ${seed} fill`).toBeLessThan(
+								luminance(sample, fillStyle.backgroundColor),
+							);
+							const endpointSurface = mode === 'dark' ? fill : track;
 							const endpointContrast = sampleFinish
-								? sampleFinish(track, marker.backgroundColor)
-								: contrast(sample, marker.backgroundColor, trackStyle.backgroundColor);
+								? sampleFinish(endpointSurface, marker.backgroundColor)
+								: contrast(sample, marker.backgroundColor, getComputedStyle(endpointSurface).backgroundColor);
 							const outlineContrast = sampleFinish
 								? sampleFinish(fill, trackStyle.borderColor)
 								: contrast(sample, trackStyle.borderColor, fillStyle.backgroundColor);
