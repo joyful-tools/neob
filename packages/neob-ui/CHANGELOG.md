@@ -1,5 +1,19 @@
 # @joyful.tools/neob
 
+## 2.6.0
+
+### Minor Changes
+
+- [`5df380d`](https://github.com/joyful-tools/neob/commit/5df380d577935d8a0205c88617691876b66a66bd) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Add subtle gradients and fine grain to themed surfaces and filled controls without changing their base colors. Customize or disable the layers with `--neob-surface-gradient`, `--neob-action-gradient`, and `--neob-grain`. Set all three to `none` for flat fills. Printing and forced colors skip the finish automatically.
+
+### Patch Changes
+
+- [`cbd0009`](https://github.com/joyful-tools/neob/commit/cbd00095908d5f6138ff0b0eded756e6c8642d36) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Prevent `VirtualizedViewport` from jumping back to an earlier scroll position when row measurements finish after a fast scroll. The last row stays visible and the bottom fade clears when you reach the end.
+
+- [`8d7db79`](https://github.com/joyful-tools/neob/commit/8d7db794f8333b6fbae66934fc47871c2b387792) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Keep animated link underlines straight and close to the label, even when a rounded link button stretches to match taller controls.
+
+- [`d051456`](https://github.com/joyful-tools/neob/commit/d05145635997c4f506c2c3eb7e224b2ae5307248) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Keep partial meter fills proportional even at tiny values. Use an accent-colored endpoint instead of a black divider and keep progress visible in forced colors. Meters, sliders, and loading bars share the same dark outline as other controls in both modes. Customize the endpoint with `--indicator-edge` and the outlines with `--track-edge`. Improve dark-mode contrast for slider ticks, resize handles, and separators.
+
 ## 2.5.0
 
 ### Minor Changes
