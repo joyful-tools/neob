@@ -44,7 +44,7 @@
 	--muted: light-dark(oklch(from var(--neob-accent) 96% min(c, 0.004) h), oklch(31% 0 0));
 	--muted-foreground: light-dark(oklch(from var(--neob-accent) 44% min(c, 0.018) h), oklch(from var(--neob-accent) 80% min(c, 0.015) h));
 	--border: light-dark(oklch(from var(--neob-accent) 56% min(c, 0.018) h), oklch(from var(--neob-accent) 65% min(c, 0.018) h));
-	--track-edge: light-dark(var(--edge), var(--border));
+	--track-edge: var(--edge);
 	--ring: var(--primary);
 	--ring-invalid: var(--destructive);
 	--ring-offset: var(--background);

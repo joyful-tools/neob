@@ -7,10 +7,12 @@ import { ButtonGroup } from '@/components/ui/button-group';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { LoadingBars } from '@/components/ui/loading-bars';
 import { Meter } from '@/components/ui/meter';
 import { Pill } from '@/components/ui/pill';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { Select } from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tabs } from '@/components/ui/tabs';
 import { Toggle } from '@/components/ui/toggle';
@@ -79,6 +81,10 @@ function ColorTheme({ accent, gradients, grain, lightTheme, darkTheme, darkMode 
 							<ButtonGroup.Button value="active">Active</ButtonGroup.Button>
 						</ButtonGroup>
 						<Meter value={60} aria-label="Progress" />
+						<div className="flex items-center gap-5">
+							<Slider label="Volume" defaultValue={40} data-testid="theme-slider" />
+							<LoadingBars />
+						</div>
 						<div className="flex flex-wrap gap-2">
 							{pillColors.map((color) => (
 								<Pill key={color} color={color} data-testid={`pill-${color}`}>
@@ -151,7 +157,7 @@ function finishThemeTransitions(scope: HTMLElement) {
 	}
 }
 
-const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) => {
+const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, step }) => {
 	const canvas = within(canvasElement);
 	await userEvent.tab();
 	const firstButton = canvas.getByRole('button', { name: 'Save' });
@@ -221,6 +227,25 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) 
 				const track = meter.firstElementChild;
 				const fill = track?.firstElementChild;
 				if (!(track instanceof HTMLElement) || !(fill instanceof HTMLElement)) throw new Error('Progress indicator is missing');
+				await step(`${mode}: share the control outline and allow a track-only override`, () => {
+					const sliderOutline = controls.getByTestId('theme-slider').querySelector('.border-track-edge');
+					const loadingBars = controls.getByRole('status').querySelectorAll('[aria-hidden="true"]');
+					if (!sliderOutline || loadingBars.length === 0) throw new Error('Slider outline or loading bars are missing');
+					const outlinedElements = [track, sliderOutline, ...loadingBars];
+					const controlBorder = getComputedStyle(button).borderTopColor;
+					for (const element of outlinedElements) expectColor(getComputedStyle(element).borderTopColor, controlBorder);
+					const initialTrackEdge = scope.style.getPropertyValue('--track-edge');
+					try {
+						scope.style.setProperty('--track-edge', 'oklch(60% 0.09 162)');
+						const override = resolveColor(probe, 'track-edge');
+						expect(override).not.toBe(controlBorder);
+						for (const element of outlinedElements) expectColor(getComputedStyle(element).borderTopColor, override);
+						expectColor(getComputedStyle(button).borderTopColor, controlBorder);
+					} finally {
+						if (initialTrackEdge) scope.style.setProperty('--track-edge', initialTrackEdge);
+						else scope.style.removeProperty('--track-edge');
+					}
+				});
 				const seedColors = new Set<string>();
 				const green = resolveColor(probe, 'palette-green');
 				const danger = resolveColor(probe, 'destructive');
@@ -294,12 +319,17 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) 
 							const trackStyle = getComputedStyle(track);
 							const marker = getComputedStyle(fill, '::after');
 							expectColor(trackStyle.borderColor, resolveColor(probe, 'track-edge'));
+							expectColor(trackStyle.borderColor, getComputedStyle(button).borderColor);
 							expectColor(marker.backgroundColor, resolveColor(probe, 'indicator-edge'));
 							expect(marker.width).toBe('2px');
-							for (const color of [marker.backgroundColor, trackStyle.borderColor]) {
-								const ratio = sampleFinish ? sampleFinish(track, color) : contrast(sample, color, trackStyle.backgroundColor);
-								expect(ratio, `${mode}: progress boundary on ${seed}`).toBeGreaterThanOrEqual(3);
-							}
+							const endpointContrast = sampleFinish
+								? sampleFinish(track, marker.backgroundColor)
+								: contrast(sample, marker.backgroundColor, trackStyle.backgroundColor);
+							const outlineContrast = sampleFinish
+								? sampleFinish(fill, trackStyle.borderColor)
+								: contrast(sample, trackStyle.borderColor, fillStyle.backgroundColor);
+							expect(endpointContrast, `${mode}: progress endpoint on ${seed}`).toBeGreaterThanOrEqual(3);
+							expect(outlineContrast, `${mode}: progress outline against ${seed} fill`).toBeGreaterThanOrEqual(3);
 							for (const field of fields) {
 								const style = getComputedStyle(field);
 								expectColor(style.backgroundColor, resolveColor(probe, 'field'));
