@@ -57,7 +57,7 @@ const SlabItem = ({ slab }: { slab: Slab }) => (
  *
  * <VirtualizedViewport
  *   items={items}
- *   itemHeight={50}
+ *   estimatedItemHeight={50}
  *   renderItem={(item) => <div>{item.name}</div>}
  * />
  * ```
@@ -110,11 +110,9 @@ export const Basic: Story = {
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
-		const scrollContainer = canvasElement.querySelector('.overflow-y-auto');
-		await expect(scrollContainer).toBeInTheDocument();
-		if (!scrollContainer) throw new Error('Scroll container not found');
+		const scrollContainer = canvas.getByRole('region', { name: 'Scrollable content' });
 		await waitFor(() => {
 			expect(scrollContainer).not.toHaveAttribute('data-edge-fade-top');
 			expect(scrollContainer).toHaveAttribute('data-edge-fade-bottom');
@@ -125,25 +123,35 @@ export const Basic: Story = {
 
 		await expect(canvas.queryByText('031')).not.toBeInTheDocument();
 
-		scrollContainer.scrollTop = 960;
-		scrollContainer.dispatchEvent(new Event('scroll'));
-		await expect(await canvas.findByText('015')).toBeInTheDocument();
-		await expect(canvas.queryByText('000')).not.toBeInTheDocument();
-		await waitFor(() => {
+		await step('Keep the jump to the last row while middle rows are being measured', async () => {
+			scrollContainer.scrollTop = 960;
+			const middleRow = await canvas.findByText('015');
+			expect(canvas.queryByText('000')).not.toBeInTheDocument();
 			expect(scrollContainer).toHaveAttribute('data-edge-fade-top');
 			expect(scrollContainer).toHaveAttribute('data-edge-fade-bottom');
-		});
 
-		scrollContainer.scrollTop = scrollContainer.scrollHeight;
-		await waitFor(() => {
-			expect(scrollContainer).toHaveAttribute('data-edge-fade-top');
-			expect(scrollContainer).not.toHaveAttribute('data-edge-fade-bottom');
+			await new Promise<void>((resolve) => {
+				const observer = new ResizeObserver(() => {
+					observer.disconnect();
+					requestAnimationFrame(() => {
+						scrollContainer.scrollTop = scrollContainer.scrollHeight;
+						resolve();
+					});
+				});
+				observer.observe(middleRow);
+			});
+			await waitFor(() => {
+				expect(scrollContainer.scrollTop).toBe(scrollContainer.scrollHeight - scrollContainer.clientHeight);
+				expect(canvas.getByText('063')).toBeInTheDocument();
+				expect(scrollContainer).toHaveAttribute('data-edge-fade-top');
+				expect(scrollContainer).not.toHaveAttribute('data-edge-fade-bottom');
+			});
 		});
 
 		const clearButton = canvas.getByRole('button', { name: 'Clear' });
 		await userEvent.click(clearButton);
-		await expect(canvas.queryByText('015')).not.toBeInTheDocument();
 		await waitFor(() => {
+			expect(canvas.queryByText('063')).not.toBeInTheDocument();
 			expect(scrollContainer).not.toHaveAttribute('data-edge-fade-top');
 			expect(scrollContainer).not.toHaveAttribute('data-edge-fade-bottom');
 		});
@@ -203,26 +211,25 @@ export const DynamicHeights: Story = {
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
-		const scrollContainer = canvasElement.querySelector('.overflow-y-auto');
-		if (!scrollContainer) throw new Error('Scroll container not found');
+		const scrollContainer = canvas.getByRole('region', { name: 'Scrollable content' });
 
 		await expect(canvas.getByText('000')).toBeInTheDocument();
-
 		scrollContainer.scrollTop = 500;
-		scrollContainer.dispatchEvent(new Event('scroll'));
-		await new Promise((resolve) => setTimeout(resolve, 50));
+		await waitFor(() => expect(canvas.queryByText('000')).not.toBeInTheDocument());
+		expect(scrollContainer.scrollTop).toBeGreaterThanOrEqual(450);
 
-		const firstScrollTop = scrollContainer.scrollTop;
-		expect(firstScrollTop).toBeGreaterThanOrEqual(450);
-
-		const prependButton = canvas.getByRole('button', { name: 'Prepend 10' });
-		await userEvent.click(prependButton);
-		await new Promise((resolve) => setTimeout(resolve, 100));
-
-		const afterPrependScrollTop = scrollContainer.scrollTop;
-		expect(afterPrependScrollTop).toBeGreaterThan(firstScrollTop);
+		await step('Preserve the visible row when prepending items', async () => {
+			const firstScrollTop = scrollContainer.scrollTop;
+			const rowOffset = () => canvas.getByText('007').getBoundingClientRect().top - scrollContainer.getBoundingClientRect().top;
+			const before = rowOffset();
+			await userEvent.click(canvas.getByRole('button', { name: 'Prepend 10' }));
+			await waitFor(() => {
+				expect(scrollContainer.scrollTop).toBeGreaterThan(firstScrollTop);
+				expect(rowOffset()).toBeCloseTo(before, 0);
+			});
+		});
 	}),
 };
 

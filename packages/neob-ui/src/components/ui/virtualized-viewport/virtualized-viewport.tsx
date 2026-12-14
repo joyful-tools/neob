@@ -180,7 +180,7 @@ export function VirtualizedViewport<T>({
 		[viewportRef],
 	);
 
-	const [sizeMap, setSizeMap] = useState<Map<string | number, number>>(() => new Map());
+	const [sizeMap, setSizeMap] = useState<Map<string, number>>(() => new Map());
 	const edgeFadeRef = useEdgeFade({ enabled: edgeFade, ref: setViewportRef });
 	const [viewportHeight, setViewportHeight] = useState(0);
 	const [scrollTop, setScrollTop] = useState(0);
@@ -190,22 +190,10 @@ export function VirtualizedViewport<T>({
 		return () => {
 			if (scrollRafIdRef.current !== null) {
 				cancelAnimationFrame(scrollRafIdRef.current);
+				scrollRafIdRef.current = null;
 			}
 		};
 	}, []);
-
-	const itemsRef = useRef(items);
-	const getItemKeyRef = useRef(getItemKey || ((item: T, idx: number) => getItemKeyDefault(item, idx)));
-
-	useLayoutEffect(() => {
-		itemsRef.current = items;
-		getItemKeyRef.current = getItemKey || ((item: T, idx: number) => getItemKeyDefault(item, idx));
-	}, [items, getItemKey]);
-
-	// Render-sync scroll anchoring tracking (updated only in layout effect to avoid render-phase ref updates)
-	const prevItemsRef = useRef(items);
-	const prevOffsetsRef = useRef<number[]>([]);
-	const anchorRef = useRef<{ key: string | number; offset: number } | null>(null);
 
 	const sizes = useMemo(() => {
 		const getK = getItemKey || getItemKeyDefault;
@@ -218,32 +206,10 @@ export function VirtualizedViewport<T>({
 	const offsets = useMemo(() => computeOffsets(sizes), [sizes]);
 	const totalHeight = offsets.at(-1) ?? 0;
 
-	// Maintain stable refs of offsets to decouple ResizeObserver updates from scroll renders
-	const offsetsRef = useRef(offsets);
-	const sizesLengthRef = useRef(sizes.length);
-
-	useLayoutEffect(() => {
-		offsetsRef.current = offsets;
-		sizesLengthRef.current = sizes.length;
-	}, [offsets, sizes.length]);
-
+	const previousLayoutRef = useRef({ items, offsets });
+	const measuredScrollTopRef = useRef<number | null>(null);
 	const resizeObserverRef = useRef<ResizeObserver | null>(null);
 	const elementsRef = useRef<Map<string | number, HTMLDivElement>>(new Map());
-	const pendingSizesRef = useRef<Map<string | number, number>>(new Map());
-	const rafIdRef = useRef<number | null>(null);
-
-	const updateAnchor = useCallback((scrollTopVal: number) => {
-		const currentOffsets = offsetsRef.current;
-		const currentSizesLength = sizesLengthRef.current;
-		if (currentSizesLength === 0) return;
-
-		const anchorIndex = Math.min(currentSizesLength - 1, findIndex(currentOffsets, scrollTopVal));
-		const item = itemsRef.current[anchorIndex];
-		if (!item) return;
-		const key = getItemKeyRef.current(item, anchorIndex);
-		const anchorOffset = (currentOffsets[anchorIndex] ?? 0) - scrollTopVal;
-		anchorRef.current = { key, offset: anchorOffset };
-	}, []);
 
 	const { startIndex, endIndex, firstVisibleIndex, lastVisibleIndex } = useMemo(
 		() => calculateRenderRange(offsets, scrollTop, viewportHeight, items.length, overscan),
@@ -273,15 +239,9 @@ export function VirtualizedViewport<T>({
 	const stickyOffset = useMemo(() => calculateStickyOffset(viewportHeight, contentHeight), [viewportHeight, contentHeight]);
 
 	useEffect(() => {
+		let pendingSizes = new Map<string, number>();
+		let frame: number | undefined;
 		const observer = new ResizeObserver((entries) => {
-			const currentScrollTop = localViewportRef.current?.scrollTop ?? 0;
-
-			// Stable anchor update before re-arranging DOM heights, avoiding overwrite of active anchoring
-			if (anchorRef.current === null) {
-				updateAnchor(currentScrollTop);
-			}
-
-			// Queue size measurements
 			for (const entry of entries) {
 				if (!(entry.target instanceof HTMLElement)) continue;
 				const keyAttr = entry.target.dataset.key;
@@ -289,32 +249,29 @@ export function VirtualizedViewport<T>({
 
 				const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
 				if (height > 0 && !Number.isNaN(height)) {
-					pendingSizesRef.current.set(keyAttr, height);
+					pendingSizes.set(keyAttr, height);
 				}
 			}
 
 			// Flush updates on animation frame to prevent layout thrashing
-			if (rafIdRef.current === null) {
-				rafIdRef.current = requestAnimationFrame(() => {
-					rafIdRef.current = null;
-					const pending = pendingSizesRef.current;
-					if (pending.size === 0) return;
-
-					setSizeMap((prevMap) => {
-						let changed = false;
-						const nextMap = new Map(prevMap);
-						for (const [key, height] of pending.entries()) {
-							const prevHeight = nextMap.get(key);
-							if (prevHeight === undefined || Math.abs(prevHeight - height) > 0.5) {
-								nextMap.set(key, height);
-								changed = true;
-							}
+			if (frame !== undefined || pendingSizes.size === 0) return;
+			measuredScrollTopRef.current = localViewportRef.current?.scrollTop ?? null;
+			frame = requestAnimationFrame(() => {
+				frame = undefined;
+				const measurements = pendingSizes;
+				pendingSizes = new Map();
+				setSizeMap((previous) => {
+					let updated: Map<string, number> | undefined;
+					for (const [key, height] of measurements) {
+						const previousHeight = previous.get(key);
+						if (previousHeight === undefined || Math.abs(previousHeight - height) > 0.5) {
+							updated ??= new Map(previous);
+							updated.set(key, height);
 						}
-						pending.clear();
-						return changed ? nextMap : prevMap;
-					});
+					}
+					return updated ?? previous;
 				});
-			}
+			});
 		});
 
 		resizeObserverRef.current = observer;
@@ -326,12 +283,9 @@ export function VirtualizedViewport<T>({
 		return () => {
 			observer.disconnect();
 			resizeObserverRef.current = null;
-			if (rafIdRef.current !== null) {
-				cancelAnimationFrame(rafIdRef.current);
-				rafIdRef.current = null;
-			}
+			if (frame !== undefined) cancelAnimationFrame(frame);
 		};
-	}, [items.length, updateAnchor]);
+	}, []);
 
 	// Viewport resize observer
 	useEffect(() => {
@@ -349,84 +303,44 @@ export function VirtualizedViewport<T>({
 		return () => observer.disconnect();
 	}, []);
 
-	// Scroll Anchoring Application (Synchronized via layout effects to avoid render side-effects)
 	useLayoutEffect(() => {
+		const previous = previousLayoutRef.current;
+		previousLayoutRef.current = { items, offsets };
+		const measuredScrollTop = measuredScrollTopRef.current;
+		measuredScrollTopRef.current = null;
 		const viewport = localViewportRef.current;
-		if (!viewport) return;
-
+		if (!viewport || previous.items.length === 0 || items.length === 0) return;
 		const currentScrollTop = viewport.scrollTop;
+		if (currentScrollTop <= 0) return;
+		if (items === previous.items && currentScrollTop !== measuredScrollTop) return;
 
-		// Case 1: Items list updated/prepended
-		if (items !== prevItemsRef.current) {
-			const oldItems = prevItemsRef.current;
-			const oldOffsets = prevOffsetsRef.current;
-
-			if (oldItems.length > 0 && oldOffsets.length > 0 && currentScrollTop > 0) {
-				const anchorIndex = Math.min(oldItems.length - 1, findIndex(oldOffsets, currentScrollTop));
-				const item = oldItems[anchorIndex];
-				if (item !== undefined) {
-					const key = getItemKey ? getItemKey(item, anchorIndex) : getItemKeyDefault(item, anchorIndex);
-					const anchorOffset = (oldOffsets[anchorIndex] ?? 0) - currentScrollTop;
-
-					const newIndex = items.findIndex((it, idx) => {
-						const getK = getItemKey || getItemKeyDefault;
-						return getK(it, idx) === key;
-					});
-
-					if (newIndex !== -1) {
-						const targetScroll = calculateAdjustedScrollTop(anchorOffset, newIndex, offsets, viewport.scrollHeight, viewport.clientHeight);
-
-						if (Math.abs(viewport.scrollTop - targetScroll) > 0.5) {
-							viewport.scrollTop = targetScroll;
-							setScrollTop(targetScroll);
-						}
-					}
-				}
-			}
-			prevItemsRef.current = items;
-			prevOffsetsRef.current = offsets;
-			anchorRef.current = null;
-			return;
+		const anchorIndex = findIndex(previous.offsets, currentScrollTop);
+		let newIndex = anchorIndex;
+		if (items !== previous.items) {
+			const anchorItem = previous.items[anchorIndex];
+			if (anchorItem === undefined) return;
+			const keyFor = getItemKey ?? getItemKeyDefault;
+			const anchorKey = keyFor(anchorItem, anchorIndex);
+			newIndex = items.findIndex((item, index) => keyFor(item, index) === anchorKey);
+			if (newIndex === -1) return;
 		}
 
-		// Case 2: Size measurements adjusted via ResizeObserver
-		const anchor = anchorRef.current;
-		if (anchor && currentScrollTop > 0) {
-			const newIndex = items.findIndex((item, idx) => {
-				const getK = getItemKey || getItemKeyDefault;
-				return getK(item, idx) === anchor.key;
-			});
-
-			if (newIndex !== -1) {
-				const targetScroll = calculateAdjustedScrollTop(anchor.offset, newIndex, offsets, viewport.scrollHeight, viewport.clientHeight);
-
-				if (Math.abs(viewport.scrollTop - targetScroll) > 0.5) {
-					viewport.scrollTop = targetScroll;
-					setScrollTop(targetScroll);
-				}
-			}
-			anchorRef.current = null;
-		}
-
-		prevOffsetsRef.current = offsets;
+		const anchorOffset = previous.offsets[anchorIndex] - currentScrollTop;
+		const targetScroll = calculateAdjustedScrollTop(anchorOffset, newIndex, offsets, viewport.scrollHeight, viewport.clientHeight);
+		if (Math.abs(currentScrollTop - targetScroll) <= 0.5) return;
+		viewport.scrollTop = targetScroll;
+		setScrollTop(viewport.scrollTop);
 	}, [items, offsets, getItemKey]);
 
 	const handleScroll = (event: UIEvent<HTMLDivElement>) => {
-		const nextScroll = event.currentTarget.scrollTop;
-		if (scrollRafIdRef.current !== null) {
-			cancelAnimationFrame(scrollRafIdRef.current);
+		const viewport = event.currentTarget;
+		if (scrollRafIdRef.current === null) {
+			scrollRafIdRef.current = requestAnimationFrame(() => {
+				scrollRafIdRef.current = null;
+				setScrollTop(viewport.scrollTop);
+			});
 		}
-		scrollRafIdRef.current = requestAnimationFrame(() => {
-			scrollRafIdRef.current = null;
-			setScrollTop(nextScroll);
-		});
-		// Invalidate any captured anchor so size measurements re-anchor from the
-		// up-to-date scroll position instead of a stale offset captured earlier.
-		anchorRef.current = null;
-
-		if (onScroll) {
-			onScroll(event);
-		}
+		onScroll?.(event);
 	};
 
 	const handleItemRef = (el: HTMLDivElement | null, key: string | number) => {
