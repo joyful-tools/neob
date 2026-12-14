@@ -16,7 +16,7 @@ import { Tabs } from '@/components/ui/tabs';
 import { Toggle } from '@/components/ui/toggle';
 import { guardPlay } from '@/lib/storybook-interactions';
 
-import { colorChannels, contrast } from '../../../../.storybook/color-contrast';
+import { colorChannels, contrast, createFinishSampler } from '../../../../.storybook/color-contrast';
 
 import type { PillProperties } from '@/components/ui/pill';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -30,25 +30,24 @@ type ThemeOverrides = Partial<Record<`--${string}`, string>>;
 
 interface ColorThemeProperties {
 	readonly accent?: string;
+	readonly gradients: boolean;
+	readonly grain: boolean;
 	readonly lightTheme?: ThemeOverrides;
 	readonly darkTheme?: ThemeOverrides;
 }
 
-function ColorTheme({ accent, lightTheme = {}, darkTheme = {}, darkMode }: ColorThemeProperties & { readonly darkMode: boolean }) {
+function ColorTheme({ accent, gradients, grain, lightTheme, darkTheme, darkMode }: ColorThemeProperties & { readonly darkMode: boolean }) {
 	const themeScopeRef = useRef<HTMLDivElement>(null);
 	const themeStyle: CSSProperties & ThemeOverrides = {
 		'--neob-accent': accent || undefined,
 		...(darkMode ? darkTheme : lightTheme),
+		...(!gradients && { '--neob-surface-gradient': 'none', '--neob-action-gradient': 'none' }),
+		...(!grain && { '--neob-grain': 'none' }),
 	};
 	return (
-		<div
-			ref={themeScopeRef}
-			data-testid="theme-scope"
-			className="neo-theme-root min-h-dvh bg-background p-6 text-foreground"
-			style={themeStyle}
-		>
+		<div ref={themeScopeRef} data-testid="theme-scope" className="neo-theme-root min-h-dvh p-6" style={themeStyle}>
 			<section aria-label="Theme components" className="mx-auto max-w-3xl">
-				<Card>
+				<Card data-testid="theme-card">
 					<Card.Content className="space-y-6 pt-6">
 						<div className="flex flex-wrap gap-3">
 							<Button>Save</Button>
@@ -97,13 +96,15 @@ ColorTheme.displayName = 'ColorTheme';
 
 const meta = {
 	title: 'Compositions/Color Theme',
-	args: { accent: '', lightTheme: {}, darkTheme: {} },
+	args: { accent: '', gradients: true, grain: true, lightTheme: {}, darkTheme: {} },
 	argTypes: {
 		accent: {
 			name: 'Accent override',
 			control: 'color',
 			description: 'Sets --neob-accent. Leave unset to use the library default.',
 		},
+		gradients: { control: 'boolean' },
+		grain: { control: 'boolean' },
 		lightTheme: {
 			name: 'Light theme overrides',
 			control: 'object',
@@ -144,13 +145,15 @@ function checkContrast(sample: CanvasRenderingContext2D, probe: HTMLElement, mod
 	);
 }
 
-const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
+const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args }) => {
 	const canvas = within(canvasElement);
 	await userEvent.tab();
 	const firstButton = canvas.getByRole('button', { name: 'Save' });
 	await expect(firstButton).toHaveFocus();
 	expect(firstButton.matches(':focus-visible')).toBe(true);
 	const scope = canvas.getByTestId('theme-scope');
+	const showFinish = args.gradients && args.grain && globalThis.matchMedia('screen and (forced-colors: none)').matches;
+	const sampleFinish = showFinish ? await createFinishSampler(scope) : undefined;
 	const ownerDocument = canvasElement.ownerDocument;
 	const root = ownerDocument.documentElement;
 	const initialDark = root.classList.contains('dark');
@@ -185,6 +188,8 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
 				region.append(probe);
 				probes.push(probe);
 				const button = controls.getByRole('button', { name: 'Save' });
+				const deleteButton = controls.getByRole('button', { name: 'Delete' });
+				const tabList = controls.getByRole('tablist');
 				await userEvent.click(controls.getByRole('button', { name: 'Cancel' }));
 				await userEvent.tab({ shift: true });
 				await expect(button).toHaveFocus();
@@ -211,6 +216,29 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
 				const seedColors = new Set<string>();
 				const green = resolveColor(probe, 'palette-green');
 				const danger = resolveColor(probe, 'destructive');
+				if (sampleFinish) {
+					const card = controls.getByTestId('theme-card');
+					const pill = controls.getByTestId('pill-red');
+					const surface = getComputedStyle(scope).backgroundImage;
+					const action = getComputedStyle(button).backgroundImage;
+					await waitFor(() => {
+						expectColor(getComputedStyle(card).backgroundColor, resolveColor(probe, 'card'));
+						expectColor(getComputedStyle(deleteButton).backgroundColor, resolveColor(probe, 'button-danger-face'));
+						expectColor(getComputedStyle(deleteButton).color, resolveColor(probe, 'button-danger-foreground'));
+					});
+					expect(action).not.toBe(surface);
+					expect(getComputedStyle(card).backgroundRepeat).toBe('no-repeat, repeat');
+					for (const element of [card, tabList, ...fields, switchThumb, track])
+						expect(getComputedStyle(element).backgroundImage).toBe(surface);
+					for (const element of [deleteButton, checkbox, radio, toggle, groupedButton, indicator, switchTrack, fill, pill])
+						expect(getComputedStyle(element).backgroundImage).toBe(action);
+					expect(getComputedStyle(controls.getByRole('button', { name: 'Learn more' })).backgroundImage).not.toContain('url(');
+					const caption = resolveColor(probe, 'muted-foreground');
+					expect(sampleFinish(scope, caption), `${mode}: page caption`).toBeGreaterThanOrEqual(4.5);
+					expect(sampleFinish(card, caption), `${mode}: card caption`).toBeGreaterThanOrEqual(4.5);
+					expect(sampleFinish(tabList, danger), `${mode}: destructive on muted`).toBeGreaterThanOrEqual(4.5);
+					expect(sampleFinish(deleteButton, getComputedStyle(deleteButton).color), `${mode}: danger action`).toBeGreaterThanOrEqual(4.5);
+				}
 				for (const seed of seeds) {
 					scope.style.setProperty('--neob-accent', seed);
 					const face = resolveColor(probe, 'primary-container');
@@ -276,6 +304,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement }) => {
 						},
 						{ timeout: 3000 },
 					);
+					if (sampleFinish) expect(sampleFinish(button, ink), `${mode}: action on ${seed}`).toBeGreaterThanOrEqual(4.5);
 					for (const pillColor of pillColors) {
 						const style = getComputedStyle(controls.getByTestId(`pill-${pillColor}`));
 						expect(style.borderBottomWidth).toBe('2px');
@@ -313,6 +342,34 @@ export const Default: Story = { play: verifyContrast };
 
 export const AccentOverride: Story = {
 	args: { accent: 'oklch(62% 0.14 155)' },
+	play: guardPlay(async ({ canvasElement }) => {
+		if (!('__vitest_browser__' in globalThis)) return;
+		const canvas = within(canvasElement);
+		const scope = canvas.getByTestId('theme-scope');
+		const card = canvas.getByTestId('theme-card');
+		const button = canvas.getByRole('button', { name: 'Save' });
+		const base = getComputedStyle(button).backgroundColor;
+		const { cdp } = await import('vitest/browser');
+		const session = cdp();
+		try {
+			scope.style.setProperty('--neob-grain', 'none');
+			expect(getComputedStyle(card).backgroundImage).toContain('linear-gradient(');
+			expect(getComputedStyle(button).backgroundImage).not.toContain('url(');
+			scope.style.setProperty('--neob-action-gradient', 'none');
+			expect(getComputedStyle(button).backgroundImage).toMatch(/^none(, none)?$/);
+			expect(getComputedStyle(button).backgroundColor).toBe(base);
+			scope.style.removeProperty('--neob-grain');
+			expect(getComputedStyle(button).backgroundImage).toContain('url(');
+			expect(getComputedStyle(button).backgroundImage).not.toContain('gradient(');
+			scope.style.removeProperty('--neob-action-gradient');
+			await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
+			for (const element of [scope, card, button]) expect(getComputedStyle(element).backgroundImage).toBe('none');
+		} finally {
+			scope.style.removeProperty('--neob-grain');
+			scope.style.removeProperty('--neob-action-gradient');
+			await session.send('Emulation.setEmulatedMedia', { features: [] });
+		}
+	}),
 };
 
 export const FullThemeOverride: Story = {
@@ -352,6 +409,7 @@ export const FullThemeOverride: Story = {
 		const popupSurface = popup.parentElement;
 		if (!popupSurface) throw new Error('Select popup surface is missing');
 		expect(getComputedStyle(popup).getPropertyValue('--neob-accent').trim()).toBe(args.accent);
+		expect(getComputedStyle(popupSurface).backgroundImage).toBe(getComputedStyle(select).backgroundImage);
 		expect(getComputedStyle(select).borderTopLeftRadius).toBe('12px');
 		expect(getComputedStyle(popupSurface).borderTopLeftRadius).toBe('24px');
 		await userEvent.click(within(popup).getByRole('option', { name: 'Public' }));

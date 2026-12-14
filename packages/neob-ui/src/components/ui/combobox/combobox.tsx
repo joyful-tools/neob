@@ -554,8 +554,8 @@ function Item({ children, className, ref, ...props }: ComboboxItemProps) {
 			ref={ref}
 			className={cn(
 				'relative mx-1.5 flex cursor-pointer items-center justify-between rounded-md px-3 py-1.5 text-sm font-bold text-popover-foreground outline-hidden select-none',
-				'data-highlighted:bg-primary-container data-highlighted:text-primary-container-foreground [&[data-highlighted]_*]:text-primary-container-foreground',
-				'data-disabled:cursor-not-allowed data-disabled:opacity-disabled data-disabled:data-highlighted:bg-transparent data-disabled:data-highlighted:text-popover-foreground',
+				'not-data-disabled:data-highlighted:bg-primary-container not-data-disabled:data-highlighted:text-primary-container-foreground not-data-disabled:data-highlighted:**:text-primary-container-foreground',
+				'data-disabled:cursor-not-allowed data-disabled:opacity-disabled',
 				className,
 			)}
 			{...props}

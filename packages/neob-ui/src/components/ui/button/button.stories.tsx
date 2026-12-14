@@ -236,6 +236,7 @@ export const Ghost: Story = {
 		const button = canvas.getByRole('button', { name: 'Ghost Button' });
 		await userEvent.click(button);
 		await expect(button).toBeInTheDocument();
+		expect(getComputedStyle(button).backgroundImage).toBe('none');
 		await expect(getComputedStyle(button).getPropertyValue('--button-hover-depth').trim()).toBe(getCelDepth(button, 'sm'));
 	}),
 };

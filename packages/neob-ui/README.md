@@ -137,7 +137,7 @@ Set `--neob-accent` on `:root` after importing the stylesheet. neob derives coor
 }
 ```
 
-The default pairs a restrained ink-blue accent with light neutral surfaces, charcoal dark surfaces, and soft, consistent corners. **Compositions → Color Theme** has focused Default, Accent Override, and Full Theme Override stories, with editable theme values in Controls. Use the Storybook theme toolbar to switch between light and dark. **Compositions → Project Settings** shows the roles in a complete screen. For brand colors, corner customization, or scoped themes, see [the color roles in USAGE.md](./USAGE.md#6--prefer-public-variants-and-tokens).
+The default pairs a restrained ink-blue accent with light neutral surfaces, charcoal dark surfaces, and soft corners. In **Compositions → Color Theme**, toggle gradients and grain independently, try your own accent, and switch between light and dark using the toolbar. **Compositions → Project Settings** shows the theme on a complete screen. See [USAGE.md](./USAGE.md#6--prefer-public-variants-and-tokens) for scoped themes, corner rounding, and flat fills.
 
 ## Development & Documentation
 

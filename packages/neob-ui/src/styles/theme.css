@@ -2,6 +2,14 @@
 	color-scheme: light;
 	--neob-accent: oklch(62% 0.1 245);
 	--neob-radius: 0.625rem;
+	--neob-grain: url('./grain.svg');
+	--neob-grain-size: auto;
+	--neob-surface-gradient: linear-gradient(
+		145deg in oklch,
+		light-dark(oklch(0% 0 0 / 3.25%), oklch(100% 0 0 / 0.75%)),
+		light-dark(transparent, oklch(0% 0 0 / 8%))
+	);
+	--neob-action-gradient: linear-gradient(170deg in oklch, oklch(100% 0 0 / 21%), transparent);
 }
 
 /* Recompute roles at theme boundaries so a scoped accent also recolors its surfaces. */
@@ -122,6 +130,19 @@
 	--color-popover-foreground: var(--popover-foreground);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
+
+	--finish-background: var(--neob-surface-gradient);
+	--finish-card: var(--neob-surface-gradient);
+	--finish-popover: var(--neob-surface-gradient);
+	--finish-field: var(--neob-surface-gradient);
+	--finish-muted: var(--neob-surface-gradient);
+	--finish-control: var(--neob-surface-gradient);
+	--finish-primary-soft: var(--neob-surface-gradient);
+	--finish-primary-container: var(--neob-action-gradient);
+	--finish-indicator: var(--neob-action-gradient);
+	--finish-button-face: var(--neob-action-gradient);
+	--finish-button-danger-face: var(--neob-action-gradient);
+
 	/* A missing hue keeps neutral endpoints from rotating the hue of palette mixes. */
 	--color-black: oklch(0% 0 none);
 	--color-edge: var(--edge);

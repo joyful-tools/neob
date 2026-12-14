@@ -1,3 +1,23 @@
+@utility neo-surface {
+	@layer finish {
+		@media screen and (forced-colors: none) {
+			background-image: var(--surface-gradient-value, var(--neob-surface-gradient)), var(--neob-grain);
+			background-size: auto, var(--neob-grain-size);
+			background-repeat: no-repeat, repeat;
+		}
+	}
+}
+
+@utility neo-action {
+	@apply neo-surface;
+	--surface-gradient-value: var(--neob-action-gradient);
+}
+
+@utility bg-* {
+	@apply neo-surface;
+	--surface-gradient-value: --value(--finish-*);
+}
+
 @utility contrast-text {
 	--lightness-threshold: 0.68;
 	--perceived-lightness: calc(

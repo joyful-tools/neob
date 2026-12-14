@@ -876,6 +876,8 @@ export const DisabledItems: StoryObj<DisabledItemsComboboxStoryProperties> = {
 
 		const disabledOption = await body.findByRole('option', { name: /MariaDB/ });
 		await expect(disabledOption).toHaveAttribute('aria-disabled', 'true');
+		await userEvent.hover(disabledOption);
+		expect(getComputedStyle(disabledOption).backgroundImage).toBe('none');
 		await expect(combobox).toHaveValue('');
 
 		await userEvent.clear(combobox);

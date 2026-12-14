@@ -91,7 +91,7 @@ export function Switch({
 			<span aria-hidden="true" className="pointer-events-none absolute inset-0 flex overflow-hidden rounded-[inherit]">
 				<span
 					className={cn(
-						'w-1/4 shrink-0 transition-[width,background-color] duration-240 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:w-3/4',
+						'w-1/4 shrink-0 neo-action transition-[width,background-color] duration-240 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:w-3/4',
 						VARIANT_TRACK_CLASSES[variant],
 					)}
 				/>

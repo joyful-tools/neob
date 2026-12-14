@@ -130,7 +130,7 @@ instead, set the role and its foreground together after importing neob:
 | `--control` / `--control-foreground`                                                                  | Neutral button faces, switch thumbs, unchecked controls, and neutral pills.                              |
 | `--indicator`                                                                                         | Progress, slider, and loading fills; shares `--primary-container` by default.                            |
 | `--primary-soft`                                                                                      | Lower-emphasis accent surfaces such as date ranges.                                                      |
-| `--background` / `--foreground`, `--card` / `--card-foreground`, `--popover` / `--popover-foreground` | The page, raised surfaces and fields, and floating surfaces.                                             |
+| `--background` / `--foreground`, `--card` / `--card-foreground`, `--popover` / `--popover-foreground` | The page, raised surfaces, and floating surfaces.                                                        |
 | `--field` / `--field-foreground`                                                                      | Recessed text inputs, selects, comboboxes, text areas, and OTP fields.                                   |
 | `--muted` / `--muted-foreground`                                                                      | Quiet surfaces, help text, and placeholders.                                                             |
 | `--edge`, `--shadow-ink`                                                                              | Matching dark structural outlines and solid shadows.                                                     |
@@ -142,6 +142,30 @@ controls 10px corners and larger surfaces 20px corners at the default font size.
 Use `0px` for square corners or `0.75rem` for softer corners. Pills and radio
 buttons retain their fully rounded shapes. Set the variable on `:root` or a
 scoped theme wrapper; standard `rounded-*` classes still override individual elements.
+
+### Gradients and grain
+
+The page, cards, fields, and popovers use `--neob-surface-gradient`. Filled actions,
+selected controls, and progress indicators use `--neob-action-gradient`. Each is a
+single CSS background image over a repeating `--neob-grain` tile and the base color.
+Set `--neob-grain-size` to a CSS background size (for example, `140px`) to change
+the scale. The default `auto` uses the tile's natural size.
+
+Set any layer to `none` to turn it off. For flat fills throughout the app, set all
+three after importing the stylesheet:
+
+```css
+:root {
+  --neob-surface-gradient: none;
+  --neob-action-gradient: none;
+  --neob-grain: none;
+}
+```
+
+The same overrides work on a `neo-theme-root` wrapper. To change just one element,
+set its `background-image` directly. Print and forced-colors modes skip the finish.
+
+### Color overrides
 
 All semantic roles, palette sources, and button roles are public CSS variables. Override any of them after importing neob. Use `light-dark(...)` for independent light and dark values:
 
@@ -163,7 +187,7 @@ on that wrapper. Add `dark` to select dark mode. Portals outside that wrapper
 inherit the app-wide theme. Set exact role overrides on the same theme boundary.
 The seed's lightness is normalized for each role; hue and capped chroma carry
 the brand without letting very light or dark seeds make controls illegible.
-Dark page and card surfaces stay neutral as the accent changes. Actions and selected controls share a solid accent face in both modes, with dark text, outlines, and shadows. Named color pills use the palette color directly rather than a pale tint. Use `--border` for recessed field boundaries; invalid controls pair their red outline with a red shadow.
+Dark page and card surfaces stay neutral as the accent changes. Actions and selected controls share an accent fill in both modes, with dark text, outlines, and shadows. Named color pills use the palette color directly rather than a pale tint. Recessed fields use `--edge` for their outlines; invalid controls pair their red outline with a red shadow.
 For a different treatment, override `--button-face` and `--button-face-foreground`
 together. `--button-edge` outlines light faces; `--button-dark-edge` outlines
 explicitly dark buttons such as `color="zinc"`.

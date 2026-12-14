@@ -45,7 +45,6 @@ export const buttonVariants = cva(
 				link: `
 					underline-slide font-semibold text-primary active:[--underline-slide-thickness:2px]
 				`,
-				// Dark variants for use on dark backgrounds (player pages)
 				'dark-default': `
 					${standardButtonStyles}
 					border-button-dark-edge bg-zinc text-white
@@ -82,15 +81,17 @@ export const buttonVariants = cva(
 			},
 		},
 		compoundVariants: [
+			{ variant: 'dark-default', color: null, class: 'neo-action' },
+			{ variant: 'dark-subtle', color: null, class: 'neo-surface' },
 			{
 				variant: ['default', 'subtle', 'danger', 'dark-default', 'dark-subtle'],
 				color: ['cyan', 'gold', 'coral', 'blue', 'purple', 'pink', 'yellow', 'red', 'green'],
-				class: 'border-button-edge',
+				class: 'border-button-edge neo-action',
 			},
 			{
 				variant: ['default', 'subtle', 'danger', 'dark-default', 'dark-subtle'],
 				color: 'zinc',
-				class: 'border-button-dark-edge',
+				class: 'border-button-dark-edge neo-action',
 			},
 			// Link variant should have no padding/height - it's inline text
 			{
@@ -100,6 +101,7 @@ export const buttonVariants = cva(
 		],
 		defaultVariants: {
 			variant: 'default',
+			color: null,
 			size: 'default',
 		},
 	},

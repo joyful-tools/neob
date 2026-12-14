@@ -38,7 +38,7 @@ export const Default: Story = {
 					<Card.Title>High-Contrast Card</Card.Title>
 				</Card.Header>
 				<Card.Content>
-					<p className="text-sm">This card uses a bold black border and a thick drop shadow for strong visual contrast.</p>
+					<p className="text-sm">A subtle gradient and fine grain sit behind the text. The outline follows the theme.</p>
 				</Card.Content>
 			</>
 		),

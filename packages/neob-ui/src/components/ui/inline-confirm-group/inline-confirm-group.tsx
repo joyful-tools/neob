@@ -39,9 +39,9 @@ const spring: Transition = {
 const contentExitDuration = 0.06;
 
 const intentClassNames: Record<InlineConfirmGroupIntent, string> = {
-	danger: 'bg-red/10 text-red hover:bg-red dark:bg-red/20 dark:text-red-light dark:hover:text-black',
-	info: 'bg-blue/10 text-blue hover:bg-blue dark:bg-blue/20 dark:text-blue-light dark:hover:text-black',
-	success: 'bg-green/10 text-green hover:bg-green dark:bg-green/20 dark:text-green-light dark:hover:text-black',
+	danger: 'bg-red/10 text-red hover:bg-red dark:bg-red/20 dark:text-red-light',
+	info: 'bg-blue/10 text-blue hover:bg-blue dark:bg-blue/20 dark:text-blue-light',
+	success: 'bg-green/10 text-green hover:bg-green dark:bg-green/20 dark:text-green-light',
 };
 
 export function InlineConfirmGroup({
@@ -285,7 +285,7 @@ export function InlineConfirmGroup({
 			tabIndex={0}
 			disabled={isPending}
 			action={handleConfirmClick}
-			className={cn('size-7 rounded-md border hover:text-white', intentClassNames[intent])}
+			className={cn('size-7 rounded-md border hover:neo-action hover:text-black', intentClassNames[intent])}
 			aria-label={`Confirm ${actionLabelLowercase} ${itemName}`}
 		>
 			{renderActionIcon('size-4')}

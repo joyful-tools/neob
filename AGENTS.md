@@ -79,6 +79,7 @@ Prefer these utilities when the corresponding treatment is required:
 ### Components
 
 - **Stories first**: Read a component's implementation and colocated story before changing its API or behavior.
+- **Storybook examples**: Each story should showcase a distinct use case or component state and be useful with interactions turned off. Add regression tests to the relevant story's `guardPlay` function. Group scenarios with `step` instead of creating duplicate or test-only stories.
 - **Single Component Imports**: Use compound components through their public parent API (for example, `import { Tabs } from '@joyful.tools/neob';` with `<Tabs.List>` and `<Tabs.Trigger>`).
 - **Ref Forwarding**: All elements support modern React 19 ref-as-prop pattern. Do NOT use `forwardRef`.
 - **Early Returns**: Write early return statements for guard clauses.

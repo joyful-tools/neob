@@ -1,3 +1,8 @@
+@property --surface-gradient-value {
+	syntax: '*';
+	inherits: false;
+}
+
 @property --popup-offset-x {
 	syntax: '<length>';
 	inherits: false;
