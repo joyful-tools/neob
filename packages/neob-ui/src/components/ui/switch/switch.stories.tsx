@@ -1,6 +1,6 @@
 import { ComponentProps, useId, useState } from 'react';
 import { action } from 'storybook/actions';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { guardPlay } from '@/lib/storybook-interactions';
 
@@ -80,6 +80,75 @@ export const WithLabel: Story = {
 		const toggle = canvas.getByRole('switch');
 		await userEvent.click(toggle);
 		await expect(toggle).toBeChecked();
+	}),
+};
+
+const savePreference = fn(async (enabled: boolean) => {
+	await new Promise<void>((resolve) => setTimeout(resolve, 500));
+	action('save-push-notifications')(enabled);
+});
+
+export const AsyncPreference: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story: 'The switch updates immediately while a preference saves. Toggle it again during a save to queue the next change.',
+			},
+		},
+	},
+	beforeEach: () => {
+		savePreference.mockClear();
+	},
+	render: () => {
+		const [savedChanges, setSavedChanges] = useState<string[]>([]);
+		return (
+			<div className="w-80 space-y-4">
+				<Switch
+					label="Push notifications"
+					description="Changes save automatically."
+					action={async (enabled) => {
+						await savePreference(enabled);
+						setSavedChanges((changes) => [...changes, enabled ? 'Notifications enabled' : 'Notifications disabled']);
+					}}
+				/>
+				<div className="text-sm text-muted-foreground">
+					<p>Saved changes</p>
+					{savedChanges.length === 0 ? (
+						<p>No changes yet.</p>
+					) : (
+						<ol aria-label="Saved changes" className="list-inside list-decimal">
+							{savedChanges.map((change, index) => (
+								<li key={index}>{change}</li>
+							))}
+						</ol>
+					)}
+				</div>
+			</div>
+		);
+	},
+	play: guardPlay(async ({ canvasElement, step }) => {
+		const canvas = within(canvasElement);
+		const toggle = canvas.getByRole('switch', { name: /Push notifications/ });
+		await step('Apply the latest choice while saves are pending', async () => {
+			await userEvent.click(toggle);
+			await expect(toggle).toBeChecked();
+			await expect(toggle).toHaveAttribute('aria-busy', 'true');
+			await userEvent.click(toggle);
+			await expect(toggle).not.toBeChecked();
+			await expect(toggle).toBeEnabled();
+			await expect(savePreference).toHaveBeenCalledTimes(1);
+			await expect(savePreference).toHaveBeenNthCalledWith(1, true);
+		});
+		await step('Save queued preferences in order', async () => {
+			await waitFor(() => expect(canvas.getAllByRole('listitem')).toHaveLength(2), { timeout: 2000 });
+			const changes = canvas.getAllByRole('listitem');
+			await expect(changes[0]).toHaveTextContent('Notifications enabled');
+			await expect(changes[1]).toHaveTextContent('Notifications disabled');
+			await expect(savePreference).toHaveBeenCalledTimes(2);
+			await expect(savePreference).toHaveBeenNthCalledWith(2, false);
+			await expect(toggle).not.toBeChecked();
+			await waitFor(() => expect(toggle).not.toHaveAttribute('aria-busy'));
+		});
 	}),
 };
 

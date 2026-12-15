@@ -49,19 +49,6 @@ export const Default: Story = {
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole('button', { name: 'Open Menu' }));
-		const body = within(document.body);
-		await waitFor(() => expect(body.getByRole('menu')).toBeVisible());
-		await waitFor(() => expect(body.getByRole('menuitem', { name: 'Hello 0' })).toBeVisible());
-		await userEvent.hover(canvas.getByRole('button', { name: 'Open Menu' }));
-		await expect(body.getByRole('menu')).toBeVisible();
-	}),
-};
-
-export const OpenCloseTransitions: Story = {
-	...Default,
 	beforeEach: () => {
 		if (!('__vitest_browser__' in globalThis)) return;
 		const matchMedia = globalThis.matchMedia;
@@ -74,46 +61,59 @@ export const OpenCloseTransitions: Story = {
 			MotionGlobalConfig.skipAnimations = skipAnimations;
 		};
 	},
-	play: guardPlay(async ({ canvasElement }) => {
-		const trigger = within(canvasElement).getByRole('button', { name: 'Open Menu' });
-		const body = within(document.body);
-		const openMenu = async () => {
-			await userEvent.click(trigger);
-			const menu = await body.findByRole('menu');
-			if (!globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-				const items = within(menu).getAllByRole('menuitem');
-				const entrances = await waitFor(() =>
-					items.map((item, index) => {
-						const wrapper = item.parentElement;
-						const scale = wrapper
-							?.getAnimations()
-							.find(({ effect }) => effect instanceof KeyframeEffect && effect.getKeyframes().some((frame) => 'transform' in frame));
-						if (!wrapper || !scale) throw new Error(`Expected a scale entrance on item ${index}`);
-						expect(scale.effect?.getTiming()).toMatchObject({ delay: index * 60, duration: 300 });
-						return { wrapper, scale };
-					}),
-				);
-				expect(menu.getAnimations()).toHaveLength(0);
-				const { wrapper, scale } = entrances[0];
-				scale.pause();
-				scale.currentTime = 0;
-				expect(new DOMMatrixReadOnly(getComputedStyle(wrapper).transform).a).toBeCloseTo(0);
-				scale.currentTime = 180;
-				expect(new DOMMatrixReadOnly(getComputedStyle(wrapper).transform).a).toBeCloseTo(1.1);
-				scale.finish();
-				await Promise.all(menu.getAnimations({ subtree: true }).map((animation) => animation.finished));
-			}
-			return menu;
-		};
-		const menu = await openMenu();
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Browse menu items', async () => {
+			const canvas = within(canvasElement);
+			await userEvent.click(canvas.getByRole('button', { name: 'Open Menu' }));
+			const body = within(document.body);
+			await waitFor(() => expect(body.getByRole('menu')).toBeVisible());
+			await waitFor(() => expect(body.getByRole('menuitem', { name: 'Hello 0' })).toBeVisible());
+			await userEvent.hover(canvas.getByRole('button', { name: 'Open Menu' }));
+			await expect(body.getByRole('menu')).toBeVisible();
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(body.queryByRole('menu')).not.toBeInTheDocument());
+		});
+		await step('Animate items on open and close', async () => {
+			const trigger = within(canvasElement).getByRole('button', { name: 'Open Menu' });
+			const body = within(document.body);
+			const openMenu = async () => {
+				await userEvent.click(trigger);
+				const menu = await body.findByRole('menu');
+				if (!globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					const items = within(menu).getAllByRole('menuitem');
+					const entrances = await waitFor(() =>
+						items.map((item, index) => {
+							const wrapper = item.parentElement;
+							const scale = wrapper
+								?.getAnimations()
+								.find(({ effect }) => effect instanceof KeyframeEffect && effect.getKeyframes().some((frame) => 'transform' in frame));
+							if (!wrapper || !scale) throw new Error(`Expected a scale entrance on item ${index}`);
+							expect(scale.effect?.getTiming()).toMatchObject({ delay: index * 60, duration: 300 });
+							return { wrapper, scale };
+						}),
+					);
+					expect(menu.getAnimations()).toHaveLength(0);
+					const { wrapper, scale } = entrances[0];
+					scale.pause();
+					scale.currentTime = 0;
+					expect(new DOMMatrixReadOnly(getComputedStyle(wrapper).transform).a).toBeCloseTo(0);
+					scale.currentTime = 180;
+					expect(new DOMMatrixReadOnly(getComputedStyle(wrapper).transform).a).toBeCloseTo(1.1);
+					scale.finish();
+					await Promise.all(menu.getAnimations({ subtree: true }).map((animation) => animation.finished));
+				}
+				return menu;
+			};
+			const menu = await openMenu();
 
-		fireEvent.keyDown(menu, { key: 'Escape' });
-		await waitFor(() => expect(menu).toHaveAttribute('data-ending-style'));
-		// The item fade must remain the only opacity animation during dismissal.
-		expect(getComputedStyle(menu).opacity).toBe('1');
-		await waitFor(() => expect(menu).not.toBeVisible());
+			fireEvent.keyDown(menu, { key: 'Escape' });
+			await waitFor(() => expect(menu).toHaveAttribute('data-ending-style'));
+			// The item fade must remain the only opacity animation during dismissal.
+			expect(getComputedStyle(menu).opacity).toBe('1');
+			await waitFor(() => expect(menu).not.toBeVisible());
 
-		await openMenu();
+			await openMenu();
+		});
 	}),
 };
 
@@ -191,7 +191,10 @@ export const ScrollsWithinViewport: Story = {
 	}),
 };
 
-export const MinimumHeight: Story = {
+export const SmallMenu: Story = {
+	parameters: {
+		docs: { description: { story: 'A menu with a single action keeps enough space around its item to remain easy to scan and select.' } },
+	},
 	render: () => (
 		<div className="fixed inset-x-0 top-4 flex justify-center">
 			<DropMenu

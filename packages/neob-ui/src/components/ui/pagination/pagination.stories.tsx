@@ -312,81 +312,77 @@ function SuspendedPage({ page, resource }: { readonly page: number; readonly res
 	return <p>Page {page} content</p>;
 }
 
-export const PreservesRevealedContentWhileSuspending = {
-	args: {
-		initialPage: 1,
-		initialPerPage: 10,
-		totalCount: 30,
-	},
-	render: (args: PaginationStoryProperties) => {
-		const [page, setPage] = useState(args.initialPage);
-		const [resource] = useState(() => createPageResource());
+function AsyncPageExample({
+	delay,
+	label,
+	initialPage,
+	initialPerPage,
+	totalCount,
+}: PaginationStoryProperties & { readonly delay: number; readonly label: string }) {
+	const [page, setPage] = useState(initialPage);
+	const [resource] = useState(() => createPageResource(delay));
+	return (
+		<section aria-label={label} className="w-full max-w-xl space-y-3">
+			<h3 className="font-bold">{label}</h3>
+			<Pagination page={page} action={setPage} perPage={initialPerPage} totalCount={totalCount} labels={{ navigation: label }}>
+				<Pagination.Info />
+				<Pagination.Controls controls="simple" />
+			</Pagination>
+			<Suspense fallback={<p>Loading page…</p>}>
+				<SuspendedPage page={page} resource={resource} />
+			</Suspense>
+		</section>
+	);
+}
+AsyncPageExample.displayName = 'AsyncPageExample';
 
-		return (
-			<div className="w-full max-w-xl">
-				<Pagination page={page} action={setPage} perPage={args.initialPerPage} totalCount={args.totalCount}>
-					<Pagination.Info />
-					<Pagination.Controls controls="simple" />
-				</Pagination>
-				<Suspense fallback={<p>Replacing revealed content…</p>}>
-					<SuspendedPage page={page} resource={resource} />
-				</Suspense>
-			</div>
-		);
+export const AsyncPages = {
+	args: { initialPage: 1, initialPerPage: 10, totalCount: 30 },
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Move to page 2 to compare quick and slow loads. The previous page stays visible while the next page loads, with a spinner for longer waits.',
+			},
+		},
 	},
-	play: guardPlay(async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-		const canvas = within(canvasElement);
-		const button = canvas.getByRole('button', { name: 'Next page' });
-		await userEvent.click(button);
-		await expect(button).toHaveAttribute('aria-busy', 'true');
-		await expect(getLoadingOpacity(button, 'content')).toBe(1);
-		await expect(getLoadingOpacity(button, 'spinner')).toBe(0);
-		await expect(canvas.getByText('Page 1 content')).toBeVisible();
-		await expect(canvas.queryByText('Replacing revealed content…')).not.toBeInTheDocument();
-		await waitFor(() => expect(canvas.getByText('Page 2 content')).toBeVisible());
-		await expect(button).toBeEnabled();
-		await waitFor(() => expect(button.querySelector('[data-slot="button-spinner"]')).not.toBeInTheDocument());
+	render: (args: PaginationStoryProperties) => (
+		<div className="flex flex-col gap-8">
+			<AsyncPageExample {...args} delay={150} label="Quick page load" />
+			<AsyncPageExample {...args} delay={600} label="Slow page load" />
+		</div>
+	),
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Keep revealed content during a quick load', async () => {
+			const canvas = within(within(canvasElement).getByRole('region', { name: 'Quick page load' }));
+			const button = canvas.getByRole('button', { name: 'Next page' });
+			await userEvent.click(button);
+			await expect(button).toHaveAttribute('aria-busy', 'true');
+			await expect(getLoadingOpacity(button, 'content')).toBe(1);
+			await expect(getLoadingOpacity(button, 'spinner')).toBe(0);
+			await expect(canvas.getByText('Page 1 content')).toBeVisible();
+			await expect(canvas.queryByText('Loading page…')).not.toBeInTheDocument();
+			await waitFor(() => expect(canvas.getByText('Page 2 content')).toBeVisible());
+			await expect(button).toBeEnabled();
+			await waitFor(() => expect(button.querySelector('[data-slot="button-spinner"]')).not.toBeInTheDocument());
+		});
+		await step('Show delayed feedback during a slow load', async () => {
+			const canvas = within(within(canvasElement).getByRole('region', { name: 'Slow page load' }));
+			const button = canvas.getByRole('button', { name: 'Next page' });
+			await userEvent.click(button);
+			await expect(button).toBeDisabled();
+			await expect(button).toHaveAttribute('aria-busy', 'true');
+			await expect(getLoadingOpacity(button, 'content')).toBe(1);
+			await expect(getLoadingOpacity(button, 'spinner')).toBe(0);
+			await waitFor(() => expect(getLoadingOpacity(button, 'spinner')).toBe(1));
+			await expect(button).toBeDisabled();
+			await waitFor(() => expect(getLoadingOpacity(button, 'content')).toBe(0));
+			await expect(canvas.getByText('Page 1 content')).toBeVisible();
+			await expect(canvas.queryByText('Loading page…')).not.toBeInTheDocument();
+			await waitFor(() => expect(canvas.getByText('Page 2 content')).toBeVisible());
+			await expect(button).toBeEnabled();
+			await waitFor(() => expect(getLoadingOpacity(button, 'content')).toBe(1));
+			await waitFor(() => expect(button.querySelector('[data-slot="button-spinner"]')).not.toBeInTheDocument());
+		});
 	}),
-};
-
-export const DelayedSpinnerWhileSuspending = {
-	args: {
-		initialPage: 1,
-		initialPerPage: 10,
-		totalCount: 30,
-	},
-	render: (args: PaginationStoryProperties) => {
-		const [page, setPage] = useState(args.initialPage);
-		const [resource] = useState(() => createPageResource(600));
-
-		return (
-			<div className="w-full max-w-xl">
-				<Pagination page={page} action={setPage} perPage={args.initialPerPage} totalCount={args.totalCount}>
-					<Pagination.Info />
-					<Pagination.Controls controls="simple" />
-				</Pagination>
-				<Suspense fallback={<p>Replacing revealed content…</p>}>
-					<SuspendedPage page={page} resource={resource} />
-				</Suspense>
-			</div>
-		);
-	},
-	play: guardPlay(async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-		const canvas = within(canvasElement);
-		const button = canvas.getByRole('button', { name: 'Next page' });
-		await userEvent.click(button);
-		await expect(button).toBeDisabled();
-		await expect(button).toHaveAttribute('aria-busy', 'true');
-		await expect(getLoadingOpacity(button, 'content')).toBe(1);
-		await expect(getLoadingOpacity(button, 'spinner')).toBe(0);
-		await waitFor(() => expect(getLoadingOpacity(button, 'spinner')).toBe(1));
-		await expect(button).toBeDisabled();
-		await waitFor(() => expect(getLoadingOpacity(button, 'content')).toBe(0));
-		await expect(canvas.getByText('Page 1 content')).toBeVisible();
-		await expect(canvas.queryByText('Replacing revealed content…')).not.toBeInTheDocument();
-		await waitFor(() => expect(canvas.getByText('Page 2 content')).toBeVisible());
-		await expect(button).toBeEnabled();
-		await waitFor(() => expect(getLoadingOpacity(button, 'content')).toBe(1));
-		await waitFor(() => expect(button.querySelector('[data-slot="button-spinner"]')).not.toBeInTheDocument());
-	}),
-};
+} satisfies import('@storybook/react-vite').StoryObj<PaginationStoryProperties>;

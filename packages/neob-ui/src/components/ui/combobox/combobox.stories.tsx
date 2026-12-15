@@ -513,43 +513,43 @@ export const SearchableSelect: StoryObj<LanguageComboboxStoryProperties> = {
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-		const canvas = within(canvasElement);
-		const combobox = canvas.getByRole('combobox', { name: /select a language/i });
-		const body = within(document.body);
-		await userEvent.click(combobox);
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Filter languages', async () => {
+			const canvas = within(canvasElement);
+			const combobox = canvas.getByRole('combobox', { name: /select a language/i });
+			const body = within(document.body);
+			await userEvent.click(combobox);
 
-		const searchInput = await body.findByPlaceholderText('Search languages');
-		await userEvent.type(searchInput, 'ja');
-		await expect(searchInput).toHaveValue('ja');
-		await expect(await body.findByRole('option', { name: /Japanese/ })).toBeInTheDocument();
-		await expect(body.queryByRole('option', { name: /French/ })).toBeNull();
-	}),
-};
+			const searchInput = await body.findByPlaceholderText('Search languages');
+			await userEvent.type(searchInput, 'ja');
+			await expect(searchInput).toHaveValue('ja');
+			await expect(await body.findByRole('option', { name: /Japanese/ })).toBeInTheDocument();
+			await expect(body.queryByRole('option', { name: /French/ })).toBeNull();
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(searchInput).not.toBeInTheDocument());
+		});
+		await step('Close and reopen the search popup', async () => {
+			const trigger = within(canvasElement).getByRole('combobox', { name: 'Select a language' });
+			const body = within(document.body);
+			await userEvent.click(trigger);
+			const input = await body.findByPlaceholderText('Search languages');
+			const popup = input.closest<HTMLElement>('.neo-popup-motion');
+			if (!popup) throw new globalThis.Error('Expected the search field inside the combobox popup.');
+			await waitFor(() => expect(getComputedStyle(popup).opacity).toBe('1'));
 
-export const OpenCloseTransitions: StoryObj<LanguageComboboxStoryProperties> = {
-	...SearchableSelect,
-	play: guardPlay(async ({ canvasElement }) => {
-		const trigger = within(canvasElement).getByRole('combobox', { name: 'Select a language' });
-		const body = within(document.body);
-		await userEvent.click(trigger);
-		const input = await body.findByPlaceholderText('Search languages');
-		const popup = input.closest<HTMLElement>('.neo-popup-motion');
-		if (!popup) throw new globalThis.Error('Expected the search field inside the combobox popup.');
-		await waitFor(() => expect(getComputedStyle(popup).opacity).toBe('1'));
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(popup).toHaveAttribute('data-ending-style'));
+			expect(getComputedStyle(popup).display).not.toBe('none');
+			expect(getComputedStyle(popup).pointerEvents).toBe('none');
+			await waitFor(() => expect(popup).not.toBeInTheDocument());
+			await expect(trigger).toHaveFocus();
 
-		await userEvent.keyboard('{Escape}');
-		await waitFor(() => expect(popup).toHaveAttribute('data-ending-style'));
-		expect(getComputedStyle(popup).display).not.toBe('none');
-		expect(getComputedStyle(popup).pointerEvents).toBe('none');
-		await waitFor(() => expect(popup).not.toBeInTheDocument());
-		await expect(trigger).toHaveFocus();
-
-		await userEvent.click(trigger);
-		const reopenedInput = await body.findByPlaceholderText('Search languages');
-		await waitFor(() => expect(reopenedInput).toHaveFocus());
-		await userEvent.keyboard('{Escape}');
-		await waitFor(() => expect(reopenedInput).not.toBeInTheDocument());
+			await userEvent.click(trigger);
+			const reopenedInput = await body.findByPlaceholderText('Search languages');
+			await waitFor(() => expect(reopenedInput).toHaveFocus());
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(reopenedInput).not.toBeInTheDocument());
+		});
 	}),
 };
 

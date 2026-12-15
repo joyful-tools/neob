@@ -71,56 +71,56 @@ export const Default: Story = {
 			</DropdownMenu>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const body = within(document.body);
-		await userEvent.click(canvas.getByRole('button', { name: 'Open Account Menu' }));
-		await expect(await body.findByText('Account Settings')).toBeInTheDocument();
-		await expect(await body.findByText('View Profile')).toBeInTheDocument();
-	}),
-};
-
-export const OpenCloseTransitions: Story = {
-	...Default,
-	play: guardPlay(async ({ canvasElement }) => {
-		const trigger = within(canvasElement).getByRole('button', { name: 'Open Account Menu' });
-		const body = within(document.body);
-		await userEvent.click(trigger);
-		const menu = await body.findByRole('menu');
-		await waitFor(() => expect(getComputedStyle(menu).opacity).toBe('1'));
-
-		fireEvent.keyDown(menu, { key: 'Escape' });
-		await waitFor(() => expect(menu).toHaveAttribute('data-ending-style'));
-		expect(menu).toBeInTheDocument();
-		expect(getComputedStyle(menu).pointerEvents).toBe('none');
-
-		const closingTransitions = menu.getAnimations().filter((animation) => animation instanceof CSSTransition);
-		for (const animation of closingTransitions) {
-			animation.pause();
-			const duration = animation.effect?.getTiming().duration;
-			if (typeof duration === 'number') animation.currentTime = duration / 4;
-		}
-
-		// Start promptly without finishing most of the movement in the first frames.
-		if (closingTransitions.length > 0) {
-			const style = getComputedStyle(menu);
-			const scale = new DOMMatrixReadOnly(style.transform).a;
-			expect(Number(style.opacity)).toBeLessThan(0.85);
-			expect(scale).toBeLessThan(0.98);
-			expect(scale).toBeGreaterThan(0.965);
-		}
-
-		// Reopening during the exit must cancel its pending unmount.
-		await userEvent.click(trigger);
-		await waitFor(() => {
-			expect(menu).toHaveAttribute('data-open');
-			expect(menu).not.toHaveAttribute('data-ending-style');
-			expect(getComputedStyle(menu).opacity).toBe('1');
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Browse account actions', async () => {
+			const canvas = within(canvasElement);
+			const body = within(document.body);
+			await userEvent.click(canvas.getByRole('button', { name: 'Open Account Menu' }));
+			await expect(await body.findByText('Account Settings')).toBeInTheDocument();
+			await expect(await body.findByText('View Profile')).toBeInTheDocument();
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(body.queryByRole('menu')).not.toBeInTheDocument());
 		});
+		await step('Close and reopen during the exit transition', async () => {
+			const trigger = within(canvasElement).getByRole('button', { name: 'Open Account Menu' });
+			const body = within(document.body);
+			await userEvent.click(trigger);
+			const menu = await body.findByRole('menu');
+			await waitFor(() => expect(getComputedStyle(menu).opacity).toBe('1'));
 
-		await userEvent.keyboard('{Escape}');
-		await waitFor(() => expect(menu).not.toBeInTheDocument());
-		await expect(trigger).toHaveFocus();
+			fireEvent.keyDown(menu, { key: 'Escape' });
+			await waitFor(() => expect(menu).toHaveAttribute('data-ending-style'));
+			expect(menu).toBeInTheDocument();
+			expect(getComputedStyle(menu).pointerEvents).toBe('none');
+
+			const closingTransitions = menu.getAnimations().filter((animation) => animation instanceof CSSTransition);
+			for (const animation of closingTransitions) {
+				animation.pause();
+				const duration = animation.effect?.getTiming().duration;
+				if (typeof duration === 'number') animation.currentTime = duration / 4;
+			}
+
+			// Start promptly without finishing most of the movement in the first frames.
+			if (closingTransitions.length > 0) {
+				const style = getComputedStyle(menu);
+				const scale = new DOMMatrixReadOnly(style.transform).a;
+				expect(Number(style.opacity)).toBeLessThan(0.85);
+				expect(scale).toBeLessThan(0.98);
+				expect(scale).toBeGreaterThan(0.965);
+			}
+
+			// Reopening during the exit must cancel its pending unmount.
+			await userEvent.click(trigger);
+			await waitFor(() => {
+				expect(menu).toHaveAttribute('data-open');
+				expect(menu).not.toHaveAttribute('data-ending-style');
+				expect(getComputedStyle(menu).opacity).toBe('1');
+			});
+
+			await userEvent.keyboard('{Escape}');
+			await waitFor(() => expect(menu).not.toBeInTheDocument());
+			await expect(trigger).toHaveFocus();
+		});
 	}),
 };
 
@@ -197,7 +197,10 @@ export const ScrollsWithinViewport: Story = {
 	}),
 };
 
-export const MinimumHeight: Story = {
+export const SmallMenu: Story = {
+	parameters: {
+		docs: { description: { story: 'A menu with a single action keeps enough space around its item to remain easy to scan and select.' } },
+	},
 	render: () => (
 		<div className="fixed inset-x-0 top-4 flex justify-center">
 			<DropdownMenu>

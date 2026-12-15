@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
@@ -76,40 +78,86 @@ function StackHeaderDemo() {
 
 export const Default: Story = {
 	render: () => <StackHeaderDemo />,
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const button = canvas.getByRole('button', { name: 'New document' });
-		await userEvent.tab();
-		await expect(button).toHaveFocus();
-		await expect(canvas.getByRole('banner')).not.toHaveAttribute('data-hidden');
-		await expect(canvas.getByText(/Header Visible:/)).toHaveTextContent('Direction: DOWN');
-	}),
-};
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Reach header controls by keyboard', async () => {
+			const canvas = within(canvasElement);
+			const button = canvas.getByRole('button', { name: 'New document' });
+			await userEvent.tab();
+			await expect(button).toHaveFocus();
+			await expect(canvas.getByRole('banner')).not.toHaveAttribute('data-hidden');
+			await expect(canvas.getByText(/Header Visible:/)).toHaveTextContent('Direction: DOWN');
+			// Focused header controls intentionally keep the header visible while scrolling.
+			button.blur();
+		});
+		await step('Hide and reveal the header while scrolling', async () => {
+			const storyWindow = canvasElement.ownerDocument.defaultView;
+			if (!storyWindow) return;
+			const canvas = within(canvasElement);
+			const header = canvas.getByRole('banner');
+			const headerHeight = header.getBoundingClientRect().height;
 
-export const ScrollDirection: Story = {
-	render: () => <StackHeaderDemo />,
-	play: guardPlay(async ({ canvasElement }) => {
-		const storyWindow = canvasElement.ownerDocument.defaultView;
-		if (!storyWindow) return;
-		const canvas = within(canvasElement);
-		const header = canvas.getByRole('banner');
-		const headerHeight = header.getBoundingClientRect().height;
+			storyWindow.scrollTo(0, 0);
+			storyWindow.scrollTo(0, headerHeight / 2);
+			await waitFor(() =>
+				expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-headerHeight / 2, 0),
+			);
+			await expect(header).not.toHaveAttribute('data-hidden');
 
-		storyWindow.scrollTo(0, 0);
-		storyWindow.scrollTo(0, headerHeight / 2);
-		await waitFor(() =>
-			expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-headerHeight / 2, 0),
-		);
-		await expect(header).not.toHaveAttribute('data-hidden');
+			storyWindow.scrollTo(0, headerHeight * 2);
+			await waitFor(() => expect(header).toHaveAttribute('data-hidden'));
+			storyWindow.scrollTo(0, headerHeight * 1.5);
+			await waitFor(() => expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeGreaterThan(-headerHeight));
+			await expect(header).not.toHaveAttribute('data-hidden');
+			await expect(canvas.getByText(/Header Visible:/)).toHaveTextContent('Direction: UP');
 
-		storyWindow.scrollTo(0, headerHeight * 2);
-		await waitFor(() => expect(header).toHaveAttribute('data-hidden'));
-		storyWindow.scrollTo(0, headerHeight * 1.5);
-		await waitFor(() => expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeGreaterThan(-headerHeight));
-		await expect(header).not.toHaveAttribute('data-hidden');
-		await expect(canvas.getByText(/Header Visible:/)).toHaveTextContent('Direction: UP');
+			storyWindow.scrollTo(0, 0);
+			await waitFor(() => expect(header.style.getPropertyValue('--stack-header-offset')).toBe('0px'));
+		});
+		await step('Preserve visibility when the header changes height', async () => {
+			const header = within(canvasElement).getByRole('banner');
+			const headerHeight = header.getBoundingClientRect().height;
+			const originalMinHeight = header.style.minHeight;
+			try {
+				window.scrollTo(0, headerHeight / 2);
+				await waitFor(() =>
+					expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-headerHeight / 2, 0),
+				);
+				header.style.minHeight = `${headerHeight + 20}px`;
+				await waitFor(() => expect(header.getBoundingClientRect().height).toBe(headerHeight + 20));
+				await expect(header).not.toHaveAttribute('data-hidden');
+				await expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-headerHeight / 2, 0);
 
-		storyWindow.scrollTo(0, 0);
-		await waitFor(() => expect(header.style.getPropertyValue('--stack-header-offset')).toBe('0px'));
+				window.scrollTo(0, headerHeight * 3);
+				await waitFor(() => expect(header).toHaveAttribute('data-hidden'));
+				header.style.minHeight = `${headerHeight + 40}px`;
+				await waitFor(() => expect(header.style.getPropertyValue('--stack-header-offset')).toBe(`${-headerHeight - 40}px`));
+				await expect(header).toHaveAttribute('data-hidden');
+			} finally {
+				header.style.minHeight = originalMinHeight;
+				window.scrollTo(0, 0);
+				await waitFor(() => expect(header.style.getPropertyValue('--stack-header-offset')).toBe('0px'));
+			}
+		});
+		await step('Stop updating removed headers, including a pending scroll', async () => {
+			const container = document.createElement('div');
+			canvasElement.append(container);
+			const root = createRoot(container);
+			try {
+				flushSync(() => root.render(<StackHeader key="first">Workspace navigation</StackHeader>));
+				flushSync(() => root.render(<StackHeader key="replacement">Workspace navigation</StackHeader>));
+				const removedHeader = within(container).getByRole('banner');
+				const originalOffset = removedHeader.style.getPropertyValue('--stack-header-offset');
+				globalThis.dispatchEvent(new Event('scroll'));
+				flushSync(() => root.render(null));
+				window.scrollTo(0, 100);
+				await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+				await expect(removedHeader).not.toBeInTheDocument();
+				await expect(removedHeader.style.getPropertyValue('--stack-header-offset')).toBe(originalOffset);
+			} finally {
+				root.unmount();
+				container.remove();
+				window.scrollTo(0, 0);
+			}
+		});
 	}),
 };

@@ -15,7 +15,9 @@ const meta = {
 	args: {
 		open: true,
 		children: (
-			<p className="rounded-lg border-2 border-edge bg-card p-4 text-card-foreground">These details stay visible while the panel closes.</p>
+			<p className="rounded-lg border-2 border-edge bg-card p-4 text-card-foreground">
+				Team members can view and edit shared documents in this workspace.
+			</p>
 		),
 	},
 	render: (args) => {
@@ -36,38 +38,37 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole('button', { name: 'Toggle details' });
-		const content = canvas.getByText('These details stay visible while the panel closes.');
-		const root = content.parentElement?.parentElement;
-		if (!root) throw new Error('Expected the collapsible root.');
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Close and expand details', async () => {
+			const canvas = within(canvasElement);
+			const trigger = canvas.getByRole('button', { name: 'Toggle details' });
+			const content = canvas.getByText('Team members can view and edit shared documents in this workspace.');
+			const root = content.parentElement?.parentElement;
+			if (!root) throw new Error('Expected the collapsible root.');
 
-		await userEvent.click(trigger);
-		await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-		expect(root).toHaveAttribute('inert');
-		await waitFor(() => expect(content).not.toBeInTheDocument());
+			await userEvent.click(trigger);
+			await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+			expect(root).toHaveAttribute('inert');
+			await waitFor(() => expect(content).not.toBeInTheDocument());
 
-		await userEvent.click(trigger);
-		await expect(await canvas.findByText('These details stay visible while the panel closes.')).toBeVisible();
-		expect(root).not.toHaveAttribute('inert');
-	}),
-};
+			await userEvent.click(trigger);
+			await expect(await canvas.findByText('Team members can view and edit shared documents in this workspace.')).toBeVisible();
+			expect(root).not.toHaveAttribute('inert');
+		});
+		await step('Reopen while closing', async () => {
+			const canvas = within(canvasElement);
+			const trigger = canvas.getByRole('button', { name: 'Toggle details' });
+			await userEvent.click(trigger);
+			await userEvent.click(trigger);
+			const content = await canvas.findByText('Team members can view and edit shared documents in this workspace.');
+			const panel = content.parentElement;
+			if (!panel) throw new Error('Expected the collapsible panel.');
 
-export const InterruptedClose: Story = {
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const trigger = canvas.getByRole('button', { name: 'Toggle details' });
-		await userEvent.click(trigger);
-		await userEvent.click(trigger);
-		const content = await canvas.findByText('These details stay visible while the panel closes.');
-		const panel = content.parentElement;
-		if (!panel) throw new Error('Expected the collapsible panel.');
-
-		await waitFor(() => {
-			expect(trigger).toHaveAttribute('aria-expanded', 'true');
-			expect(content).toBeVisible();
-			expect(getComputedStyle(panel).opacity).toBe('1');
+			await waitFor(() => {
+				expect(trigger).toHaveAttribute('aria-expanded', 'true');
+				expect(content).toBeVisible();
+				expect(getComputedStyle(panel).opacity).toBe('1');
+			});
 		});
 	}),
 };

@@ -20,6 +20,8 @@ export default mergeConfig(
 		],
 		test: {
 			name: 'storybook',
+			// Documentation stories can group several viewport scenarios into one play function.
+			testTimeout: 60_000,
 			api: { host: '127.0.0.1', allowWrite: true, allowExec: true },
 			browser: {
 				enabled: true,

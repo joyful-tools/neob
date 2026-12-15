@@ -30,15 +30,23 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const PointerLockLifecycle: Story = {
+export const Default: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story: 'Drag vertically to adjust the value, or focus the control and use the arrow keys. Hold Shift for larger steps.',
+			},
+		},
+	},
 	args: {
 		value: 100,
 		onInput: () => {},
 	},
 	render: (args) => {
-		const [value, setValue] = useState(100);
+		const [value, setValue] = useState(args.value);
 		return (
 			<div className="flex flex-col items-center gap-4">
+				<p className="text-sm text-muted-foreground">Drag up or down, or use the arrow keys.</p>
 				<NumericSlider
 					{...args}
 					value={value}

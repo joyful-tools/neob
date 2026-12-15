@@ -29,7 +29,7 @@ type ToastStoryProperties = {
 };
 
 /**
- * toast provides imperative toaster alerts functions.
+ * Use toast to show notifications, with optional descriptions and actions.
  *
  * ### Usage
  * ```tsx
@@ -44,6 +44,8 @@ const meta = {
 	tags: ['autodocs'],
 	parameters: {
 		layout: 'centered',
+		// Each preview needs its own toast store and viewport for placement examples.
+		docs: { story: { inline: false, height: '360px' } },
 	},
 	beforeEach: () => dismissAllToasts,
 	decorators: [
@@ -131,15 +133,16 @@ async function expectToastLayout(toastElement: HTMLElement) {
 	await expect(actionButton.offsetHeight).toBeGreaterThanOrEqual(32);
 	await expect(getComputedStyle(actionButton).fontSize).toBe('12px');
 	await expect(contentBounds.bottom - actionBounds.bottom).toBeGreaterThanOrEqual(15.99);
-	await expect(contentBounds.right - actionBounds.right).toBeGreaterThanOrEqual(16);
+	await expect(contentBounds.right - actionBounds.right).toBeGreaterThanOrEqual(15.99);
 
+	// Transformed DOMRects can round a CSS gap just below its whole-pixel value.
 	if (description) {
-		await expect(actionBounds.top - description.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(12);
+		await expect(actionBounds.top - description.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(11.99);
 		return;
 	}
 
 	if (actionBounds.top >= headingBounds.bottom) {
-		await expect(actionBounds.top - headingBounds.bottom).toBeGreaterThanOrEqual(12);
+		await expect(actionBounds.top - headingBounds.bottom).toBeGreaterThanOrEqual(11.99);
 		return;
 	}
 	await (rtl
@@ -175,10 +178,19 @@ export const AllVariants: Story = {
 			))}
 		</div>
 	),
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, args, step }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole('button', { name: 'Default' }));
-		await expect(document.body.querySelector('[data-sonner-toast]')).not.toBeNull();
+		const body = within(document.body);
+		await step('Show each notification variant', async () => {
+			for (const button of args.buttons) {
+				await userEvent.click(canvas.getByRole('button', { name: button.label }));
+				await expect(body.getByRole('heading', { name: button.title })).toBeInTheDocument();
+				if (button.description) await expect(body.getByText(button.description)).toBeInTheDocument();
+			}
+		});
+		await step('Dismiss the newest notification', async () => {
+			await dismissToast(await getToast(args.buttons.at(-1)?.title ?? ''));
+		});
 	}),
 };
 
@@ -398,69 +410,6 @@ export const LongContent: Story = {
 	}),
 };
 
-export const VariantDismissal: Story = {
-	args: {
-		buttons: [
-			{
-				label: 'Success Variant',
-				variant: 'default',
-				color: 'green',
-				kind: 'success',
-				title: 'Deployment complete',
-				description: 'All services are healthy.',
-			},
-			{
-				label: 'Warning Variant',
-				variant: 'default',
-				kind: 'warning',
-				title: 'High memory usage',
-				description: 'One worker exceeded the soft limit.',
-			},
-			{
-				label: 'Info Variant',
-				variant: 'subtle',
-				kind: 'info',
-				title: 'Maintenance window',
-				description: 'Planned maintenance starts in 15 minutes.',
-			},
-		],
-	},
-	render: (args) => (
-		<div className="flex flex-wrap items-center gap-3">
-			{args.buttons.map((button) => (
-				<Button key={button.label} variant={button.variant} color={button.color} action={() => showToast(button)}>
-					{button.label}
-				</Button>
-			))}
-		</div>
-	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const body = within(document.body);
-
-		await userEvent.click(canvas.getByRole('button', { name: 'Success Variant' }));
-		await expect(body.getByText('Deployment complete')).toBeInTheDocument();
-		await expect(body.getByText('All services are healthy.')).toBeInTheDocument();
-
-		await userEvent.click(canvas.getByRole('button', { name: 'Warning Variant' }));
-		await expect(body.getByText('High memory usage')).toBeInTheDocument();
-
-		await userEvent.click(canvas.getByRole('button', { name: 'Info Variant' }));
-		await expect(body.getByText('Maintenance window')).toBeInTheDocument();
-
-		const lastToast = document.body
-			.querySelectorAll('[data-sonner-toast]')
-			.item(document.body.querySelectorAll('[data-sonner-toast]').length - 1);
-		const closeButton = lastToast?.querySelector('button');
-
-		await expect(closeButton).not.toBeNull();
-		await userEvent.click(closeButton!);
-		await waitFor(() => {
-			expect(lastToast?.isConnected).toBe(false);
-		});
-	}),
-};
-
 async function resizeTestViewport(width: number, height: number) {
 	if (!('__vitest_browser__' in globalThis)) return;
 	const { page } = await import('vitest/browser');
@@ -549,43 +498,165 @@ function mobileLayoutPlay(width: number, height = 812) {
 	});
 }
 
-export const MobileNarrow: Story = {
+export const Responsive: Story = {
 	...AllVariants,
-	args: { buttons: mobileButtons },
-	parameters: { docs: { description: { story: '320px layout with compact controls, inline actions, and localized wrapping.' } } },
-	play: mobileLayoutPlay(320),
-};
-
-export const Mobile: Story = { ...MobileNarrow, play: mobileLayoutPlay(375) };
-export const MobileWide: Story = { ...MobileNarrow, play: mobileLayoutPlay(430) };
-export const MobileBreakpoint: Story = { ...MobileNarrow, play: mobileLayoutPlay(600) };
-export const DesktopBreakpoint: Story = { ...MobileNarrow, play: mobileLayoutPlay(601) };
-export const Landscape: Story = { ...MobileNarrow, play: mobileLayoutPlay(844, 390) };
-
-export const MobileNavigation: Story = {
-	...Mobile,
-	args: {
-		buttons: mobileButtons.slice(0, 1),
-		toaster: { className: 'consumer-toaster', position: 'bottom-center', mobileOffset: { bottom: 80, left: 24, right: 40 } },
+	args: { buttons: mobileButtons, toaster: { duration: Infinity } },
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Resize the canvas to compare compact actions, title-only messages, and localized content. Notifications fill the available width on phones and form a stack when several are open.',
+			},
+		},
 	},
-	play: guardPlay(async ({ canvasElement, args }) => {
-		const originalSize = { width: window.innerWidth, height: window.innerHeight };
-		try {
-			await resizeTestViewport(375, 812);
-			await userEvent.click(within(canvasElement).getByRole('button', { name: 'Compact action' }));
-			const element = await getToast(args.buttons[0].title);
-			await expectToastLayout(element);
-			await expectPlacement(element, { left: 24, right: 40, bottom: 80 });
-			await expect(element.parentElement).toHaveClass('consumer-toaster', 'neob-toaster');
-			await dismissToast(element);
-		} finally {
-			await resizeTestViewport(originalSize.width, originalSize.height);
+	beforeEach: () => {
+		if (!('__vitest_browser__' in globalThis)) return;
+		return mockVisualViewport(null);
+	},
+	play: guardPlay(async (context) => {
+		if (!('__vitest_browser__' in globalThis)) return;
+		const { canvasElement, args, step } = context;
+		for (const { width, height } of [
+			{ width: 320, height: 812 },
+			{ width: 375, height: 812 },
+			{ width: 430, height: 812 },
+			{ width: 600, height: 812 },
+			{ width: 601, height: 812 },
+			{ width: 844, height: 390 },
+		]) {
+			await step('Layout at ' + width + ' × ' + height + ', including browsers without VisualViewport', async () => {
+				await mobileLayoutPlay(width, height)(context);
+			});
 		}
+		await step('Stack and dismiss multiple notifications', async () => {
+			const buttons = args.buttons.slice(0, 3);
+			const originalSize = { width: window.innerWidth, height: window.innerHeight };
+			try {
+				await resizeTestViewport(375, 812);
+				for (const button of buttons) {
+					await userEvent.click(within(canvasElement).getByRole('button', { name: button.label }));
+				}
+				await expect(document.querySelectorAll('[data-sonner-toast]')).toHaveLength(3);
+				for (let index = buttons.length - 1; index >= 0; index--) {
+					const button = buttons[index];
+					const element = await getToast(button.title);
+					await waitFor(() => expect(element).toHaveAttribute('data-front', 'true'));
+					await expectPlacement(element, { left: 16, right: 16, bottom: 16 });
+					await expectToastLayout(element);
+					await dismissToast(element);
+				}
+			} finally {
+				await resizeTestViewport(originalSize.width, originalSize.height);
+			}
+		});
+		await step('Respect safe areas on touch devices', async () => {
+			if (!('__vitest_browser__' in globalThis)) return;
+			const { cdp } = await import('vitest/browser');
+			const session = cdp();
+			const originalSize = { width: window.innerWidth, height: window.innerHeight };
+			try {
+				await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+				await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 21, right: 37, top: 47, bottom: 34 } });
+				await resizeTestViewport(375, 812);
+				await userEvent.click(within(canvasElement).getByRole('button', { name: 'Compact action' }));
+				const element = await getToast(args.buttons[0].title);
+				await expectPlacement(element, { left: 37, right: 53, bottom: 50 });
+				await expectToastLayout(element);
+				await resizeTestViewport(844, 390);
+				await expect(globalThis.matchMedia('(pointer: coarse)').matches).toBe(true);
+				await expectPlacement(element, { right: 61, bottom: 58 });
+				await expectToastLayout(element);
+				await dismissToast(element);
+			} finally {
+				await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+				await session.send('Emulation.setSafeAreaInsetsOverride', { insets: {} });
+				await resizeTestViewport(originalSize.width, originalSize.height);
+			}
+		});
 	}),
 };
 
-export const MobileTop: Story = {
-	...MobileNavigation,
+export const AboveNavigation: Story = {
+	...AllVariants,
+	args: {
+		buttons: mobileButtons.slice(0, 1),
+		toaster: {
+			className: 'consumer-toaster',
+			position: 'bottom-center',
+			mobileOffset: { bottom: 80, left: 24, right: 40 },
+			duration: Infinity,
+		},
+	},
+	parameters: {
+		docs: {
+			story: { height: '480px' },
+			description: {
+				story:
+					'Custom mobile offsets leave room for a bottom navigation bar. On a phone, open the keyboard to see notifications rise above it.',
+			},
+		},
+	},
+	beforeEach: () => {
+		if (!('__vitest_browser__' in globalThis)) return;
+		return mockVisualViewport(new ToastViewportMock());
+	},
+	render: (args) => (
+		<div className="flex flex-col gap-4 p-4">
+			<Button action={() => showToast(args.buttons[0])}>{args.buttons[0].label}</Button>
+			<Input label="Message" placeholder="Open the keyboard on your phone" />
+			<nav
+				aria-label="Example bottom navigation"
+				className="fixed inset-x-0 bottom-0 hidden h-16 items-center justify-center border-t-2 border-edge bg-card text-card-foreground max-[600px]:flex"
+			>
+				Workspace navigation
+			</nav>
+		</div>
+	),
+	play: guardPlay(async ({ canvasElement, args, step }) => {
+		await step('Position feedback above the navigation bar', async () => {
+			const originalSize = { width: window.innerWidth, height: window.innerHeight };
+			try {
+				await resizeTestViewport(375, 812);
+				const viewport = window.visualViewport;
+				if (viewport instanceof ToastViewportMock) viewport.update({ height: window.innerHeight });
+				await userEvent.click(within(canvasElement).getByRole('button', { name: 'Compact action' }));
+				const element = await getToast(args.buttons[0].title);
+				await expectToastLayout(element);
+				await expectPlacement(element, { left: 24, right: 40, bottom: 80 });
+				await expect(element.parentElement).toHaveClass('consumer-toaster', 'neob-toaster');
+				await dismissToast(element);
+			} finally {
+				await resizeTestViewport(originalSize.width, originalSize.height);
+			}
+		});
+		await step('Prefer keyboard clearance when it exceeds the navigation offset', async () => {
+			const originalSize = { width: window.innerWidth, height: window.innerHeight };
+			const viewport = window.visualViewport;
+			if (!(viewport instanceof ToastViewportMock)) return;
+			try {
+				await resizeTestViewport(375, 812);
+				viewport.update({ height: window.innerHeight });
+				await userEvent.click(within(canvasElement).getByRole('button', { name: 'Compact action' }));
+				const element = await getToast(args.buttons[0].title);
+				await expectPlacement(element, { bottom: 80 });
+				viewport.update({ height: window.innerHeight - 40 });
+				await expectPlacement(element, { bottom: 80 });
+				viewport.update({ height: window.innerHeight - 300 });
+				await expectPlacement(element, { bottom: 316 });
+				viewport.update({ height: window.innerHeight });
+				await expectPlacement(element, { bottom: 80 });
+				await dismissToast(element);
+			} finally {
+				viewport.update({ height: originalSize.height });
+				await resizeTestViewport(originalSize.width, originalSize.height);
+			}
+		});
+	}),
+};
+
+export const TopRightToLeft: Story = {
+	...AllVariants,
+	parameters: { docs: { description: { story: 'Top-aligned notifications with right-to-left text and room for a mobile header.' } } },
 	args: { buttons: mobileButtons.slice(0, 1), toaster: { position: 'top-left', mobileOffset: { top: 64 }, dir: 'rtl' } },
 	play: guardPlay(async ({ canvasElement, args }) => {
 		const originalSize = { width: window.innerWidth, height: window.innerHeight };
@@ -603,8 +674,9 @@ export const MobileTop: Story = {
 	}),
 };
 
-export const MobileZeroOffset: Story = {
-	...MobileNavigation,
+export const EdgeToEdge: Story = {
+	...AllVariants,
+	parameters: { docs: { description: { story: 'Set mobileOffset to zero for notifications that meet the viewport edges on phones.' } } },
 	args: { buttons: mobileButtons.slice(0, 1), toaster: { mobileOffset: 0 } },
 	play: guardPlay(async ({ canvasElement, args }) => {
 		const originalSize = { width: window.innerWidth, height: window.innerHeight };
@@ -643,136 +715,11 @@ function mockVisualViewport(viewport: ToastViewportMock | null) {
 	};
 }
 
-export const KeyboardViewport: Story = {
-	...Mobile,
-	args: { buttons: mobileButtons.slice(0, 1), toaster: { duration: Infinity } },
-	beforeEach: () => mockVisualViewport(new ToastViewportMock()),
-	play: guardPlay(async ({ canvasElement, args }) => {
-		const originalSize = { width: window.innerWidth, height: window.innerHeight };
-		const viewport = window.visualViewport;
-		if (!(viewport instanceof ToastViewportMock)) throw new Error('Expected the viewport test fixture.');
-		try {
-			await resizeTestViewport(375, 812);
-			viewport.update({ height: window.innerHeight });
-			await userEvent.click(within(canvasElement).getByRole('button', { name: 'Compact action' }));
-			const element = await getToast(args.buttons[0].title);
-			await expectPlacement(element, { bottom: 16 });
-
-			viewport.update({ height: window.innerHeight - 300 });
-			await expectPlacement(element, { bottom: 316 });
-			viewport.update({ offsetTop: 50 }, 'scroll');
-			await expectPlacement(element, { bottom: 266 });
-			viewport.update({ scale: 2, height: 200 });
-			await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-			await expectPlacement(element, { bottom: 266 });
-			viewport.update({ scale: 1, height: window.innerHeight, offsetTop: 0 });
-			await expectPlacement(element, { bottom: 16 });
-
-			await resizeTestViewport(844, 390);
-			viewport.update({ height: window.innerHeight - 160 });
-			await expectPlacement(element, { right: 24, bottom: 176 });
-			// Some browsers resize both viewports; subtracting the visible height avoids lifting twice.
-			viewport.update({ height: window.innerHeight });
-			globalThis.dispatchEvent(new Event('resize'));
-			await expectPlacement(element, { bottom: 24 });
-			await dismissToast(element);
-		} finally {
-			viewport.update({ height: originalSize.height, offsetTop: 0, scale: 1 });
-			await resizeTestViewport(originalSize.width, originalSize.height);
-		}
-	}),
-};
-
-export const WithoutVisualViewport: Story = {
-	...Mobile,
-	beforeEach: () => mockVisualViewport(null),
-};
-
-export const KeyboardNavigation: Story = {
-	...KeyboardViewport,
-	args: { buttons: mobileButtons.slice(0, 1), toaster: { mobileOffset: { bottom: 80 }, duration: Infinity } },
-	play: guardPlay(async ({ canvasElement, args }) => {
-		const originalSize = { width: window.innerWidth, height: window.innerHeight };
-		const viewport = window.visualViewport;
-		if (!(viewport instanceof ToastViewportMock)) throw new Error('Expected the viewport test fixture.');
-		try {
-			await resizeTestViewport(375, 812);
-			viewport.update({ height: window.innerHeight });
-			await userEvent.click(within(canvasElement).getByRole('button', { name: 'Compact action' }));
-			const element = await getToast(args.buttons[0].title);
-			await expectPlacement(element, { bottom: 80 });
-			viewport.update({ height: window.innerHeight - 40 });
-			await expectPlacement(element, { bottom: 80 });
-			viewport.update({ height: window.innerHeight - 300 });
-			await expectPlacement(element, { bottom: 316 });
-			viewport.update({ height: window.innerHeight });
-			await expectPlacement(element, { bottom: 80 });
-			await dismissToast(element);
-		} finally {
-			viewport.update({ height: originalSize.height });
-			await resizeTestViewport(originalSize.width, originalSize.height);
-		}
-	}),
-};
-
-export const MobileStack: Story = {
-	...Mobile,
-	args: { buttons: mobileButtons.slice(0, 3), toaster: { duration: Infinity } },
-	play: guardPlay(async ({ canvasElement, args }) => {
-		const originalSize = { width: window.innerWidth, height: window.innerHeight };
-		try {
-			await resizeTestViewport(375, 812);
-			for (const button of args.buttons) {
-				await userEvent.click(within(canvasElement).getByRole('button', { name: button.label }));
-			}
-			await expect(document.querySelectorAll('[data-sonner-toast]')).toHaveLength(3);
-			for (let index = args.buttons.length - 1; index >= 0; index--) {
-				const button = args.buttons[index];
-				const element = await getToast(button.title);
-				await waitFor(() => expect(element).toHaveAttribute('data-front', 'true'));
-				await expectPlacement(element, { left: 16, right: 16, bottom: 16 });
-				await expectToastLayout(element);
-				await dismissToast(element);
-			}
-		} finally {
-			await resizeTestViewport(originalSize.width, originalSize.height);
-		}
-	}),
-};
-
-export const SafeAreasAndTouch: Story = {
-	...Mobile,
-	args: { buttons: mobileButtons.slice(0, 1), toaster: { duration: Infinity } },
-	play: guardPlay(async ({ canvasElement, args }) => {
-		if (!('__vitest_browser__' in globalThis)) return;
-		const { cdp } = await import('vitest/browser');
-		const session = cdp();
-		const originalSize = { width: window.innerWidth, height: window.innerHeight };
-		try {
-			await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
-			await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 21, right: 37, top: 47, bottom: 34 } });
-			await resizeTestViewport(375, 812);
-			await userEvent.click(within(canvasElement).getByRole('button', { name: 'Compact action' }));
-			const element = await getToast(args.buttons[0].title);
-			await expectPlacement(element, { left: 37, right: 53, bottom: 50 });
-			await expectToastLayout(element);
-			await resizeTestViewport(844, 390);
-			await expect(globalThis.matchMedia('(pointer: coarse)').matches).toBe(true);
-			await expectPlacement(element, { right: 61, bottom: 58 });
-			await expectToastLayout(element);
-			await dismissToast(element);
-		} finally {
-			await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
-			await session.send('Emulation.setSafeAreaInsetsOverride', { insets: {} });
-			await resizeTestViewport(originalSize.width, originalSize.height);
-		}
-	}),
-};
-
 export const MobileForm: Story = {
 	args: { buttons: [], toaster: { duration: Infinity } },
 	parameters: {
 		docs: {
+			story: { height: '480px' },
 			description: { story: 'On a phone, focus the field to verify that feedback rises above the native keyboard without moving focus.' },
 		},
 	},
@@ -785,18 +732,58 @@ export const MobileForm: Story = {
 			/>
 		</div>
 	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const originalSize = { width: window.innerWidth, height: window.innerHeight };
-		try {
-			await resizeTestViewport(375, 812);
-			const input = within(canvasElement).getByRole('textbox', { name: 'Message' });
-			await userEvent.click(input);
-			const element = await getToast('Editing draft');
-			await expectPlacement(element, { left: 16, right: 16, bottom: 16 });
-			await expect(input).toHaveFocus();
-			await dismissToast(element);
-		} finally {
-			await resizeTestViewport(originalSize.width, originalSize.height);
-		}
+	beforeEach: () => {
+		if (!('__vitest_browser__' in globalThis)) return;
+		return mockVisualViewport(new ToastViewportMock());
+	},
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Show feedback without moving input focus', async () => {
+			const originalSize = { width: window.innerWidth, height: window.innerHeight };
+			try {
+				await resizeTestViewport(375, 812);
+				const input = within(canvasElement).getByRole('textbox', { name: 'Message' });
+				await userEvent.click(input);
+				const element = await getToast('Editing draft');
+				await expectPlacement(element, { left: 16, right: 16, bottom: 16 });
+				await expect(input).toHaveFocus();
+				await dismissToast(element);
+			} finally {
+				await resizeTestViewport(originalSize.width, originalSize.height);
+			}
+		});
+		await step('Follow the keyboard through scrolling, zooming, and rotation', async () => {
+			const originalSize = { width: window.innerWidth, height: window.innerHeight };
+			const viewport = window.visualViewport;
+			if (!(viewport instanceof ToastViewportMock)) return;
+			try {
+				await resizeTestViewport(375, 812);
+				viewport.update({ height: window.innerHeight });
+				await userEvent.click(within(canvasElement).getByRole('textbox', { name: 'Message' }));
+				const element = await getToast('Editing draft');
+				await expectPlacement(element, { bottom: 16 });
+
+				viewport.update({ height: window.innerHeight - 300 });
+				await expectPlacement(element, { bottom: 316 });
+				viewport.update({ offsetTop: 50 }, 'scroll');
+				await expectPlacement(element, { bottom: 266 });
+				viewport.update({ scale: 2, height: 200 });
+				await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+				await expectPlacement(element, { bottom: 266 });
+				viewport.update({ scale: 1, height: window.innerHeight, offsetTop: 0 });
+				await expectPlacement(element, { bottom: 16 });
+
+				await resizeTestViewport(844, 390);
+				viewport.update({ height: window.innerHeight - 160 });
+				await expectPlacement(element, { right: 24, bottom: 176 });
+				// Some browsers resize both viewports; subtracting the visible height avoids lifting twice.
+				viewport.update({ height: window.innerHeight });
+				globalThis.dispatchEvent(new Event('resize'));
+				await expectPlacement(element, { bottom: 24 });
+				await dismissToast(element);
+			} finally {
+				viewport.update({ height: originalSize.height, offsetTop: 0, scale: 1 });
+				await resizeTestViewport(originalSize.width, originalSize.height);
+			}
+		});
 	}),
 };

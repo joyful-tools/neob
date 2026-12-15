@@ -354,75 +354,72 @@ export const Disabled: Story = {
 };
 
 export const AsyncAction: Story = {
-	render: () => (
-		<Button
-			action={() => {
-				return new Promise<void>((resolve) => setTimeout(resolve, 600));
-			}}
-		>
-			Save changes
-		</Button>
-	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const button = within(canvasElement).getByRole('button', { name: 'Save changes' });
-		await expectDelayedSpinner(button);
-	}),
-};
-
-export const QuickActionDoesNotFlicker: Story = {
-	render: () => <Button action={() => new Promise<void>((resolve) => setTimeout(resolve, 50))}>Quick save</Button>,
-	play: guardPlay(async ({ canvasElement }) => {
-		const button = within(canvasElement).getByRole('button', { name: 'Quick save' });
-		await expectNoSpinnerDuringQuickAction(button);
-		await expectNoSpinnerDuringQuickAction(button);
-	}),
-};
-
-export const QuickActionWithMotionDoesNotFlicker: Story = {
-	...QuickActionDoesNotFlicker,
 	beforeEach: () => {
-		const matchMedia = globalThis.window.matchMedia;
-		globalThis.window.matchMedia = (query: string) => {
-			if (query !== '(prefers-reduced-motion: reduce)') return matchMedia.call(globalThis.window, query);
-			return {
-				matches: false,
-				media: query,
-				onchange: null,
-				addEventListener: () => {},
-				removeEventListener: () => {},
-				addListener: () => {},
-				removeListener: () => {},
-				dispatchEvent: () => false,
-			};
-		};
+		if (!('__vitest_browser__' in globalThis)) return;
+		const matchMedia = globalThis.matchMedia;
+		const motionQuery = matchMedia.call(globalThis, 'not all');
+		Object.defineProperty(motionQuery, 'matches', { configurable: true, value: true });
+		globalThis.matchMedia = (query: string) =>
+			query === '(prefers-reduced-motion: reduce)' ? motionQuery : matchMedia.call(globalThis, query);
 		return () => {
-			globalThis.window.matchMedia = matchMedia;
+			globalThis.matchMedia = matchMedia;
 		};
 	},
-};
-
-export const RepeatedActionsResetSpinnerDelay: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Compare slow, quick, and cached saves. Pending actions disable the button; the spinner appears only when a save takes longer.',
+			},
+		},
+	},
 	render: () => {
 		const actionCount = useRef(0);
 		return (
-			<Button
-				action={() => {
-					actionCount.current += 1;
-					return new Promise<void>((resolve) => setTimeout(resolve, actionCount.current === 1 ? 600 : 50));
-				}}
-			>
-				Run action
-			</Button>
+			<div className="flex flex-wrap items-center gap-4">
+				<Button action={() => new Promise<void>((resolve) => setTimeout(resolve, 600))}>Save changes</Button>
+				<Button action={() => new Promise<void>((resolve) => setTimeout(resolve, 50))}>Quick save</Button>
+				<Button
+					action={() => {
+						actionCount.current += 1;
+						return new Promise<void>((resolve) => setTimeout(resolve, actionCount.current === 1 ? 600 : 50));
+					}}
+				>
+					Save with cache
+				</Button>
+			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
-		const button = within(canvasElement).getByRole('button', { name: 'Run action' });
-		await expectDelayedSpinner(button);
-		await expectNoSpinnerDuringQuickAction(button);
+	play: guardPlay(async ({ canvasElement, step }) => {
+		const canvas = within(canvasElement);
+		await step('Show feedback for a slow save', async () => {
+			await expectDelayedSpinner(canvas.getByRole('button', { name: 'Save changes' }));
+		});
+		await step('Keep quick saves free of spinner flashes', async () => {
+			const button = canvas.getByRole('button', { name: 'Quick save' });
+			await expectNoSpinnerDuringQuickAction(button);
+			await expectNoSpinnerDuringQuickAction(button);
+		});
+		await step('Keep quick saves free of spinner flashes with motion enabled', async () => {
+			if (!('__vitest_browser__' in globalThis)) return;
+			const motionQuery = globalThis.matchMedia('(prefers-reduced-motion: reduce)');
+			Object.defineProperty(motionQuery, 'matches', { value: false });
+			motionQuery.dispatchEvent(new MediaQueryListEvent('change', { matches: false }));
+			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+			const button = canvas.getByRole('button', { name: 'Quick save' });
+			await expectNoSpinnerDuringQuickAction(button);
+			await expectNoSpinnerDuringQuickAction(button);
+		});
+		await step('Reset the delay after a slow save', async () => {
+			const button = canvas.getByRole('button', { name: 'Save with cache' });
+			await expectDelayedSpinner(button);
+			await expectNoSpinnerDuringQuickAction(button);
+		});
 	}),
 };
 
-export const SynchronousActionDoesNotFlicker: Story = {
+export const Counter: Story = {
+	parameters: { docs: { description: { story: 'Synchronous actions update local state immediately.' } } },
 	render: () => {
 		const [count, setCount] = useState(0);
 		return <Button action={() => setCount((currentCount) => currentCount + 1)}>Count {count}</Button>;
@@ -430,9 +427,7 @@ export const SynchronousActionDoesNotFlicker: Story = {
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const button = canvas.getByRole('button', { name: 'Count 0' });
-
 		await userEvent.click(button);
-
 		await waitFor(() => expect(button).toBeEnabled());
 		await expect(canvas.getByRole('button', { name: 'Count 1' })).not.toHaveAttribute('aria-busy');
 		await expect(button).not.toHaveAttribute('data-pending');
@@ -440,26 +435,32 @@ export const SynchronousActionDoesNotFlicker: Story = {
 	}),
 };
 
-export const FormActionPending: Story = {
+export const FormAction: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story: 'Submit buttons inherit pending feedback from their React form action, including the same delay for quick submissions.',
+			},
+		},
+	},
 	render: () => (
-		<form action={() => new Promise<void>((resolve) => setTimeout(resolve, 600))}>
-			<Button type="submit">Submit form</Button>
-		</form>
+		<div className="flex flex-wrap gap-4">
+			<form action={() => new Promise<void>((resolve) => setTimeout(resolve, 600))}>
+				<Button type="submit">Submit form</Button>
+			</form>
+			<form action={() => new Promise<void>((resolve) => setTimeout(resolve, 50))}>
+				<Button type="submit">Quick submit</Button>
+			</form>
+		</div>
 	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const button = within(canvasElement).getByRole('button', { name: 'Submit form' });
-		await expectDelayedSpinner(button);
-	}),
-};
-
-export const QuickFormActionDoesNotFlicker: Story = {
-	render: () => (
-		<form action={() => new Promise<void>((resolve) => setTimeout(resolve, 50))}>
-			<Button type="submit">Quick submit</Button>
-		</form>
-	),
-	play: guardPlay(async ({ canvasElement }) => {
-		await expectNoSpinnerDuringQuickAction(within(canvasElement).getByRole('button', { name: 'Quick submit' }));
+	play: guardPlay(async ({ canvasElement, step }) => {
+		const canvas = within(canvasElement);
+		await step('Show pending feedback for a slow submission', async () => {
+			await expectDelayedSpinner(canvas.getByRole('button', { name: 'Submit form' }));
+		});
+		await step('Keep quick submissions free of spinner flashes', async () => {
+			await expectNoSpinnerDuringQuickAction(canvas.getByRole('button', { name: 'Quick submit' }));
+		});
 	}),
 };
 
@@ -479,22 +480,29 @@ class ActionErrorBoundary extends Component<{ readonly children: ReactNode }, { 
 }
 
 export const RejectedAction: Story = {
+	parameters: {
+		docs: {
+			description: {
+				story: 'A rejected action reaches the nearest React error boundary, which can show a message in place of the button.',
+			},
+		},
+	},
 	render: () => (
 		<ActionErrorBoundary>
 			<Button
 				action={async () => {
 					await new Promise<void>((resolve) => setTimeout(resolve, 25));
-					throw new Error('The Action failed');
+					throw new Error("The workspace couldn't be saved.");
 				}}
 			>
-				Run failing Action
+				Save changes
 			</Button>
 		</ActionErrorBoundary>
 	),
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole('button', { name: 'Run failing Action' }));
-		await expect(await canvas.findByRole('alert')).toHaveTextContent('The Action failed');
+		await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
+		await expect(await canvas.findByRole('alert')).toHaveTextContent("The workspace couldn't be saved.");
 	}),
 };
 
