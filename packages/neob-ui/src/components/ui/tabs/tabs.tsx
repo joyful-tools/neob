@@ -72,6 +72,7 @@ function TabsList({
 		<TabsVariantContext.Provider value={variant}>
 			<BaseTabs.List ref={ref} className={cn(listClasses, className)} {...properties}>
 				{properties.children}
+				{variant === 'segmented' && <BaseTabs.Indicator aria-hidden="true" className="neo-segmented-indicator bg-primary-container" />}
 			</BaseTabs.List>
 		</TabsVariantContext.Provider>
 	);
@@ -92,11 +93,6 @@ function TabsTrigger({
 }) {
 	const variant = useContext(TabsVariantContext);
 	const rootId = useContext(TabsIdContext);
-
-	const indicatorClasses =
-		variant === 'segmented'
-			? 'absolute inset-0 rounded-[inherit] border-2 border-primary-container-edge bg-primary-container z-0'
-			: 'absolute left-0 right-0 bottom-0 h-[4px] bg-primary z-10';
 
 	return (
 		<BaseTabs.Tab
@@ -120,19 +116,21 @@ function TabsTrigger({
 
 				return (
 					<button {...buttonProps} className={triggerClasses}>
-						<AnimatePresence initial={false}>
-							{isSelected && (
-								<motion.div
-									layoutId={`${rootId}-active-indicator`}
-									layout="x"
-									initial={{ opacity: 0, scale: 0.9 }}
-									animate={{ opacity: 1, scale: 1 }}
-									exit={{ opacity: 0, scale: 0.9 }}
-									transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-									className={indicatorClasses}
-								/>
-							)}
-						</AnimatePresence>
+						{variant === 'subtle' && (
+							<AnimatePresence initial={false}>
+								{isSelected && (
+									<motion.div
+										layoutId={`${rootId}-active-indicator`}
+										layout="x"
+										initial={{ opacity: 0, scale: 0.9 }}
+										animate={{ opacity: 1, scale: 1 }}
+										exit={{ opacity: 0, scale: 0.9 }}
+										transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+										className="absolute inset-x-0 bottom-0 z-10 h-1 bg-primary"
+									/>
+								)}
+							</AnimatePresence>
+						)}
 						<span className="relative z-20">{children}</span>
 					</button>
 				);

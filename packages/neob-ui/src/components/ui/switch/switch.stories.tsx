@@ -52,11 +52,21 @@ export const Standalone: Story = {
 	args: {
 		'aria-label': 'Standalone switch',
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
 		const toggle = canvas.getByRole('switch');
-		await userEvent.click(toggle);
-		await expect(toggle).toBeChecked();
+		await step('Reveal the same track finish when toggled', async () => {
+			const track = toggle.firstElementChild;
+			const fill = track?.firstElementChild;
+			if (!track || !fill) throw new Error('Switch track or fill is missing');
+			const widthBefore = fill.getBoundingClientRect().width;
+			const size = `${track.clientWidth}px ${track.clientHeight}px, auto`;
+			expect(getComputedStyle(fill).backgroundSize).toBe(size);
+			await userEvent.click(toggle);
+			await expect(toggle).toBeChecked();
+			await waitFor(() => expect(fill.getBoundingClientRect().width).toBeGreaterThan(widthBefore * 2));
+			expect(getComputedStyle(fill).backgroundSize).toBe(size);
+		});
 	}),
 };
 

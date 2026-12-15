@@ -54,6 +54,20 @@ export const Default: Story = {
 				meter.dir = initialDirection;
 			}
 		});
+		await step('Keep the finish sized to the track at different fill widths', () => {
+			const initialStyles = fill.style.cssText;
+			const finishSize = `${track.clientWidth}px ${track.clientHeight}px, auto`;
+			try {
+				fill.style.transition = 'none';
+				for (const width of ['20%', '80%']) {
+					fill.style.width = width;
+					expect(fill.getBoundingClientRect().width).toBeCloseTo((Number.parseFloat(width) / 100) * track.clientWidth, 1);
+					expect(getComputedStyle(fill).backgroundSize).toBe(finishSize);
+				}
+			} finally {
+				fill.style.cssText = initialStyles;
+			}
+		});
 	}),
 };
 

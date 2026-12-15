@@ -3,6 +3,28 @@
 	inherits: false;
 }
 
+@property --surface-gradient-size {
+	syntax: '*';
+	inherits: false;
+}
+
+@property --track-finish-offset {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --track-finish-end {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 0px;
+}
+
+@property --tab-highlight-inset {
+	syntax: '*';
+	inherits: true;
+}
+
 @property --popup-offset-x {
 	syntax: '<length>';
 	inherits: false;

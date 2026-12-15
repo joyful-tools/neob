@@ -88,14 +88,16 @@ export function Switch({
 			data-pending={isPending ? '' : undefined}
 			{...properties}
 		>
-			<span aria-hidden="true" className="pointer-events-none absolute inset-0 flex overflow-hidden rounded-[inherit]">
+			<span
+				aria-hidden="true"
+				className="@container-size pointer-events-none absolute inset-0 flex overflow-hidden rounded-[inherit] bg-muted"
+			>
 				<span
 					className={cn(
-						'w-1/4 shrink-0 neo-action transition-[width,background-color] duration-240 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:w-3/4',
+						'w-1/4 shrink-0 neo-action neo-track-finish transition-[width,background-color] duration-240 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:w-3/4',
 						VARIANT_TRACK_CLASSES[variant],
 					)}
 				/>
-				<span className="min-w-0 flex-1 bg-muted transition-colors duration-240 ease-[cubic-bezier(0.2,1.15,0.3,1)]" />
 			</span>
 			<BaseSwitch.Thumb className={SWITCH_THUMB_CLASSES}>
 				<span className="absolute inset-0 flex scale-100 items-center justify-center text-control-foreground opacity-100 transition-all duration-120 ease-[cubic-bezier(0.2,1.15,0.3,1)] group-data-checked:scale-75 group-data-checked:opacity-0">

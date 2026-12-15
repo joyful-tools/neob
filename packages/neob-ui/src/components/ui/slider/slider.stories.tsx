@@ -29,6 +29,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+function expectAnchoredRange(slider: HTMLElement, vertical: boolean, rtl = false) {
+	const indicator = slider.closest('[data-index]')?.parentElement?.firstElementChild;
+	const track = indicator?.parentElement;
+	if (!indicator || !track) throw new Error('Slider track or indicator is missing');
+	const finish = getComputedStyle(indicator);
+	const trackBounds = track.getBoundingClientRect();
+	const fillBounds = indicator.getBoundingClientRect();
+	expect(finish.backgroundSize).toBe(`${track.clientWidth}px ${track.clientHeight}px, auto`);
+	if (vertical) expect(Number.parseFloat(finish.backgroundPositionY)).toBeCloseTo(trackBounds.top - fillBounds.top, 1);
+	else expect(Number.parseFloat(finish.backgroundPositionX)).toBeCloseTo(trackBounds.left - fillBounds.left, 1);
+	if (rtl) expect(getComputedStyle(track).direction).toBe('rtl');
+}
+
 export const Continuous: Story = {
 	args: {
 		label: 'Volume',
@@ -79,10 +92,37 @@ export const Range: Story = {
 		step: 10,
 		className: 'w-80',
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	render: (args) => (
+		<div className="flex items-center gap-6">
+			<Slider {...args} />
+			<Slider {...args} orientation="vertical" thumbAlignment="edge" thumbLabels={['Minimum vertical price', 'Maximum vertical price']} />
+		</div>
+	),
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByRole('slider', { name: 'Minimum price' })).toHaveValue('20');
+		const minimum = canvas.getByRole('slider', { name: 'Minimum price' });
+		await expect(minimum).toHaveValue('20');
 		await expect(canvas.getByRole('slider', { name: 'Maximum price' })).toHaveValue('80');
+		await step('Anchor both ends of the finish when the range moves', async () => {
+			const vertical = canvas.getByRole('slider', { name: 'Minimum vertical price' });
+			expectAnchoredRange(minimum, false);
+			expectAnchoredRange(vertical, true);
+			await userEvent.click(minimum);
+			await userEvent.keyboard('{ArrowRight}');
+			await expect(minimum).toHaveValue('30');
+			expectAnchoredRange(minimum, false);
+			const initialDirection = canvasElement.dir;
+			try {
+				canvasElement.dir = 'rtl';
+				expectAnchoredRange(minimum, false, true);
+			} finally {
+				canvasElement.dir = initialDirection;
+			}
+			await userEvent.click(vertical);
+			await userEvent.keyboard('{ArrowUp}');
+			await expect(vertical).toHaveValue('30');
+			expectAnchoredRange(vertical, true);
+		});
 	}),
 };
 

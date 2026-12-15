@@ -49,6 +49,31 @@ function getTickStyle(value: number, min: number, max: number, orientation: 'hor
 	return orientation === 'vertical' ? { bottom: `${position}%` } : { left: `${position}%` };
 }
 
+type SliderFinishStyle = CSSProperties & {
+	'--track-finish-offset': string;
+	'--track-finish-end': string;
+};
+
+function getSliderFinishStyle(
+	style: (CSSProperties & { '--start-position'?: string; '--relative-size'?: string }) | undefined,
+	vertical: boolean,
+): SliderFinishStyle {
+	const percentage = (value: string | number | undefined) => {
+		let resolved = value;
+		if (value === 'var(--start-position)') resolved = style?.['--start-position'];
+		if (value === 'var(--relative-size)') resolved = style?.['--relative-size'];
+		return typeof resolved === 'string' && resolved.endsWith('%') ? Number.parseFloat(resolved) : 0;
+	};
+	const start = percentage(vertical ? style?.bottom : style?.insetInlineStart);
+	const size = percentage(vertical ? style?.height : style?.width);
+	const unit = vertical ? 'cqh' : 'cqw';
+	return {
+		...style,
+		'--track-finish-offset': `${-start}${unit}`,
+		'--track-finish-end': `${start + size}${unit}`,
+	};
+}
+
 function getThumbLabel(
 	index: number,
 	thumbCount: number,
@@ -128,12 +153,19 @@ export function Slider({
 			>
 				<BaseSlider.Track
 					className={cn(
-						'relative h-4 w-full rounded-full bg-muted select-none data-[orientation=vertical]:h-full data-[orientation=vertical]:w-4',
+						'@container-size relative h-4 w-full rounded-full bg-muted select-none data-[orientation=vertical]:h-full data-[orientation=vertical]:w-4',
 						trackClassName,
 					)}
 				>
 					<BaseSlider.Indicator
-						className={cn('z-0 rounded-[inherit] bg-indicator select-none', disabled && 'bg-muted-foreground/30', indicatorClassName)}
+						className={cn(
+							'z-0 rounded-[inherit] bg-indicator neo-track-finish select-none',
+							disabled && 'bg-muted-foreground/30',
+							indicatorClassName,
+						)}
+						render={(indicatorProps) => (
+							<div {...indicatorProps} style={getSliderFinishStyle(indicatorProps.style, orientation === 'vertical')} />
+						)}
 					/>
 					<span
 						aria-hidden="true"

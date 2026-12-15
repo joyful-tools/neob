@@ -153,6 +153,11 @@ single CSS background image over a repeating `--neob-grain` tile and the base co
 Set `--neob-grain-size` to a CSS background size (for example, `140px`) to change
 the scale. The default `auto` uses the tile's natural size.
 
+Meter and slider fills, switch tracks, and segmented tab highlights reveal a
+fixed gradient and grain instead of stretching them as the active area changes.
+Loading bars keep their finish anchored at the bottom as they pulse. HoverInfo
+clips its content finish as it expands instead of resizing it on each frame.
+
 Set any layer to `none` to turn it off. For flat fills throughout the app, set all
 three after importing the stylesheet:
 

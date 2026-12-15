@@ -2,7 +2,7 @@
 	@layer finish {
 		@media screen and (forced-colors: none) {
 			background-image: var(--surface-gradient-value, var(--neob-surface-gradient)), var(--neob-grain);
-			background-size: auto, var(--neob-grain-size);
+			background-size: var(--surface-gradient-size, auto), var(--neob-grain-size);
 			background-repeat: no-repeat, repeat;
 		}
 	}
@@ -11,6 +11,49 @@
 @utility neo-action {
 	@apply neo-surface;
 	--surface-gradient-value: var(--neob-action-gradient);
+}
+
+@utility neo-track-finish {
+	--surface-gradient-size: 100cqw 100cqh;
+	background-position: var(--track-finish-offset) top;
+
+	&:dir(rtl) {
+		background-position: right top;
+	}
+
+	&[data-orientation='horizontal']:dir(rtl) {
+		background-position: calc(var(--track-finish-end) - 100cqw) top;
+	}
+
+	&[data-orientation='vertical'] {
+		background-position: left calc(var(--track-finish-end) - 100cqh);
+	}
+}
+
+@utility neo-segmented-indicator {
+	--tab-highlight-inset: calc(var(--active-tab-top) + 2px) calc(100% - var(--active-tab-left) - var(--active-tab-width) + 2px)
+		calc(100% - var(--active-tab-top) - var(--active-tab-height) + 2px) calc(var(--active-tab-left) + 2px);
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	clip-path: inset(var(--tab-highlight-inset) round var(--radius-lg));
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: var(--tab-highlight-inset);
+		border: 2px solid var(--primary-container-edge);
+		border-radius: var(--radius-lg);
+	}
+
+	@variant motion-safe {
+		transition: clip-path 200ms cubic-bezier(0.16, 1, 0.3, 1);
+
+		&::after {
+			transition: inherit;
+			transition-property: inset;
+		}
+	}
 }
 
 @utility bg-* {

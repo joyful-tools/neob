@@ -78,10 +78,22 @@ export const Segmented: Story = {
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
 		await userEvent.click(canvas.getByRole('tab', { name: 'Password' }));
 		await expect(canvas.getByText('Change your password details here.')).toBeInTheDocument();
+		await step('Move the highlight without moving or scaling its finish', async () => {
+			const list = canvas.getByRole('tablist');
+			const indicator = within(list).getByRole('presentation', { hidden: true });
+			for (const animation of indicator.getAnimations({ subtree: true })) animation.finish();
+			const before = indicator.getBoundingClientRect();
+			const clip = getComputedStyle(indicator).clipPath;
+			expect(indicator.clientWidth).toBe(list.clientWidth);
+			await userEvent.click(canvas.getByRole('tab', { name: 'A very long option' }));
+			for (const animation of indicator.getAnimations({ subtree: true })) animation.finish();
+			expect(indicator.getBoundingClientRect().toJSON()).toEqual(before.toJSON());
+			expect(getComputedStyle(indicator).clipPath).not.toBe(clip);
+		});
 	}),
 };
 

@@ -1,6 +1,8 @@
 import { WarningIcon } from '@phosphor-icons/react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { TextWave } from '@/components/ui/text-animations';
+import { guardPlay } from '@/lib/storybook-interactions';
 
 import { HoverInfo } from './hover-info';
 
@@ -26,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
 	render: () => (
 		<div className="w-[50vw]">
-			<HoverInfo height="2.25rem">
+			<HoverInfo height="2.25rem" role="region" aria-label="Maintenance notice">
 				{({ closed }) => (
 					<div className="flex items-start bg-gold px-2.5 py-2 text-black select-none">
 						<div className="flex h-5 shrink-0 items-center justify-center pr-2">
@@ -53,4 +55,25 @@ export const Default: Story = {
 			</HoverInfo>
 		</div>
 	),
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Reveal the content finish without resizing its painted area', async () => {
+			const card = within(canvasElement).getByRole('region', { name: 'Maintenance notice' });
+			const finish = card.firstElementChild;
+			if (!(finish instanceof HTMLElement)) throw new Error('HoverInfo finish is missing');
+			const collapsedHeight = card.clientHeight;
+			await userEvent.tab();
+			await expect(card).toHaveFocus();
+			await waitFor(() => expect(card.clientHeight).toBeGreaterThan(collapsedHeight));
+			expect(getComputedStyle(card).backgroundImage).toBe('none');
+			expect(getComputedStyle(finish).backgroundImage).toContain('linear-gradient(');
+			const finishHeight = finish.clientHeight;
+			const previousHeight = card.style.height;
+			try {
+				card.style.height = `${collapsedHeight}px`;
+				expect(finish.clientHeight).toBe(finishHeight);
+			} finally {
+				card.style.height = previousHeight;
+			}
+		});
+	}),
 };

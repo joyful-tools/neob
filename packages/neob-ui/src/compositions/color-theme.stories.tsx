@@ -214,14 +214,14 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 				const toggle = controls.getByRole('button', { name: 'Pinned' });
 				const switchControl = controls.getByRole('switch', { name: 'Enabled' });
 				const switchTrack = switchControl.firstElementChild?.firstElementChild;
-				const switchRemainder = switchControl.firstElementChild?.lastElementChild;
+				const switchTrackSurface = switchControl.firstElementChild;
 				const switchThumb = switchControl.lastElementChild;
-				if (!(switchTrack instanceof HTMLElement) || !(switchRemainder instanceof HTMLElement) || !(switchThumb instanceof HTMLElement))
+				if (!(switchTrack instanceof HTMLElement) || !(switchTrackSurface instanceof HTMLElement) || !(switchThumb instanceof HTMLElement))
 					throw new Error('Switch parts are missing');
 				const groupedButton = controls.getByRole('radio', { name: 'All' });
 				const tab = controls.getByRole('tab', { selected: true });
 				const inactiveTab = controls.getByRole('tab', { selected: false });
-				const indicator = tab.querySelector('div');
+				const indicator = within(tabList).getByRole('presentation', { hidden: true });
 				if (!(indicator instanceof HTMLElement)) throw new Error('Selected tab indicator is missing');
 				const meter = controls.getByRole('meter', { name: 'Progress' });
 				const track = meter.firstElementChild;
@@ -301,17 +301,19 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 					checkContrast(sample, probe, mode, 'destructive-foreground', 'destructive', 4.5);
 					await waitFor(
 						() => {
-							for (const element of [button, checkbox, radio, toggle, groupedButton, indicator]) {
+							for (const element of [button, checkbox, radio, toggle, groupedButton]) {
 								const style = getComputedStyle(element);
 								expectColor(style.backgroundColor, face);
 								expectColor(style.borderBottomColor, edge);
 							}
+							expectColor(getComputedStyle(indicator).backgroundColor, face);
+							expectColor(getComputedStyle(indicator, '::after').borderBottomColor, edge);
 							for (const element of [button, checkbox, radio, toggle, groupedButton, tab])
 								expectColor(getComputedStyle(element).color, ink);
 							expect(getComputedStyle(button, '::before').boxShadow).toContain(resolveColor(probe, 'ring'));
 							expect(getComputedStyle(button, '::before').opacity).toBe('1');
 							expectColor(getComputedStyle(switchTrack).backgroundColor, face);
-							expectColor(getComputedStyle(switchRemainder).backgroundColor, resolveColor(probe, 'muted'));
+							expectColor(getComputedStyle(switchTrackSurface).backgroundColor, resolveColor(probe, 'muted'));
 							expectColor(getComputedStyle(switchThumb).backgroundColor, resolveColor(probe, 'control'));
 							for (const icon of switchThumb.children) expectColor(getComputedStyle(icon).color, resolveColor(probe, 'control-foreground'));
 							const fillStyle = getComputedStyle(fill);
