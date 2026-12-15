@@ -55,6 +55,13 @@ function getLoadingOpacity(button: HTMLElement, slot: 'content' | 'spinner') {
 	return element instanceof HTMLElement ? Number(getComputedStyle(element).opacity) : 0;
 }
 
+function getOuterShadow(element: HTMLElement) {
+	return getComputedStyle(element)
+		.boxShadow.split(/, (?=[a-z]+\()/)
+		.filter((shadow) => !shadow.endsWith(' inset'))
+		.join(', ');
+}
+
 export const DefaultCompound: { [key: string]: unknown } & import('@storybook/react-vite').StoryObj<PaginationStoryProperties> = {
 	name: 'Default',
 	args: {
@@ -93,8 +100,37 @@ export const DefaultCompound: { [key: string]: unknown } & import('@storybook/re
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
+		await step('Keep neutral buttons and a continuous raised edge in both themes', async () => {
+			const root = canvasElement.ownerDocument.documentElement;
+			const initialDark = root.classList.contains('dark');
+			const navigation = canvas.getByRole('navigation');
+			const pageField = canvas.getByRole('spinbutton', { name: 'Page number' }).parentElement;
+			if (!pageField) throw new Error('Page number field is missing');
+			const probe = canvasElement.ownerDocument.createElement('span');
+			probe.style.backgroundColor = 'var(--field)';
+			probe.style.color = 'var(--field-foreground)';
+			probe.hidden = true;
+			navigation.append(probe);
+			try {
+				for (const dark of [false, true]) {
+					root.classList.toggle('dark', dark);
+					await waitFor(() => {
+						for (const button of within(navigation).getAllByRole('button')) {
+							expect(getComputedStyle(button).backgroundColor).toBe(getComputedStyle(probe).backgroundColor);
+							expect(getComputedStyle(button).color).toBe(getComputedStyle(probe).color);
+							expect(getComputedStyle(button).opacity).toBe('1');
+						}
+						expect(getOuterShadow(pageField)).toBe(getOuterShadow(canvas.getByRole('button', { name: 'Previous page' })));
+					});
+				}
+			} finally {
+				root.classList.toggle('dark', initialDark);
+				probe.remove();
+			}
+		});
+
 		await userEvent.click(canvas.getByRole('button', { name: /next page/i }));
 		await expect(canvasElement).toHaveTextContent(/26-50/);
 		await expect(canvasElement).toHaveTextContent(/325/);
