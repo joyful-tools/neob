@@ -60,7 +60,7 @@ export const ButtonAction: Story = {
 		const [count, setCount] = useState(0);
 		const [saved, setSaved] = useState(0);
 		return (
-			<div className="flex flex-wrap items-center gap-6">
+			<div className="flex min-h-48 flex-wrap items-center justify-center gap-6 p-8">
 				<Tooltip content="Action remains available">
 					<Button action={() => setCount((current) => current + 1)}>Count {count}</Button>
 				</Tooltip>
@@ -86,6 +86,13 @@ export const ButtonAction: Story = {
 				const button = canvas.getByRole('button', { name });
 				await pointer.hover(button);
 				const tooltip = await within(document.body).findByRole('tooltip');
+				// Native clicks must wait until the floating popup has moved away from the trigger.
+				await waitFor(() => {
+					const triggerBounds = button.getBoundingClientRect();
+					const popupBounds = tooltip.getBoundingClientRect();
+					expect(tooltip).toBeVisible();
+					expect(popupBounds.bottom <= triggerBounds.top || popupBounds.top >= triggerBounds.bottom).toBe(true);
+				});
 				const closedStates: MutationRecord[] = [];
 				const observer = new MutationObserver((records) => {
 					closedStates.push(...records.filter((record) => record.attributeName === 'data-closed'));
@@ -94,9 +101,9 @@ export const ButtonAction: Story = {
 				try {
 					await pointer.click(button);
 					if (name === 'Count 0') {
-						await expect(button).toHaveTextContent('Count 1');
+						await waitFor(() => expect(button).toHaveTextContent('Count 1'));
 						await pointer.click(button);
-						await expect(button).toHaveTextContent('Count 2');
+						await waitFor(() => expect(button).toHaveTextContent('Count 2'));
 					} else {
 						await expect(button).toHaveAttribute('aria-busy', 'true');
 						await expect(tooltip).toHaveAttribute('data-open');
