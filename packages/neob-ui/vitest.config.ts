@@ -34,7 +34,8 @@ export default mergeConfig(
 			setupFiles: [path.resolve(rootDirectory, '../../.storybook/vitest.setup.ts')],
 			coverage: {
 				provider: 'v8',
-				reporter: ['text', 'html', 'lcov', 'json-summary'],
+				reporter: ['text', 'html', 'lcov', 'json', 'json-summary'],
+				reportOnFailure: true,
 				reportsDirectory: path.resolve(rootDirectory, '../../coverage/storybook'),
 				exclude: ['dist/**', 'storybook-static/**', '**/*.stories.*', '.storybook/**', 'src/lib/storybook-interactions.ts'],
 			},

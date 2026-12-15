@@ -117,6 +117,10 @@ export const Default: Story = {
 			const header = within(canvasElement).getByRole('banner');
 			const headerHeight = header.getBoundingClientRect().height;
 			const originalMinHeight = header.style.minHeight;
+			const page = canvasElement.ownerDocument.documentElement;
+			const originalOverflowAnchor = page.style.overflowAnchor;
+			// Native scroll anchoring would also move scrollY when this scenario changes the header height.
+			page.style.overflowAnchor = 'none';
 			try {
 				window.scrollTo(0, headerHeight / 2);
 				await waitFor(() =>
@@ -124,6 +128,8 @@ export const Default: Story = {
 				);
 				header.style.minHeight = `${headerHeight + 20}px`;
 				await waitFor(() => expect(header.getBoundingClientRect().height).toBe(headerHeight + 20));
+				await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+				await expect(window.scrollY).toBeCloseTo(headerHeight / 2, 0);
 				await expect(header).not.toHaveAttribute('data-hidden');
 				await expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-headerHeight / 2, 0);
 
@@ -134,6 +140,7 @@ export const Default: Story = {
 				await expect(header).toHaveAttribute('data-hidden');
 			} finally {
 				header.style.minHeight = originalMinHeight;
+				page.style.overflowAnchor = originalOverflowAnchor;
 				window.scrollTo(0, 0);
 				await waitFor(() => expect(header.style.getPropertyValue('--stack-header-offset')).toBe('0px'));
 			}
