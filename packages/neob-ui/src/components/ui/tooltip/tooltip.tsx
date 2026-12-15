@@ -90,12 +90,12 @@ function TooltipRoot({
 	const handleOpenChange = useCallback(
 		(nextOpen: boolean, eventDetails: BaseTooltip.Root.ChangeEventDetails) => {
 			if (forceOpen) return;
-			// Native buttons lose focus when an action disables them, even while still hovered.
+			// An action can finish before its native blur arrives; hovering still keeps the tooltip open.
 			if (
 				!nextOpen &&
 				eventDetails.reason === 'trigger-focus' &&
 				eventDetails.event.target instanceof Element &&
-				eventDetails.event.target.matches('[data-pending]:hover')
+				eventDetails.event.target.matches(':hover')
 			) {
 				eventDetails.cancel();
 				return;

@@ -81,6 +81,16 @@ export const ButtonAction: Story = {
 		const canvas = within(canvasElement);
 		const browser = '__vitest_browser__' in globalThis ? await import('vitest/browser') : undefined;
 		const pointer = browser?.userEvent ?? userEvent;
+		await step('Keyboard focus closes tooltips after leaving an unhovered trigger', async () => {
+			const button = canvas.getByRole('button', { name: 'Count 0' });
+			await pointer.unhover(button);
+			await userEvent.tab();
+			await expect(button).toHaveFocus();
+			const tooltip = await within(document.body).findByRole('tooltip');
+			await expect(tooltip).toHaveTextContent('Action remains available');
+			button.blur();
+			await waitFor(() => expect(tooltip).not.toBeInTheDocument());
+		});
 		for (const name of ['Count 0', 'Save changes (0)']) {
 			await step(name === 'Count 0' ? 'Repeated actions keep the tooltip open' : 'Pending actions keep the tooltip open', async () => {
 				const button = canvas.getByRole('button', { name });
@@ -109,6 +119,11 @@ export const ButtonAction: Story = {
 						await expect(tooltip).toHaveAttribute('data-open');
 						await waitFor(() => expect(button).toHaveTextContent('Save changes (1)'));
 					}
+					await waitFor(() => expect(button).not.toHaveAttribute('aria-busy'));
+					// Reproduce a native blur delivered after the pending state has already cleared.
+					button.focus();
+					button.blur();
+					await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 					await expect(tooltip).toBeVisible();
 					await expect(tooltip).toHaveAttribute('data-open');
 					await expect(closedStates).toHaveLength(0);

@@ -247,8 +247,7 @@ export const WithActions: Story = {
 			if (!(toastElement instanceof HTMLElement)) throw new Error('Expected a toast notification.');
 			await expectToastLayout(toastElement);
 			await userEvent.click(within(toastElement).getByRole('button', { name: button.actionLabel }));
-			await userEvent.click(within(toastElement).getByRole('button', { name: 'Close notification' }));
-			await waitFor(() => expect(toastElement.isConnected).toBe(false));
+			await dismissToast(toastElement);
 		}
 	}),
 };
@@ -286,8 +285,7 @@ export const InlineWithActions: Story = {
 			await expect(toastElement.scrollWidth).toBeLessThanOrEqual(toastElement.clientWidth);
 			await expectToastLayout(toastElement);
 			await userEvent.click(actionButton);
-			await userEvent.click(within(toastElement).getByRole('button', { name: 'Close notification' }));
-			await waitFor(() => expect(toastElement.isConnected).toBe(false));
+			await dismissToast(toastElement);
 		}
 	}),
 };
@@ -368,8 +366,7 @@ export const Minimal: Story = {
 			await expect(toastElement.querySelector('p')).toBeNull();
 			await expectToastLayout(toastElement);
 
-			await userEvent.click(closeButton);
-			await waitFor(() => expect(toastElement.isConnected).toBe(false));
+			await dismissToast(toastElement);
 		}
 	}),
 };
@@ -405,8 +402,7 @@ export const LongContent: Story = {
 		await expect(within(toastElement).getByRole('button', { name: 'View workspace' })).toBeInTheDocument();
 		await expectToastLayout(toastElement);
 
-		await userEvent.click(closeButton);
-		await waitFor(() => expect(toastElement.isConnected).toBe(false));
+		await dismissToast(toastElement);
 	}),
 };
 
@@ -425,7 +421,8 @@ async function getToast(title: string): Promise<HTMLElement> {
 
 async function dismissToast(element: HTMLElement) {
 	await userEvent.click(within(element).getByRole('button', { name: 'Close notification' }));
-	await waitFor(() => expect(element.isConnected).toBe(false));
+	// Sonner schedules two animation frames before its exit timer; parallel previews can delay those frames.
+	await waitFor(() => expect(element.isConnected).toBe(false), { timeout: 3000 });
 }
 
 async function expectPlacement(
