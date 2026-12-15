@@ -240,6 +240,17 @@ and keeps closing content mounted until the exit finishes. CSS timings use
 `--ease-overlay-out`. Dialogs, tooltips, and hover previews use matching Motion
 timings. These transitions respect `prefers-reduced-motion`.
 
+Tooltips stay open when their trigger runs an action. Pass `showArrow` to add an
+arrow that shares one continuous gradient and outline with the tooltip. The
+outline follows its corner radii, including pill and elliptical shapes, and
+updates when the tooltip resizes, flips, or shifts near an edge:
+
+```tsx
+<Tooltip content="Save your changes" showArrow>
+  <Button action={saveChanges}>Save</Button>
+</Tooltip>
+```
+
 Accordion, Collapsible, and HoverInfo use the same opening and closing timings.
 Their height and content transitions stay in sync, and an interrupted close
 resumes from the current frame when reopened.

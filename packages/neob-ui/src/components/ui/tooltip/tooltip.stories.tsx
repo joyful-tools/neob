@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
 import { guardPlay } from '@/lib/storybook-interactions';
+import { cn } from '@/lib/utilities';
 
 import { Tooltip } from './tooltip';
 
@@ -48,23 +49,160 @@ export const Default: Story = {
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await userEvent.hover(canvas.getByRole('button', { name: 'Hover Me' }));
-		await expect(await within(document.body).findByRole('tooltip')).toHaveTextContent('This is a high-contrast tooltip!');
+		const tooltip = await within(document.body).findByRole('tooltip');
+		await expect(tooltip).toHaveTextContent('This is a high-contrast tooltip!');
+		await expect(tooltip.querySelector('[data-slot="tooltip-arrow"]')).not.toBeInTheDocument();
 	}),
 };
 
 export const ButtonAction: Story = {
 	render: () => {
 		const [count, setCount] = useState(0);
+		const [saved, setSaved] = useState(0);
 		return (
-			<Tooltip content="Action remains available">
-				<Button action={() => setCount((currentCount) => currentCount + 1)}>Count {count}</Button>
-			</Tooltip>
+			<div className="flex flex-wrap items-center gap-6">
+				<Tooltip content="Action remains available">
+					<Button action={() => setCount((current) => current + 1)}>Count {count}</Button>
+				</Tooltip>
+				<Tooltip content="Save your changes" showArrow>
+					<Button
+						action={async () => {
+							await new Promise<void>((resolve) => setTimeout(resolve, 600));
+							setSaved((current) => current + 1);
+						}}
+					>
+						Save changes ({saved})
+					</Button>
+				</Tooltip>
+			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
-		await userEvent.click(canvas.getByRole('button', { name: 'Count 0' }));
-		await expect(canvas.getByRole('button', { name: 'Count 1' })).toBeInTheDocument();
+		const browser = '__vitest_browser__' in globalThis ? await import('vitest/browser') : undefined;
+		const pointer = browser?.userEvent ?? userEvent;
+		for (const name of ['Count 0', 'Save changes (0)']) {
+			await step(name === 'Count 0' ? 'Repeated actions keep the tooltip open' : 'Pending actions keep the tooltip open', async () => {
+				const button = canvas.getByRole('button', { name });
+				await pointer.hover(button);
+				const tooltip = await within(document.body).findByRole('tooltip');
+				const closedStates: MutationRecord[] = [];
+				const observer = new MutationObserver((records) => {
+					closedStates.push(...records.filter((record) => record.attributeName === 'data-closed'));
+				});
+				observer.observe(tooltip, { attributes: true });
+				try {
+					await pointer.click(button);
+					if (name === 'Count 0') {
+						await expect(button).toHaveTextContent('Count 1');
+						await pointer.click(button);
+						await expect(button).toHaveTextContent('Count 2');
+					} else {
+						await expect(button).toHaveAttribute('aria-busy', 'true');
+						await expect(tooltip).toHaveAttribute('data-open');
+						await waitFor(() => expect(button).toHaveTextContent('Save changes (1)'));
+					}
+					await expect(tooltip).toBeVisible();
+					await expect(tooltip).toHaveAttribute('data-open');
+					await expect(closedStates).toHaveLength(0);
+				} finally {
+					observer.disconnect();
+				}
+				await userEvent.keyboard('{Escape}');
+				await waitFor(() => expect(tooltip).not.toBeInTheDocument());
+				await pointer.unhover(button);
+			});
+		}
+	}),
+};
+
+const sides: ('top' | 'right' | 'bottom' | 'left')[] = ['top', 'right', 'bottom', 'left'];
+const cornerOptions = [
+	{ label: 'Pill', className: 'rounded-full' },
+	{ label: 'Square', className: 'rounded-none' },
+	{ label: 'Ellipse', className: 'rounded-[50%]' },
+	{ label: 'Unequal', className: 'rounded-tl-none rounded-tr-3xl rounded-br-lg rounded-bl-2xl' },
+	{ label: 'Thick border', className: 'rounded-3xl border-4' },
+];
+
+export const WithArrow: Story = {
+	args: {
+		content: 'One continuous tooltip surface',
+		showArrow: true,
+		forceOpen: true,
+		className: 'border-primary bg-primary-container text-primary-container-foreground',
+	},
+	render: (args) => {
+		const [side, setSide] = useState<NonNullable<typeof args.side>>(args.side ?? 'top');
+		const [corners, setCorners] = useState(cornerOptions[0]);
+		const [atEdge, setAtEdge] = useState(false);
+		return (
+			<div className="flex min-h-96 flex-col items-center justify-end gap-4 p-8">
+				<div className="fixed" style={{ top: atEdge ? 8 : '35%', left: atEdge ? 8 : '50%' }}>
+					<Tooltip {...args} side={side} className={cn(args.className, corners.className)}>
+						<Button variant="subtle">Details</Button>
+					</Tooltip>
+				</div>
+				<div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Tooltip placement">
+					{sides.map((option) => (
+						<Button key={option} size="sm" variant="subtle" aria-pressed={side === option} action={() => setSide(option)}>
+							{option}
+						</Button>
+					))}
+				</div>
+				<div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Tooltip corners">
+					{cornerOptions.map((option) => (
+						<Button key={option.label} size="sm" variant="subtle" aria-pressed={corners === option} action={() => setCorners(option)}>
+							{option.label}
+						</Button>
+					))}
+				</div>
+				<Button size="sm" variant="subtle" action={() => setAtEdge((current) => !current)}>
+					{atEdge ? 'Move to center' : 'Move near corner'}
+				</Button>
+			</div>
+		);
+	},
+	play: guardPlay(async ({ canvasElement, step }) => {
+		const canvas = within(canvasElement);
+		const tooltip = await within(document.body).findByRole('tooltip');
+		for (const option of cornerOptions) {
+			await step(option.label + ' corners preserve the fill and outline in every placement', async () => {
+				await userEvent.click(canvas.getByRole('button', { name: option.label }));
+				for (const side of sides) {
+					await userEvent.click(canvas.getByRole('button', { name: side }));
+					await waitFor(() => {
+						const fill = tooltip.querySelector('[data-slot="tooltip-fill"]');
+						const outline = tooltip.querySelector('[data-slot="tooltip-outline"] path[stroke]');
+						const source = tooltip.querySelector('[data-slot="tooltip-style-source"]');
+						const arrow = tooltip.querySelector('[data-slot="tooltip-arrow"]');
+						if (!fill || !source) throw new Error('Tooltip surface is missing');
+						expect(getComputedStyle(fill).backgroundImage).toBe(getComputedStyle(source).backgroundImage);
+						expect(getComputedStyle(fill).backgroundColor).toBe(getComputedStyle(source).backgroundColor);
+						expect(outline).toHaveAttribute('stroke', getComputedStyle(source).borderTopColor);
+						expect(outline).toHaveAttribute('stroke-width', String(Number.parseFloat(getComputedStyle(tooltip).borderTopWidth) * 2));
+						expect(outline?.getAttribute('d')?.match(/M/g)).toHaveLength(1);
+						expect(getComputedStyle(tooltip).backgroundImage).toBe('none');
+						expect(getComputedStyle(fill).clipPath).toContain('path(');
+						expect(arrow).toHaveAttribute('data-side', tooltip.dataset.side);
+					});
+				}
+			});
+		}
+		await step('The arrow follows a flip and shift near a corner', async () => {
+			await userEvent.click(canvas.getByRole('button', { name: 'Pill' }));
+			await userEvent.click(canvas.getByRole('button', { name: 'top' }));
+			await userEvent.click(canvas.getByRole('button', { name: 'Move near corner' }));
+			await waitFor(() => expect(tooltip).toHaveAttribute('data-side', 'bottom'));
+			await waitFor(() => {
+				const trigger = canvas.getByRole('button', { name: 'Details' }).getBoundingClientRect();
+				const arrow = tooltip.querySelector('[data-slot="tooltip-arrow"]')?.getBoundingClientRect();
+				if (!arrow) throw new Error('Tooltip arrow is missing');
+				expect(Math.abs(arrow.left + arrow.width / 2 - trigger.left - trigger.width / 2)).toBeLessThan(1);
+			});
+			await userEvent.click(canvas.getByRole('button', { name: 'Move to center' }));
+			await waitFor(() => expect(tooltip).toHaveAttribute('data-side', 'top'));
+		});
 	}),
 };
 

@@ -38,6 +38,35 @@
 	}
 }
 
+@utility neo-tooltip-arrow {
+	width: 16px;
+	height: 8px;
+	visibility: hidden;
+	pointer-events: none;
+
+	&[data-side='left'],
+	&[data-side='right'] {
+		width: 8px;
+		height: 16px;
+	}
+
+	&[data-side='top'] {
+		bottom: -8px;
+	}
+
+	&[data-side='bottom'] {
+		top: -8px;
+	}
+
+	&[data-side='left'] {
+		right: -8px;
+	}
+
+	&[data-side='right'] {
+		left: -8px;
+	}
+}
+
 @utility appear {
 	opacity: 0;
 	position: relative;

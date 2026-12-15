@@ -6,6 +6,8 @@ import { useLastInteractionWasTouch } from '@/hooks/use-interaction-modality';
 import { useOverlayMotion } from '@/hooks/use-overlay-motion';
 import { cn } from '@/lib/utilities';
 
+import { TooltipSurface } from './tooltip-surface';
+
 const LONG_PRESS_DURATION = 700;
 
 function useTouchGatedTooltip() {
@@ -63,6 +65,7 @@ interface TooltipProperties {
 	readonly delayDuration?: number;
 	readonly className?: string;
 	readonly forceOpen?: boolean;
+	readonly showArrow?: boolean;
 }
 
 function TooltipProvider({ children }: { children: ReactNode }) {
@@ -70,24 +73,48 @@ function TooltipProvider({ children }: { children: ReactNode }) {
 }
 TooltipProvider.displayName = 'Tooltip.Provider';
 
-function TooltipRoot({ children, content, side = 'top', delayDuration, className, forceOpen = false }: TooltipProperties) {
+function TooltipRoot({
+	children,
+	content,
+	side = 'top',
+	delayDuration,
+	className,
+	forceOpen = false,
+	showArrow = false,
+}: TooltipProperties) {
 	const { open, onOpenChange, onTriggerTouchStart, cancelLongPress } = useTouchGatedTooltip();
 	const overlayMotion = useOverlayMotion(0.85);
+	const [popupElement, setPopupElement] = useState<HTMLDivElement | null>(null);
 	const isOpen = forceOpen || open;
 
 	const handleOpenChange = useCallback(
-		(nextOpen: boolean) => {
+		(nextOpen: boolean, eventDetails: BaseTooltip.Root.ChangeEventDetails) => {
 			if (forceOpen) return;
+			// Native buttons lose focus when an action disables them, even while still hovered.
+			if (
+				!nextOpen &&
+				eventDetails.reason === 'trigger-focus' &&
+				eventDetails.event.target instanceof Element &&
+				eventDetails.event.target.matches('[data-pending]:hover')
+			) {
+				eventDetails.cancel();
+				return;
+			}
 			onOpenChange(nextOpen);
 		},
 		[forceOpen, onOpenChange],
 	);
 
 	if (!children) return null;
+	const popupClassName = cn(
+		'relative isolate origin-(--transform-origin) rounded-full border-2 border-edge bg-popover px-2 py-1 text-xs font-bold text-popover-foreground shadow-sm select-none',
+		className,
+	);
 
 	return (
 		<BaseTooltip.Root open={isOpen} onOpenChange={handleOpenChange}>
 			<BaseTooltip.Trigger
+				closeOnClick={false}
 				delay={delayDuration}
 				onTouchStart={onTriggerTouchStart}
 				onTouchEnd={cancelLongPress}
@@ -97,17 +124,32 @@ function TooltipRoot({ children, content, side = 'top', delayDuration, className
 			<AnimatePresence>
 				{isOpen && (
 					<BaseTooltip.Portal keepMounted>
-						<BaseTooltip.Positioner side={side} sideOffset={6} className="z-100">
+						<BaseTooltip.Positioner side={side} sideOffset={showArrow ? 12 : 6} arrowPadding={12} className="z-100">
 							<BaseTooltip.Popup
+								ref={setPopupElement}
 								role="tooltip"
 								render={<motion.div {...overlayMotion} />}
-								className={cn(
-									`origin-(--transform-origin) rounded-full border-2 border-edge bg-popover px-2 py-1 text-xs font-bold text-popover-foreground shadow-sm select-none`,
-									className,
-								)}
+								className={popupClassName}
+								style={showArrow ? { background: 'none', borderColor: 'transparent' } : undefined}
 							>
 								{content}
-								<BaseTooltip.Arrow className="fill-edge" />
+								{showArrow && (
+									<BaseTooltip.Arrow
+										data-slot="tooltip-arrow"
+										className="neo-tooltip-arrow"
+										render={(properties, state) => {
+											if (state.side === 'inline-start' || state.side === 'inline-end') return <div {...properties} />;
+											return (
+												<TooltipSurface
+													popup={popupElement}
+													side={state.side}
+													arrowProperties={properties}
+													surfaceClassName={popupClassName}
+												/>
+											);
+										}}
+									/>
+								)}
 							</BaseTooltip.Popup>
 						</BaseTooltip.Positioner>
 					</BaseTooltip.Portal>
