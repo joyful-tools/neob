@@ -1,5 +1,13 @@
 # @joyful.tools/neob
 
+## 2.7.1
+
+### Patch Changes
+
+- [`ff8ab58`](https://github.com/joyful-tools/neob/commit/ff8ab5851df0cdf6bb44740a5772c645997d8bde) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Reveal the selected text color as the segmented tab highlight moves across labels and icons, instead of fading the text when selection changes. Keep the label positions fixed during the animation and preserve a single accessible, interactive set of tabs.
+
+- [`ff8ab58`](https://github.com/joyful-tools/neob/commit/ff8ab5851df0cdf6bb44740a5772c645997d8bde) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Align slider reference ticks with edge-aligned thumbs and right-to-left layouts. Keep the marks aligned when the control or thumb is resized.
+
 ## 2.7.0
 
 ### Minor Changes
