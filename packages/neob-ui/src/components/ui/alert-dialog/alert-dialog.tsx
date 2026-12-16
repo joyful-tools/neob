@@ -26,7 +26,7 @@ import type { Action } from '@/lib/actions';
 
 const CONTENT_CLASS_NAME = `
 	relative grid w-full max-w-[calc(100vw-2rem)] gap-4 rounded-xl
-	border-4 border-edge bg-popover p-6 text-popover-foreground
+	border border-edge bg-popover p-6 text-popover-foreground
 	sm:max-w-lg
 `;
 

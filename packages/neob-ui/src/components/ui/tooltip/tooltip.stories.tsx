@@ -79,7 +79,7 @@ export const ButtonAction: Story = {
 	},
 	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
-		const browser = '__vitest_browser__' in globalThis ? await import('vitest/browser') : undefined;
+		const browser = '__vitest_browser__' in globalThis ? await import('vite-plus/test/browser') : undefined;
 		const pointer = browser?.userEvent ?? userEvent;
 		await step('Keyboard focus closes tooltips after leaving an unhovered trigger', async () => {
 			const button = canvas.getByRole('button', { name: 'Count 0' });

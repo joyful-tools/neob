@@ -45,11 +45,11 @@ Run everything through `bun` (see root `package.json` scripts).
 | ------------------------ | ---------------------------------------------------------------------------------- |
 | `bun run storybook`      | Browse/iterate components at `localhost:6006`. Always before heavy component work. |
 | `bun run storybook:test` | Verify a change didn't break a story (Vitest + Playwright browser).                |
-| `bun run typecheck`      | After any `.ts/.tsx` edit. `tsc --noEmit`, no `any`, no `as`.                      |
-| `bun run lint`           | Prettier + ESLint (tabs, import order, tailwind class checks).                     |
+| `bun run typecheck`      | After any `.ts/.tsx` edit. Vite Plus TypeScript checks; no `any` or `as`.          |
+| `bun run lint`           | Vite Plus format, lint, and type checks (tabs, import order, Tailwind classes).    |
 | `bun run format`         | Auto-fix formatting and lint.                                                      |
-| `bun run check`          | Full gate: lint + typecheck + tests with coverage.                                 |
-| `bun run build`          | Library bundle via Vite (library mode).                                            |
+| `bun run check`          | Full gate: Vite Plus checks, unit and browser tests with coverage, and build.      |
+| `bun run build`          | Library bundle via Vite Plus, including declarations and package verification.     |
 
 **Anti-pattern**: `grep -r SomeComponent packages/neob-ui/dist/`. The build
 output is bundled/minified. Read the **source** under
@@ -214,11 +214,11 @@ Every line of bespoke CSS is a future conflict with a component update.
 
 - **Storybook** is the canonical iteration surface: `bun run storybook`
   serves `localhost:6006`. Configs live in `.storybook/`.
-- **Tests run in a real browser**: `storybook:test` uses Vitest's Playwright
-  browser provider (`@vitest/browser-playwright`). A failing interaction
+- **Tests run in a real browser**: `storybook:test` uses Vite Plus with the Playwright
+  browser provider (`vite-plus/test/browser-playwright`). A failing interaction
   test is a real DOM failure, not a JSDOM artifact.
-- **Storybook deploy** targets Cloudflare Workers via `wrangler`
-  (`storybook:deploy`, `wrangler.jsonc`) — don't run it during normal dev.
+- **Storybook deploy** targets Cloudflare Workers through `cf` and the Cloudflare Vite plugin
+  (`storybook:deploy`, `packages/neob-storybook/cloudflare.config.ts`) — don't run it during normal dev.
 
 Before screenshotting or asserting visuals, confirm the story renders under
 both light and dark (toolbar toggle / `.dark` wrapper, see §3).
@@ -270,7 +270,7 @@ These are enforced across the codebase and by `AGENTS.md`:
 Prefer these over hand-rolled box-shadows / outlines:
 
 - `shadow-cel-*` — the signature solid drop shadow. Depth via `sm | md | lg
-| xl` and an optional color modifier (`shadow-cel-lg`,
+  | xl` and an optional color modifier (`shadow-cel-lg`,
   `shadow-cel-md/red`). Backed by `--shadow-cel-depth-*` tokens.
 - `shadow-cel-inset-*` — pressed/inset state for buttons, inputs, meters.
 - `neo-focus-ring` / `neo-focus-ring-focus` — the offset double-ring focus

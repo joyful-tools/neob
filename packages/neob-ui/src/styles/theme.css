@@ -45,7 +45,7 @@
 	--muted-foreground: light-dark(oklch(from var(--neob-accent) 44% min(c, 0.018) h), oklch(from var(--neob-accent) 80% min(c, 0.015) h));
 	--border: light-dark(oklch(from var(--neob-accent) 56% min(c, 0.018) h), oklch(from var(--neob-accent) 65% min(c, 0.018) h));
 	--track-edge: var(--edge);
-	--ring: var(--primary);
+	--ring: light-dark(oklch(14% 0.018 260), var(--primary));
 	--ring-invalid: var(--destructive);
 	--ring-offset: var(--background);
 	--card: light-dark(oklch(from var(--neob-accent) 99.5% min(c, 0.002) h), oklch(24% 0 0));
@@ -276,7 +276,7 @@
 	--focus-ring-outer-size: 4px;
 	--focus-ring-compact-inner-size: 0px;
 	--focus-ring-compact-outer-size: 2px;
-	--focus-ring-bleed: 2px;
+	--focus-ring-bleed: 1px;
 	--scrollbar-size: 8px;
 	--scrollbar-size-thin: 6px;
 	--scrollbar-size-auto: 10px;

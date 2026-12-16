@@ -38,7 +38,7 @@ function InViewDemo(args: Omit<React.ComponentProps<typeof InView>, 'root' | 'ch
 	const [container, setContainer] = useState<HTMLDivElement | null>(null);
 
 	return (
-		<div className="h-96 w-64 overflow-hidden rounded-xl border-4 border-edge bg-card text-card-foreground shadow-cel-md dark:bg-zinc dark:text-white">
+		<div className="h-96 w-64 overflow-hidden rounded-xl border border-edge bg-card text-card-foreground shadow-cel-md dark:bg-zinc dark:text-white">
 			<div
 				ref={setContainer}
 				// tabIndex makes the scrollable region keyboard-accessible, satisfying the axe scrollable-region-focusable rule
@@ -56,7 +56,7 @@ function InViewDemo(args: Omit<React.ComponentProps<typeof InView>, 'root' | 'ch
 								style={{ visibility }}
 								data-testid="target"
 								className={cn(
-									'rounded-lg border-2 border-edge bg-pink px-4 py-2 font-mono text-sm font-black text-black transition-all duration-700',
+									'rounded-lg border border-edge bg-pink px-4 py-2 font-mono text-sm font-black text-black transition-all duration-700',
 									inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
 								)}
 							>

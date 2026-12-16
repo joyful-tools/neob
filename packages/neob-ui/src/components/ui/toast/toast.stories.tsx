@@ -245,7 +245,7 @@ export const WithActions: Story = {
 			if (!button.actionLabel) throw new Error('Expected a toast action label.');
 			await userEvent.click(canvas.getByRole('button', { name: button.label }));
 			const toastElement = body.getByRole('heading', { name: button.title }).closest('[data-sonner-toast]');
-			if (!(toastElement instanceof HTMLElement)) throw new Error('Expected a toast notification.');
+			if (!(toastElement instanceof HTMLElement)) throw new TypeError('Expected a toast notification.');
 			await expectToastLayout(toastElement);
 			await userEvent.click(within(toastElement).getByRole('button', { name: button.actionLabel }));
 			await dismissToast(toastElement);
@@ -277,7 +277,7 @@ export const InlineWithActions: Story = {
 			if (!button.actionLabel) throw new Error('Expected a toast action label.');
 			await userEvent.click(canvas.getByRole('button', { name: button.label }));
 			const toastElement = body.getByRole('heading', { name: button.title }).closest('[data-sonner-toast]');
-			if (!(toastElement instanceof HTMLElement)) throw new Error('Expected a toast notification.');
+			if (!(toastElement instanceof HTMLElement)) throw new TypeError('Expected a toast notification.');
 
 			const actionButton = within(toastElement).getByRole('button', { name: button.actionLabel });
 			await expect(toastElement.querySelector('p')).toBeNull();
@@ -354,7 +354,7 @@ export const Minimal: Story = {
 		for (const button of args.buttons) {
 			await userEvent.click(canvas.getByRole('button', { name: button.label }));
 			const toastElement = body.getByText(button.title).closest('[data-sonner-toast]');
-			if (!(toastElement instanceof HTMLElement)) throw new Error('Expected a toast notification.');
+			if (!(toastElement instanceof HTMLElement)) throw new TypeError('Expected a toast notification.');
 
 			const closeButton = within(toastElement).getByRole('button', { name: 'Close notification' });
 			await expect(toastElement.offsetHeight).toBeGreaterThan(0);
@@ -395,7 +395,7 @@ export const LongContent: Story = {
 
 		const heading = body.getByRole('heading', { name: button.title });
 		const toastElement = heading.closest('[data-sonner-toast]');
-		if (!(toastElement instanceof HTMLElement)) throw new Error('Expected a toast notification.');
+		if (!(toastElement instanceof HTMLElement)) throw new TypeError('Expected a toast notification.');
 
 		const closeButton = within(toastElement).getByRole('button', { name: 'Close notification' });
 		await expect(toastElement.offsetHeight).toBeGreaterThan(52);
@@ -410,14 +410,14 @@ export const LongContent: Story = {
 
 async function resizeTestViewport(width: number, height: number) {
 	if (!('__vitest_browser__' in globalThis)) return;
-	const { page } = await import('vitest/browser');
+	const { page } = await import('vite-plus/test/browser');
 	await page.viewport(width, height);
 }
 
 async function getToast(title: string): Promise<HTMLElement> {
 	const heading = await within(document.body).findByRole('heading', { name: title });
 	const element = heading.closest('[data-sonner-toast]');
-	if (!(element instanceof HTMLElement)) throw new Error('Expected a toast notification.');
+	if (!(element instanceof HTMLElement)) throw new TypeError('Expected a toast notification.');
 	return element;
 }
 
@@ -549,7 +549,7 @@ export const Responsive: Story = {
 		});
 		await step('Respect safe areas on touch devices', async () => {
 			if (!('__vitest_browser__' in globalThis)) return;
-			const { cdp } = await import('vitest/browser');
+			const { cdp } = await import('vite-plus/test/browser');
 			const session = cdp();
 			const originalSize = { width: window.innerWidth, height: window.innerHeight };
 			try {
@@ -603,7 +603,7 @@ export const AboveNavigation: Story = {
 			<Input label="Message" placeholder="Open the keyboard on your phone" />
 			<nav
 				aria-label="Example bottom navigation"
-				className="fixed inset-x-0 bottom-0 hidden h-16 items-center justify-center border-t-2 border-edge bg-card text-card-foreground max-[600px]:flex"
+				className="fixed inset-x-0 bottom-0 hidden h-16 items-center justify-center border-t border-edge bg-card text-card-foreground max-[600px]:flex"
 			>
 				Workspace navigation
 			</nav>

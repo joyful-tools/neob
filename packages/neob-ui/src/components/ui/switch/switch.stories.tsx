@@ -170,7 +170,7 @@ export const Colors: Story = {
 				for (const color of colors) {
 					const toggle = canvas.getByRole('switch', { name: color });
 					const track = toggle.firstElementChild?.firstElementChild;
-					if (!(track instanceof HTMLElement)) throw new Error('Switch track is missing');
+					if (!(track instanceof HTMLElement)) throw new TypeError('Switch track is missing');
 					probe.style.backgroundColor = `var(--palette-${color})`;
 					await expect(toggle).toBeChecked();
 					await waitFor(() => expect(getComputedStyle(track).backgroundColor).toBe(getComputedStyle(probe).backgroundColor));
@@ -279,7 +279,7 @@ export const ValidationError: Story = {
 				for (const toggle of [emailToggle, smsToggle]) {
 					const track = toggle.firstElementChild?.firstElementChild;
 					const thumb = toggle.lastElementChild;
-					if (!(track instanceof HTMLElement) || !(thumb instanceof HTMLElement)) throw new Error('Switch parts are missing');
+					if (!(track instanceof HTMLElement) || !(thumb instanceof HTMLElement)) throw new TypeError('Switch parts are missing');
 					await waitFor(() => {
 						expect(getComputedStyle(track).backgroundColor).toBe(getComputedStyle(probe).backgroundColor);
 						for (const icon of thumb.children) expect(getComputedStyle(icon).color).toBe(getComputedStyle(probe).color);

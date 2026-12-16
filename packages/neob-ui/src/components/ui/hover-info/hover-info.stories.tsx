@@ -64,7 +64,7 @@ export const Default: Story = {
 		await step('Reveal the content finish without resizing its painted area', async () => {
 			const card = within(canvasElement).getByRole('region', { name: 'Maintenance notice' });
 			const finish = card.firstElementChild;
-			if (!(finish instanceof HTMLElement)) throw new Error('HoverInfo finish is missing');
+			if (!(finish instanceof HTMLElement)) throw new TypeError('HoverInfo finish is missing');
 			const collapsedHeight = card.clientHeight;
 			await userEvent.tab();
 			await expect(card).toHaveFocus();

@@ -1,5 +1,4 @@
 import '@storybook/addon-vitest/internal/setup-file';
-
 import { INTERACTION_STORAGE_KEY, STORYBOOK_INTERACTIONS_FORCE_ENABLE } from '../packages/neob-ui/src/lib/storybook-interactions';
 
 const originalMatchMedia = globalThis.window.matchMedia.bind(globalThis.window);

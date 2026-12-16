@@ -18,7 +18,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 function ProjectSettings() {
 	return (
 		<main className="min-h-dvh bg-background text-foreground">
-			<div className="border-b-2 border-edge bg-card">
+			<div className="border-b border-edge bg-card">
 				<div className="mx-auto flex w-full max-w-6xl flex-col justify-between gap-5 px-5 py-7 sm:flex-row sm:items-end sm:px-8 lg:px-10">
 					<div className="flex items-start gap-4">
 						<div>

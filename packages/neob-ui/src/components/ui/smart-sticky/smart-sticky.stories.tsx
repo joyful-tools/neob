@@ -31,7 +31,7 @@ export const Default: Story = {
 		docs: { description: { story: 'Keep the date visible while scrolling a workspace activity feed.' } },
 	},
 	render: () => (
-		<div className="h-60 w-80 overflow-hidden rounded-xl border-2 border-edge bg-card text-card-foreground shadow-cel-md select-none dark:bg-zinc dark:text-white">
+		<div className="h-60 w-80 overflow-hidden rounded-xl border border-edge bg-card text-card-foreground shadow-cel-md select-none dark:bg-zinc dark:text-white">
 			<div role="region" aria-label="Workspace activity" tabIndex={0} className="neo-focus-ring size-full overflow-y-auto">
 				<div className="h-20 bg-muted/40 p-4 font-sans text-xs text-foreground/80">Recent workspace activity</div>
 
@@ -39,7 +39,7 @@ export const Default: Story = {
 					sticky={({ stuck }) => (
 						<h3
 							className={cn(
-								'border-b-2 border-edge p-3 font-display transition-all duration-200',
+								'border-b border-edge p-3 font-display transition-all duration-200',
 								stuck ? 'bg-cyan text-black shadow-cel-sm' : 'bg-card text-card-foreground',
 							)}
 						>

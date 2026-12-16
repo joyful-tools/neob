@@ -110,7 +110,7 @@ export const Default: Story = {
 					}}
 				>
 					{({ openFilePicker }) => (
-						<div className="flex flex-col items-center justify-center rounded-2xl border-4 border-dashed border-edge bg-white p-12 text-black select-none dark:border-edge dark:bg-zinc dark:text-white">
+						<div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-edge bg-white p-12 text-black select-none dark:border-edge dark:bg-zinc dark:text-white">
 							<UploadSimpleIcon className="mb-2 size-10 text-cyan" />
 							<span className="mb-4 text-center font-sans text-sm font-bold">Drag images here to upload or</span>
 							<Button type="button" color="gold" size="sm" action={openFilePicker}>
@@ -122,7 +122,7 @@ export const Default: Story = {
 				</DropZone>
 
 				{results && (
-					<div className="overflow-hidden rounded-xl border-2 border-edge bg-muted/20 font-mono text-xs">
+					<div className="overflow-hidden rounded-xl border border-edge bg-muted/20 font-mono text-xs">
 						<div className="max-h-40 overflow-auto p-3">
 							<div>Accepted: {results.acceptedFiles.map((f) => f.name).join(', ') || 'none'}</div>
 							<div className="text-red-dark dark:text-red">
@@ -189,7 +189,7 @@ export const InvalidFileRejection: Story = {
 					}}
 				>
 					{({ openFilePicker }) => (
-						<div className="flex flex-col items-center justify-center rounded-2xl border-4 border-dashed border-edge bg-white p-12 text-black select-none dark:bg-zinc dark:text-white">
+						<div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-edge bg-white p-12 text-black select-none dark:bg-zinc dark:text-white">
 							<UploadSimpleIcon className="mb-2 size-10 text-cyan" />
 							<span className="mb-4 text-center font-sans text-sm font-bold">Drag file here (Requires PNG, size: 100B - 1KB)</span>
 							<Button type="button" color="gold" size="sm" action={openFilePicker}>
@@ -201,7 +201,7 @@ export const InvalidFileRejection: Story = {
 				</DropZone>
 
 				{results && (
-					<div className="overflow-hidden rounded-xl border-2 border-edge bg-muted/20 font-mono text-xs">
+					<div className="overflow-hidden rounded-xl border border-edge bg-muted/20 font-mono text-xs">
 						<div className="max-h-40 overflow-auto p-3">
 							<div>Accepted: {results.acceptedFiles.map((f) => f.name).join(', ') || 'none'}</div>
 							<div className="text-red-dark dark:text-red">
@@ -266,7 +266,7 @@ export const FullPageDropZone: Story = {
 					}}
 				>
 					{({ openFilePicker }) => (
-						<div className="flex flex-col items-center justify-center rounded-2xl border-4 border-dashed border-edge bg-white p-12 text-black select-none dark:border-edge dark:bg-zinc dark:text-white">
+						<div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-edge bg-white p-12 text-black select-none dark:border-edge dark:bg-zinc dark:text-white">
 							<UploadSimpleIcon className="mb-2 size-10 text-cyan" />
 							<span className="mb-4 text-center font-sans text-sm font-bold">Drag files anywhere on the page</span>
 							<Button type="button" color="gold" size="sm" action={openFilePicker}>
@@ -278,7 +278,7 @@ export const FullPageDropZone: Story = {
 				</DropZone>
 
 				{results && (
-					<div className="overflow-hidden rounded-xl border-2 border-edge bg-muted/20 font-mono text-xs">
+					<div className="overflow-hidden rounded-xl border border-edge bg-muted/20 font-mono text-xs">
 						<div className="max-h-40 overflow-auto p-3">
 							<div>Accepted: {results.acceptedFiles.map((f) => f.name).join(', ') || 'none'}</div>
 							<div className="text-red-dark dark:text-red">

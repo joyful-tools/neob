@@ -123,13 +123,13 @@ bun run storybook
 Refer to the available package scripts for testing and linting:
 
 ```bash
-bun run check        # Run linting, typechecking, and storybook tests
+bun run check        # Run Vite Plus checks, unit and browser tests, and the library build
 bun run build        # Build the library bundle
 ```
 
 ### Storybook Worker
 
-Use Node.js 22 or newer (CI uses Node.js 24) alongside Bun. `bun install --frozen-lockfile` installs the pinned cf CLI and Wrangler bundler in the private `packages/neob-storybook` workspace. The published UI library and its Vite build are unchanged.
+Use Node.js 22.22.1+, 24.11+, or 26+ alongside Bun (CI uses Node.js 24). `bun install --frozen-lockfile` installs Vite Plus and the private Storybook workspace's pinned Cloudflare CLI and Vite plugin. Bun remains the package manager; Vite Plus handles builds, tests, linting, formatting, type checking, and staged checks.
 
 ```bash
 bun run storybook:build           # Build the static site, then cf Build Output
@@ -137,6 +137,8 @@ bun run storybook:deploy:dry-run  # Validate production deployment; upload nothi
 bun run storybook:preview:dry-run # Validate a version upload; upload nothing
 ```
 
-Deployment configuration lives in `packages/neob-storybook/cloudflare.config.ts`; `wrangler.config.ts` points to the root `storybook-static/` assets. Keep the original root `wrangler.jsonc` as a rollback reference. Generated `.cloudflare/` output is ignored.
+Deployment configuration lives in `packages/neob-storybook/cloudflare.config.ts`. Its `vite.config.ts` packages the already built `storybook-static/` directory through the Cloudflare Vite plugin v2. Generated `.cloudflare/` output is ignored.
+
+Workspace linting, formatting, staged checks, test projects, and coverage reporting are configured in the root `vite.config.ts`. The UI package's `vite.config.ts` preserves ESM, CommonJS, declaration files, granular component imports, and the explicit `dist/index.css` stylesheet. The pre-commit hook in `.vite-hooks/` runs Vite Plus staged checks. Existing clones with Husky hooks can switch with `bun run vp hooks enable --replace-husky` after reviewing the migrated hook.
 
 CI builds without Cloudflare credentials, then uses the private workspace's prebuilt output. Successful same-repository PRs upload an undeployed version with a `pr-<number>` alias; successful pushes to `main` deploy production. Existing GitHub environments and concurrency gates still apply. Tokens remain GitHub secrets scoped to the deployment step. Live deployment is separate from the local dry-run commands above.

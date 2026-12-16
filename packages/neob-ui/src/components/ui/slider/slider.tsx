@@ -198,7 +198,7 @@ export function Slider({
 					<span
 						aria-hidden="true"
 						className={cn(
-							'pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-track-edge shadow-cel-inset-sm',
+							'pointer-events-none absolute inset-0 rounded-[inherit] border border-track-edge shadow-cel-inset-sm',
 							disabled && 'border-muted-foreground/50 shadow-none',
 						)}
 					/>

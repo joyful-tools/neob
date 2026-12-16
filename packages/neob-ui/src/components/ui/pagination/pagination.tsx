@@ -134,7 +134,7 @@ function PaginationPageSize({
 					action={(nextValue) => runAction(Number(nextValue))}
 					aria-label={labels.pageSize}
 					size="sm"
-					className="h-7 gap-1 border-2 border-edge px-2 text-xs font-black shadow-cel-sm! [&_svg]:size-3 [&>span:last-child]:ml-0"
+					className="h-7 gap-1 border border-edge px-2 text-xs font-black shadow-cel-sm! [&_svg]:size-3 [&>span:last-child]:ml-0"
 					containerClassName="p-1"
 				>
 					{options.map((size) => (
@@ -208,7 +208,7 @@ function PaginationControls({ controls = 'full', pageSelector = 'input', classNa
 					}}
 					className={cn(
 						paginationButtonStyles,
-						controls === 'full' ? '-ml-0.5 rounded-none' : 'rounded-r-none',
+						controls === 'full' ? '-ml-px rounded-none' : 'rounded-r-none',
 						maxPage <= 1 && 'opacity-100!',
 					)}
 				>
@@ -216,7 +216,7 @@ function PaginationControls({ controls = 'full', pageSelector = 'input', classNa
 				</Button>
 				{controls === 'full' &&
 					(pageSelector === 'dropdown' ? (
-						<div className="-ml-0.5 w-16 focus-within:z-10">
+						<div className="-ml-px w-16 focus-within:z-10">
 							<Select
 								value={String(page)}
 								action={(value) => {
@@ -240,7 +240,7 @@ function PaginationControls({ controls = 'full', pageSelector = 'input', classNa
 							</Select>
 						</div>
 					) : (
-						<div className="neo-focus-ring-focus isolate -ml-0.5 flex h-7 items-center justify-center rounded-none border-2 border-edge bg-field text-field-foreground shadow-cel-sm outline-hidden transition-all duration-(--duration-control) ease-spring select-none focus-within:z-10">
+						<div className="neo-focus-ring-focus isolate -ml-px flex h-7 items-center justify-center rounded-none border border-edge bg-field text-field-foreground shadow-cel-sm outline-hidden transition-all duration-(--duration-control) ease-spring select-none focus-within:z-10">
 							<input
 								type="number"
 								data-neo-number-input=""
@@ -294,7 +294,7 @@ function PaginationControls({ controls = 'full', pageSelector = 'input', classNa
 					}}
 					className={cn(
 						paginationButtonStyles,
-						'-ml-0.5',
+						'-ml-px',
 						controls === 'full' ? 'rounded-none' : 'rounded-l-none',
 						maxPage <= 1 && 'opacity-100!',
 					)}
@@ -312,7 +312,7 @@ function PaginationControls({ controls = 'full', pageSelector = 'input', classNa
 							setPage(maxPage);
 							setEditingPage(maxPage);
 						}}
-						className={cn(paginationButtonStyles, '-ml-0.5 rounded-l-none', maxPage <= 1 && 'opacity-100!')}
+						className={cn(paginationButtonStyles, '-ml-px rounded-l-none', maxPage <= 1 && 'opacity-100!')}
 					>
 						<CaretDoubleRightIcon className={cn('size-3.5', isLastPageDisabled && 'opacity-30')} />
 					</Button>
@@ -330,7 +330,7 @@ export interface PaginationSeparatorProps {
 }
 
 function PaginationSeparator({ className }: PaginationSeparatorProps) {
-	return <div data-slot="pagination-separator" className={cn('mx-2 h-6 border-l-2 border-border/30', className)} />;
+	return <div data-slot="pagination-separator" className={cn('mx-2 h-6 border-l border-border/30', className)} />;
 }
 
 PaginationSeparator.displayName = 'Pagination.Separator';

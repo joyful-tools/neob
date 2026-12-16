@@ -138,7 +138,7 @@ export const RowActions: Story = {
 					</Button>
 				</div>
 				<div
-					className="fixed inset-x-4 flex items-center justify-between gap-4 rounded-xl border-2 border-edge bg-card p-3 text-card-foreground"
+					className="fixed inset-x-4 flex items-center justify-between gap-4 rounded-xl border border-edge bg-card p-3 text-card-foreground"
 					style={{ top: atBottom ? undefined : 16, bottom: atBottom ? 16 : undefined }}
 				>
 					<span>release-notes.md</span>

@@ -1,4 +1,3 @@
-/* eslint better-tailwindcss/no-unknown-classes: ["error", { "ignore": ["^neo-theme-root$"] }] -- Theme boundaries are base selectors. */
 import { useRef } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -226,18 +225,18 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 				const switchTrackSurface = switchControl.firstElementChild;
 				const switchThumb = switchControl.lastElementChild;
 				if (!(switchTrack instanceof HTMLElement) || !(switchTrackSurface instanceof HTMLElement) || !(switchThumb instanceof HTMLElement))
-					throw new Error('Switch parts are missing');
+					throw new TypeError('Switch parts are missing');
 				const groupedButton = controls.getByRole('radio', { name: 'All' });
 				const tab = controls.getByRole('tab', { selected: true });
 				const inactiveTab = controls.getByRole('tab', { selected: false });
 				const indicator = within(tabList).getByRole('presentation', { hidden: true });
-				if (!(indicator instanceof HTMLElement)) throw new Error('Selected tab indicator is missing');
+				if (!(indicator instanceof HTMLElement)) throw new TypeError('Selected tab indicator is missing');
 				const tabLabel = tab.textContent;
 				if (!tabLabel) throw new Error('Selected tab label is missing');
 				const meter = controls.getByRole('meter', { name: 'Progress' });
 				const track = meter.firstElementChild;
 				const fill = track?.firstElementChild;
-				if (!(track instanceof HTMLElement) || !(fill instanceof HTMLElement)) throw new Error('Progress indicator is missing');
+				if (!(track instanceof HTMLElement) || !(fill instanceof HTMLElement)) throw new TypeError('Progress indicator is missing');
 				await step(`${mode}: share the control outline and allow a track-only override`, () => {
 					const sliderOutline = controls.getByTestId('theme-slider').querySelector('.border-track-edge');
 					const loadingBars = controls.getByRole('status').querySelectorAll('[aria-hidden="true"]');
@@ -296,6 +295,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 					seedColors.add(face);
 					expect(resolveColor(probe, 'palette-green')).toBe(green);
 					expect(resolveColor(probe, 'destructive')).toBe(danger);
+					expectColor(resolveColor(probe, 'ring'), mode === 'light' ? 'oklch(14% 0.018 260)' : resolveColor(probe, 'primary'));
 					for (const surface of ['background', 'card', 'field', 'popover', 'muted', 'primary-soft']) {
 						for (const text of ['foreground', 'muted-foreground', 'primary', 'destructive'])
 							checkContrast(sample, probe, mode, text, surface, 4.5);
@@ -367,7 +367,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 					if (sampleFinish) expect(sampleFinish(button, ink), `${mode}: action on ${seed}`).toBeGreaterThanOrEqual(4.5);
 					for (const pillColor of pillColors) {
 						const style = getComputedStyle(controls.getByTestId(`pill-${pillColor}`));
-						expect(style.borderBottomWidth).toBe('2px');
+						expect(style.borderBottomWidth).toBe('1px');
 						expect(contrast(sample, style.color, style.backgroundColor), `${pillColor} pill text`).toBeGreaterThanOrEqual(4.5);
 						expect(contrast(sample, style.borderBottomColor, style.backgroundColor), `${pillColor} pill outline`).toBeGreaterThanOrEqual(3);
 						if (pillColor !== 'default' && pillColor !== 'zinc' && pillColor !== 'white') {
@@ -413,7 +413,7 @@ export const AccentOverride: Story = {
 		const card = canvas.getByTestId('theme-card');
 		const button = canvas.getByRole('button', { name: 'Save' });
 		const base = getComputedStyle(button).backgroundColor;
-		const { cdp } = await import('vitest/browser');
+		const { cdp } = await import('vite-plus/test/browser');
 		const session = cdp();
 		try {
 			scope.style.setProperty('--neob-grain', 'none');

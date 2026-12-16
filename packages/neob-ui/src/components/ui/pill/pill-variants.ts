@@ -2,7 +2,7 @@ import { cva } from 'class-variance-authority';
 
 export const pillVariants = cva(
 	`
-		inline-flex shrink-0 items-center justify-center border-2 border-edge
+		inline-flex shrink-0 items-center justify-center border border-edge
 		leading-none font-medium select-none
 	`,
 	{

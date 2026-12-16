@@ -1,4 +1,4 @@
-/* eslint-disable better-tailwindcss/no-unknown-classes */
+/* oxlint-disable better-tailwindcss/no-unknown-classes */
 import { cn } from '@/lib/utilities';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

@@ -78,7 +78,7 @@ export function SplitButton({
 						disabled={disabled}
 						aria-label="more options"
 						className={cn(
-							'-ml-0.5 flex items-center justify-center rounded-l-none focus:z-10',
+							'-ml-px flex items-center justify-center rounded-l-none focus:z-10',
 							size === 'sm' && 'px-1.5',
 							size === 'default' && 'px-2.5',
 							size === 'lg' && 'px-3.5',

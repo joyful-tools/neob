@@ -38,7 +38,7 @@ function expectSegmentedHighlight(list: HTMLElement) {
 	const selected = within(list).getByRole('tab', { selected: true }).getBoundingClientRect();
 	const bounds = indicator.getBoundingClientRect();
 	const style = getComputedStyle(indicator);
-	expect(style.borderTopWidth).toBe('2px');
+	expect(style.borderTopWidth).toBe('1px');
 	expect(style.borderTopStyle).toBe('solid');
 	expect(bounds.left).toBeCloseTo(selected.left + 2, 1);
 	expect(bounds.top).toBeCloseTo(selected.top + 2, 1);
@@ -167,7 +167,7 @@ export const Segmented: Story = {
 		});
 		await step('Keep the outline with the fill during touch navigation', async () => {
 			if (!('__vitest_browser__' in globalThis)) return;
-			const { cdp, page } = await import('vitest/browser');
+			const { cdp, page } = await import('vite-plus/test/browser');
 			const session = cdp();
 			const originalSize = { width: window.innerWidth, height: window.innerHeight };
 			const list = canvas.getByRole('tablist');
@@ -271,7 +271,7 @@ export const Segmented: Story = {
 		});
 		await step('Show the initial selection immediately with reduced motion', async () => {
 			if (!('__vitest_browser__' in globalThis)) return;
-			const { cdp } = await import('vitest/browser');
+			const { cdp } = await import('vite-plus/test/browser');
 			const session = cdp();
 			try {
 				await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

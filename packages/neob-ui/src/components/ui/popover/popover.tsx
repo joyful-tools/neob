@@ -5,7 +5,7 @@ import { cn } from '@/lib/utilities';
 
 const POPOVER_CONTENT_CLASS_NAME = `
 	neo-popup-motion z-50 w-72 rounded-xl
-	border-2 border-edge bg-popover p-4 text-popover-foreground shadow-md
+	border border-edge bg-popover p-4 text-popover-foreground shadow-md
 	outline-none
 `;
 

@@ -218,7 +218,7 @@ export const CustomComposition: Story = {
 				<select
 					id="workspace-visibility"
 					aria-describedby="workspace-visibility-help"
-					className="neo-focus-ring w-full rounded-lg border-2 border-edge bg-field p-2 text-field-foreground"
+					className="neo-focus-ring w-full rounded-lg border border-edge bg-field p-2 text-field-foreground"
 				>
 					<option value="private">Private workspace</option>
 					<option value="team">Visible to the team</option>

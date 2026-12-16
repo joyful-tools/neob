@@ -31,7 +31,7 @@ export function Meter({
 		>
 			<BaseMeter.Track
 				className={cn(
-					'@container-size h-4 w-full overflow-hidden rounded-full border-2 border-track-edge bg-muted shadow-cel-inset-sm',
+					'@container-size h-4 w-full overflow-hidden rounded-full border border-track-edge bg-muted shadow-cel-inset-sm',
 					trackClassName,
 				)}
 			>

@@ -29,7 +29,7 @@ export const Default: Story = {
 	play: guardPlay(async ({ canvasElement, step }) => {
 		await step('Keep the finish at the same size and anchored at the bottom', () => {
 			const bar = within(canvasElement).getByRole('status').firstElementChild;
-			if (!(bar instanceof HTMLElement)) throw new Error('Loading bar is missing');
+			if (!(bar instanceof HTMLElement)) throw new TypeError('Loading bar is missing');
 			const height = bar.style.height;
 			try {
 				for (const nextHeight of ['12px', '24px']) {

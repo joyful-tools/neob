@@ -44,7 +44,7 @@ function ContrastTextDemo() {
 			/>
 			<label
 				htmlFor="contrast-text-color"
-				className="neo-focus-ring inline-flex button-physical cursor-pointer rounded-lg border-2 border-edge px-4 py-2 font-bold contrast-text select-none"
+				className="neo-focus-ring inline-flex button-physical cursor-pointer rounded-lg border border-edge px-4 py-2 font-bold contrast-text select-none"
 				style={style}
 			>
 				Contrast Text

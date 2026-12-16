@@ -67,8 +67,8 @@ function TabsList({
 }) {
 	const listClasses =
 		variant === 'segmented'
-			? 'relative inline-flex items-center gap-1 rounded-group border-2 border-edge bg-muted p-1'
-			: 'relative flex w-full space-x-1 border-b-2 border-border pb-px';
+			? 'relative inline-flex items-center gap-1 rounded-group border border-edge bg-muted p-1'
+			: 'relative flex w-full space-x-1 border-b border-border pb-px';
 
 	return (
 		<TabsVariantContext.Provider value={variant}>
@@ -106,11 +106,11 @@ function TabsTrigger({
 				const triggerClasses =
 					variant === 'segmented'
 						? cn(
-								`neo-focus-ring relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg border-2 border-transparent px-3.5 py-1.5 font-sans text-sm font-bold text-foreground outline-hidden select-none`,
+								`neo-focus-ring relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg border border-transparent px-3.5 py-1.5 font-sans text-sm font-bold text-foreground outline-hidden select-none`,
 								className,
 							)
 						: cn(
-								`neo-focus-ring relative z-10 -mb-0.75 inline-flex cursor-pointer items-center justify-center border-2 border-transparent px-4 py-2 font-sans text-sm font-semibold text-foreground outline-hidden transition-colors duration-150 select-none`,
+								`neo-focus-ring relative z-10 -mb-0.5 inline-flex cursor-pointer items-center justify-center border border-transparent px-4 py-2 font-sans text-sm font-semibold text-foreground outline-hidden transition-colors duration-150 select-none`,
 								isSelected && 'z-20 text-primary',
 								className,
 							);

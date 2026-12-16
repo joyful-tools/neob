@@ -37,7 +37,7 @@
 	inset: calc(var(--active-tab-top) + 2px) calc(100% - var(--active-tab-left) - var(--active-tab-width) + 2px)
 		calc(100% - var(--active-tab-top) - var(--active-tab-height) + 2px) calc(var(--active-tab-left) + 2px);
 	pointer-events: none;
-	border: 2px solid var(--primary-container-edge);
+	border: 1px solid var(--primary-container-edge);
 	border-radius: var(--radius-lg);
 	visibility: hidden;
 	opacity: 0;
@@ -68,8 +68,8 @@
 
 @utility neo-segmented-labels {
 	position: absolute;
-	top: calc(-1 * (var(--active-tab-top) + 4px));
-	left: calc(-1 * (var(--active-tab-left) + 4px));
+	top: calc(-1 * (var(--active-tab-top) + 3px));
+	left: calc(-1 * (var(--active-tab-left) + 3px));
 	/* Counter the indicator's inset and border so only the clipping window moves. */
 	transition-property: top, left;
 	transition-duration: inherit;
@@ -307,11 +307,11 @@
 
 	&::-webkit-scrollbar-track {
 		border-radius: 0;
-		border-left: 2px solid var(--scrollbar-thumb);
+		border-left: 1px solid var(--scrollbar-thumb);
 	}
 
 	&::-webkit-scrollbar-thumb {
 		border-radius: 0;
-		border: 2px solid var(--scrollbar-thumb);
+		border: 1px solid var(--scrollbar-thumb);
 	}
 }

@@ -39,7 +39,7 @@ export interface TableCellProperties extends TdHTMLAttributes<HTMLTableCellEleme
 function TableRoot({ className, children, edgeFade = true, ref, ...properties }: TableProperties) {
 	const edgeFadeRef = useEdgeFade<HTMLDivElement>({ axis: 'x', enabled: edgeFade });
 	return (
-		<div className="w-full overflow-hidden rounded-lg border-2 border-edge bg-card text-card-foreground shadow-cel-sm">
+		<div className="w-full overflow-hidden rounded-lg border border-edge bg-card text-card-foreground shadow-cel-sm">
 			<div
 				ref={edgeFadeRef}
 				tabIndex={0}
@@ -60,7 +60,7 @@ TableRoot.displayName = 'Table';
  * Table header container (thead).
  */
 function TableHeader({ className, ref, ...properties }: TableHeaderProperties) {
-	return <thead ref={ref} className={cn('border-b-2 border-edge bg-muted text-foreground', className)} {...properties} />;
+	return <thead ref={ref} className={cn('border-b border-edge bg-muted text-foreground', className)} {...properties} />;
 }
 TableHeader.displayName = 'Table.Header';
 
@@ -76,7 +76,7 @@ TableBody.displayName = 'Table.Body';
  * Table footer section (tfoot).
  */
 function TableFooter({ className, ref, ...properties }: TableFooterProperties) {
-	return <tfoot ref={ref} className={cn('border-t-2 border-edge bg-muted/50 font-bold', className)} {...properties} />;
+	return <tfoot ref={ref} className={cn('border-t border-edge bg-muted/50 font-bold', className)} {...properties} />;
 }
 TableFooter.displayName = 'Table.Footer';
 

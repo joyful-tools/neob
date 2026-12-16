@@ -36,7 +36,7 @@ export const Default: Story = {
 		const meter = within(canvasElement).getByRole('meter');
 		const track = meter.firstElementChild;
 		const fill = track?.firstElementChild;
-		if (!(track instanceof HTMLElement) || !(fill instanceof HTMLElement)) throw new Error('Meter track or fill is missing');
+		if (!(track instanceof HTMLElement) || !(fill instanceof HTMLElement)) throw new TypeError('Meter track or fill is missing');
 		await step('Fit the fill inside the track in both directions', () => {
 			const initialDirection = meter.dir;
 			try {
@@ -119,7 +119,7 @@ export const Animated: Story = {
 		}, []);
 
 		return (
-			<div className="flex w-96 flex-col items-center gap-4 rounded-xl border-2 border-edge bg-card p-4 text-card-foreground shadow-cel-sm">
+			<div className="flex w-96 flex-col items-center gap-4 rounded-xl border border-edge bg-card p-4 text-card-foreground shadow-cel-sm">
 				<div className="font-display text-sm font-bold">Uploading Assets...</div>
 				<Meter {...args} value={value} />
 				<div className="text-xs font-bold text-muted-foreground">{value}% Complete</div>

@@ -38,10 +38,10 @@
 		"LICENSE"
 	],
 	"scripts": {
-		"build": "bun run typecheck && vite build && bun run package:verify",
+		"build": "bun run typecheck && vp build && bun run package:verify",
 		"package:verify": "bun scripts/verify-package.ts",
-		"test:unit": "vitest run --config vitest.unit.config.ts",
-		"typecheck": "tsc --noEmit"
+		"test:unit": "vp test run --config vitest.unit.config.ts",
+		"typecheck": "vp check --no-fmt --no-lint"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
@@ -67,5 +67,11 @@
 	},
 	"sideEffects": [
 		"**/*.css"
-	]
+	],
+	"devDependencies": {
+		"@vitest/browser-playwright": "5.1.2",
+		"playwright": "*",
+		"vite-plus": "catalog:",
+		"vitest": "catalog:"
+	}
 }

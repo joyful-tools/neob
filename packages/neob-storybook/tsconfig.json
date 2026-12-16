@@ -1,4 +1,4 @@
 {
 	"extends": "../../tsconfig.json",
-	"include": ["cloudflare.config.ts", "wrangler.config.ts"]
+	"include": ["cloudflare.config.ts", "vite.config.ts"]
 }

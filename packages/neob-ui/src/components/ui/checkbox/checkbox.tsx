@@ -12,7 +12,7 @@ const CheckboxGroupContext = createContext<{ controlFirst?: boolean }>({ control
 
 const CHECKBOX_ROOT_CLASSES = `
 	peer relative flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center
-	rounded-sm border-2 border-edge bg-control text-control-foreground shadow-cel-sm transition-all
+	rounded-sm border border-edge bg-control text-control-foreground shadow-cel-sm transition-all
 	duration-[var(--duration-control)] ease-spring
 	outline-hidden neo-focus-ring isolate
 	data-[checked]:border-primary-container-edge data-[checked]:bg-primary-container data-[checked]:text-primary-container-foreground

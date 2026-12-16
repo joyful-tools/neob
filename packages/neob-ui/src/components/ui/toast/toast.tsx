@@ -119,7 +119,7 @@ function ToastContent({ id, title, variant, options }: ToastContentProperties) {
 			ref={contentRef}
 			data-slot="toast-content"
 			className={cn(
-				'grid w-full grid-cols-[minmax(0,1fr)_auto_1.5rem] items-start gap-x-4 rounded-xl border-2 border-edge neo-surface p-4 font-sans shadow-sm select-none',
+				'grid w-full grid-cols-[minmax(0,1fr)_auto_1.5rem] items-start gap-x-4 rounded-xl border border-edge neo-surface p-4 font-sans shadow-sm select-none',
 				toastStyles[variant].background,
 			)}
 		>

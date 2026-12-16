@@ -73,7 +73,7 @@ export function validateFileType(file: File, acceptedFileTypes: string[]): FileR
 			if (fileName.toLowerCase().endsWith(validType)) {
 				return undefined;
 			}
-		} else if (/\/\*$/u.test(validType)) {
+		} else if (validType.endsWith('/*')) {
 			if (baseMimeType === validType.replace(/\/.*$/u, '')) {
 				return undefined;
 			}
@@ -303,8 +303,8 @@ export function DropZone({
 					transition={{ duration: 0.1, ease: 'easeOut' }}
 					ref={dropOverlayRef}
 					className={cn(
-						'absolute inset-0 z-50 flex flex-col items-center justify-center gap-3 rounded-2xl border-4 border-dashed border-edge bg-black/35 p-6 text-white backdrop-blur-xs',
-						fullscreenElement && 'fixed inset-0 m-4 border-8',
+						'absolute inset-0 z-50 flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-edge bg-black/35 p-6 text-white backdrop-blur-xs',
+						fullscreenElement && 'fixed inset-0 m-4',
 					)}
 					onDragOver={handleDragOver}
 					onDrop={handleDrop}
@@ -345,7 +345,7 @@ export function DropZone({
 				className="sr-only"
 			/>
 			{fullscreenElement ? createPortal(overlay, fullscreenElement) : overlay}
-			{/* eslint-disable-next-line react-hooks/refs */}
+			{/* oxlint-disable-next-line react-hooks/refs */}
 			{children?.({ dragging, openFilePicker, triggerProps })}
 		</div>
 	);

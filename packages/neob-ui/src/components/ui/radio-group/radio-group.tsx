@@ -9,7 +9,7 @@ import { cn } from '@/lib/utilities';
 import type { Action } from '@/lib/actions';
 
 const RADIO_ITEM_CLASS_NAME = `
-	aspect-square size-5 shrink-0 cursor-pointer rounded-full border-2
+	aspect-square size-5 shrink-0 cursor-pointer rounded-full border
 	border-edge bg-control text-control-foreground shadow-cel-sm transition-all duration-[var(--duration-control)] ease-spring
 	neo-focus-ring isolate outline-hidden
 	disabled:cursor-not-allowed disabled:opacity-disabled

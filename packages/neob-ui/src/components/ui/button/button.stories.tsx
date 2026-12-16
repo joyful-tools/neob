@@ -64,7 +64,7 @@ const getCelDepth = (button: HTMLElement, size: 'sm' | 'md' | 'lg') =>
 	getComputedStyle(button).getPropertyValue(`--shadow-cel-depth-${size}`).trim();
 const getButtonContentOpacity = (button: HTMLElement) => {
 	const content = button.firstElementChild;
-	if (!(content instanceof HTMLElement)) throw new Error('Button content is missing');
+	if (!(content instanceof HTMLElement)) throw new TypeError('Button content is missing');
 	return Number(getComputedStyle(content).opacity);
 };
 const getButtonSpinnerOpacity = (button: HTMLElement) => {

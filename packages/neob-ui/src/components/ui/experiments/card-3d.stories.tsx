@@ -26,12 +26,12 @@ type Story = StoryObj<typeof meta>;
 
 function SpecimenCard() {
 	return (
-		<div className="flex h-full flex-col rounded-[inherit] border-4 border-black bg-coral p-6 text-black">
+		<div className="flex h-full flex-col rounded-[inherit] border border-black bg-coral p-6 text-black">
 			<div className="flex items-center justify-between font-mono text-xs font-black tracking-widest">
 				<span>Cloud study</span>
 				<CloudIcon size={28} weight="fill" />
 			</div>
-			<div className="my-5 min-h-0 flex-1 overflow-hidden rounded-lg border-4 border-black bg-white/15 shadow-cel-inset-sm">
+			<div className="my-5 min-h-0 flex-1 overflow-hidden rounded-lg border border-black bg-white/15 shadow-cel-inset-sm">
 				<div className="flex size-full flex-col items-center justify-center gap-4">
 					<CloudIcon size={112} weight="fill" />
 					<span className="font-display text-2xl uppercase">Follow the light</span>
@@ -48,13 +48,13 @@ SpecimenCard.displayName = 'SpecimenCard';
 
 function HolographicCard() {
 	return (
-		<div className="relative flex h-full flex-col rounded-[inherit] border-4 border-black bg-zinc p-6 text-white">
+		<div className="relative flex h-full flex-col rounded-[inherit] border border-black bg-zinc p-6 text-white">
 			<div className="absolute inset-3 rounded-lg border border-white/20" />
 			<div className="relative flex items-center justify-between font-mono text-xs font-black tracking-widest">
 				<span>Prism</span>
 				<CubeIcon size={28} weight="fill" />
 			</div>
-			<div className="relative my-5 min-h-0 flex-1 overflow-hidden rounded-lg border-4 border-white bg-white/5 shadow-cel-inset-sm">
+			<div className="relative my-5 min-h-0 flex-1 overflow-hidden rounded-lg border border-white bg-white/5 shadow-cel-inset-sm">
 				<div className="flex size-full flex-col items-center justify-center gap-4">
 					<CubeIcon className="text-coral" size={112} weight="fill" />
 					<span className="font-display text-4xl text-coral uppercase">N/3D</span>
@@ -90,7 +90,7 @@ function OverlayCard() {
 						{showInfo && (
 							<div className="flex h-full items-center justify-center" style={{ transform: 'translate3d(0, 0, 60px)' }}>
 								<motion.div
-									className="flex size-3/5 flex-col items-center justify-center gap-4 rounded-lg border-2 border-edge bg-background/90 p-4 text-center text-foreground"
+									className="flex size-3/5 flex-col items-center justify-center gap-4 rounded-lg border border-edge bg-background/90 p-4 text-center text-foreground"
 									initial={{ opacity: 0, scale: 1.2 }}
 									animate={{ opacity: 1, scale: 1 }}
 									exit={{ opacity: 0, scale: 1.2 }}
@@ -136,12 +136,12 @@ export const ThreeDimensional: Story = {
 		<div className="h-122.5 w-87.5">
 			<Card3d className="h-full rounded-2xl" enableDeviceMotion enableTouch>
 				{(state) => (
-					<div className="flex h-full flex-col rounded-[inherit] border-4 border-black bg-coral p-6 text-black">
+					<div className="flex h-full flex-col rounded-[inherit] border border-black bg-coral p-6 text-black">
 						<div className="flex items-center justify-between font-mono text-xs font-black tracking-widest">
 							<span>Little world</span>
 							<CubeIcon size={28} weight="fill" />
 						</div>
-						<div className="my-5 min-h-0 flex-1 overflow-hidden rounded-lg border-4 border-black bg-white/15 shadow-cel-inset-sm">
+						<div className="my-5 min-h-0 flex-1 overflow-hidden rounded-lg border border-black bg-white/15 shadow-cel-inset-sm">
 							<ThreeCardScene maxTilt={state.maxTilt} x={state.x} y={state.y} />
 						</div>
 						<div className="flex items-center justify-between font-mono text-[10px] font-black uppercase">

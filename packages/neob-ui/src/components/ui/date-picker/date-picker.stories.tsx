@@ -63,7 +63,7 @@ export const Single = {
 						action('date-picker-single-month-change')(month);
 					}}
 				/>
-				<div className="rounded-lg border-2 border-edge bg-muted px-3 py-1.5 font-mono text-sm font-bold dark:bg-zinc">
+				<div className="rounded-lg border border-edge bg-muted px-3 py-1.5 font-mono text-sm font-bold dark:bg-zinc">
 					Selected Date: {date ? date.toLocaleString() : 'None'}
 				</div>
 			</div>
@@ -146,7 +146,7 @@ export const Range = {
 						action('date-picker-range-month-change')(month);
 					}}
 				/>
-				<div className="rounded-lg border-2 border-edge bg-muted px-3 py-1.5 font-mono text-sm font-bold dark:bg-zinc">
+				<div className="rounded-lg border border-edge bg-muted px-3 py-1.5 font-mono text-sm font-bold dark:bg-zinc">
 					Selected Range: {range?.from ? range.from.toLocaleString() : 'None'} – {range?.to ? range.to.toLocaleString() : 'None'}
 				</div>
 			</div>
@@ -188,7 +188,7 @@ export const Multiple = {
 						action('date-picker-multiple-month-change')(month);
 					}}
 				/>
-				<div className="max-w-xs rounded-lg border-2 border-edge bg-muted px-3 py-1.5 text-center font-mono text-sm font-bold dark:bg-zinc">
+				<div className="max-w-xs rounded-lg border border-edge bg-muted px-3 py-1.5 text-center font-mono text-sm font-bold dark:bg-zinc">
 					Selected Dates: {dates && dates.length > 0 ? dates.map((date) => date.toLocaleString()).join(', ') : 'None'}
 				</div>
 			</div>

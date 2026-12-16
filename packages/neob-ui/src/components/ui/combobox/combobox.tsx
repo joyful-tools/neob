@@ -47,10 +47,10 @@ const ComboboxContext = createContext<{
 
 function getInputStyles(size: ComboboxSize, hasError: boolean, focusRingClass = 'neo-focus-ring-focus') {
 	const sizeClasses = {
-		xs: 'h-6 text-xs px-2 py-0.5 rounded-md border-[1.5px]',
-		sm: 'h-8 text-sm px-3 py-1 rounded-md border-2',
-		base: 'h-10 text-base px-4 py-2 rounded-lg border-2',
-		lg: 'h-12 text-lg px-5 py-2.5 rounded-lg border-2',
+		xs: 'h-6 text-xs px-2 py-0.5 rounded-md border',
+		sm: 'h-8 text-sm px-3 py-1 rounded-md border',
+		base: 'h-10 text-base px-4 py-2 rounded-lg border',
+		lg: 'h-12 text-lg px-5 py-2.5 rounded-lg border',
 	};
 
 	return cn(
@@ -210,7 +210,7 @@ function Content({
 					ref={ref}
 					aria-label={ariaLabel}
 					className={cn(
-						`neo-popup-motion flex max-h-[min(var(--available-height),24rem)] w-[max(var(--anchor-width),150px)] min-w-0 flex-col overflow-hidden rounded-xl border-2 border-edge bg-popover px-0 py-1.5 text-popover-foreground shadow-sm outline-hidden select-none`,
+						`neo-popup-motion flex max-h-[min(var(--available-height),24rem)] w-[max(var(--anchor-width),150px)] min-w-0 flex-col overflow-hidden rounded-xl border border-edge bg-popover px-0 py-1.5 text-popover-foreground shadow-sm outline-hidden select-none`,
 						className,
 					)}
 					{...properties}
@@ -403,10 +403,10 @@ TriggerInput.displayName = 'Combobox.TriggerInput';
 
 function getChipsContainerStyles(size: ComboboxSize, hasError: boolean) {
 	const sizeClasses = {
-		xs: 'min-h-6 text-xs rounded-md border-[1.5px] px-1 py-0.5',
-		sm: 'min-h-8 text-sm rounded-md border-2 px-1.5 py-0.5',
-		base: 'min-h-10 text-base rounded-lg border-2 px-2 py-1',
-		lg: 'min-h-12 text-lg rounded-lg border-2 px-2.5 py-1',
+		xs: 'min-h-6 text-xs rounded-md border px-1 py-0.5',
+		sm: 'min-h-8 text-sm rounded-md border px-1.5 py-0.5',
+		base: 'min-h-10 text-base rounded-lg border px-2 py-1',
+		lg: 'min-h-12 text-lg rounded-lg border px-2.5 py-1',
 	};
 
 	return cn(
@@ -604,7 +604,7 @@ function Input({ className, ref, 'aria-label': ariaLabel = 'Search options', ...
 			ref={ref}
 			aria-label={ariaLabel}
 			className={cn(
-				'neo-focus-ring-focus isolate mx-2 mt-1 mb-2 flex h-9 min-w-0 self-stretch overflow-hidden rounded-md border-2 border-edge bg-field px-3 py-1.5 text-sm font-medium text-field-foreground shadow-cel-inset-md outline-hidden',
+				'neo-focus-ring-focus isolate mx-2 mt-1 mb-2 flex h-9 min-w-0 self-stretch overflow-hidden rounded-md border border-edge bg-field px-3 py-1.5 text-sm font-medium text-field-foreground shadow-cel-inset-md outline-hidden',
 				className,
 			)}
 			{...props}

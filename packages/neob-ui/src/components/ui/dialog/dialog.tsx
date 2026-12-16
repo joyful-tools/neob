@@ -14,7 +14,7 @@ import type { HTMLAttributes, ReactNode, Ref } from 'react';
 
 const CONTENT_CLASS_NAME = `
 	relative grid w-full max-w-[calc(100vw-2rem)] gap-4 rounded-xl
-	border-4 border-edge bg-popover text-popover-foreground p-6 shadow-xl
+	border border-edge bg-popover text-popover-foreground p-6 shadow-xl
 	sm:max-w-lg
 `;
 
@@ -189,7 +189,7 @@ function DialogFooter({ className, ...properties }: HTMLAttributes<HTMLDivElemen
 	const { isComposed } = useContext(DialogContext);
 	return (
 		<div
-			className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', isComposed && 'border-t-2 border-edge px-6 py-4', className)}
+			className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', isComposed && 'border-t border-edge px-6 py-4', className)}
 			{...properties}
 		/>
 	);

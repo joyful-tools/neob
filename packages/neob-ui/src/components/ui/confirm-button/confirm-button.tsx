@@ -332,7 +332,7 @@ export function ConfirmButton({
 							initialFocus={cancelButtonRef}
 							finalFocus={false}
 							className={cn(
-								`relative flex max-h-[min(var(--available-height),calc(100vh-1rem))] max-w-[min(24rem,calc(100vw-1rem))] min-w-[min(14rem,calc(100vw-1rem))] flex-col items-center overflow-hidden rounded-xl border-2 border-edge bg-popover p-3 wrap-anywhere text-popover-foreground shadow-md outline-hidden`,
+								`relative flex max-h-[min(var(--available-height),calc(100vh-1rem))] max-w-[min(24rem,calc(100vw-1rem))] min-w-[min(14rem,calc(100vw-1rem))] flex-col items-center overflow-hidden rounded-xl border border-edge bg-popover p-3 wrap-anywhere text-popover-foreground shadow-md outline-hidden`,
 							)}
 							role="dialog"
 							aria-labelledby={titleId}

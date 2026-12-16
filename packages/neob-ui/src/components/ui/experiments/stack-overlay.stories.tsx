@@ -205,7 +205,7 @@ function StackOverlayDemo() {
 							animate={{ opacity: 1, scale: 1 }}
 							exit={{ opacity: 0, scale: 1.08 }}
 							transition={{ type: 'spring', stiffness: 550, damping: 28 }}
-							className="absolute left-1/2 z-10 flex h-96 max-h-[90vh] w-64 -translate-x-1/2 flex-col rounded-xl border-4 border-edge bg-card text-card-foreground shadow-cel-lg"
+							className="absolute left-1/2 z-10 flex h-96 max-h-[90vh] w-64 -translate-x-1/2 flex-col rounded-xl border border-edge bg-card text-card-foreground shadow-cel-lg"
 							style={{
 								top: `${initialMinOverlayTop}px`,
 							}}

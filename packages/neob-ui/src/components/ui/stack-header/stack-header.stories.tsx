@@ -71,13 +71,13 @@ function StackHeaderDemo() {
 
 	return (
 		<div className="min-h-[180vh] bg-muted">
-			<StackHeader ref={headerRef} className="flex items-center justify-between border-b-2 border-edge bg-white p-4 dark:bg-zinc">
+			<StackHeader ref={headerRef} className="flex items-center justify-between border-b border-edge bg-white p-4 dark:bg-zinc">
 				<strong>Workspace</strong>
 				<Button size="sm">New document</Button>
 			</StackHeader>
 			<output
 				ref={debugRef}
-				className="fixed right-4 bottom-4 z-50 rounded-sm border-2 border-edge bg-white p-2 font-mono text-xs font-bold text-black shadow-sm dark:bg-zinc dark:text-white"
+				className="fixed right-4 bottom-4 z-50 rounded-sm border border-edge bg-white p-2 font-mono text-xs font-bold text-black shadow-sm dark:bg-zinc dark:text-white"
 			>
 				Header Visible: 0px | Direction: DOWN | Offset: 0px
 			</output>
@@ -110,11 +110,12 @@ export const Default: Story = {
 			const canvas = within(canvasElement);
 			const header = canvas.getByRole('banner');
 			const headerHeight = header.getBoundingClientRect().height;
+			const partialScrollY = Math.round(headerHeight / 2);
 
 			storyWindow.scrollTo(0, 0);
-			storyWindow.scrollTo(0, headerHeight / 2);
+			storyWindow.scrollTo(0, partialScrollY);
 			await waitFor(() =>
-				expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-headerHeight / 2, 0),
+				expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-partialScrollY, 0),
 			);
 			await expect(header).not.toHaveAttribute('data-hidden');
 
@@ -131,22 +132,23 @@ export const Default: Story = {
 		await step('Preserve visibility when the header changes height', async () => {
 			const header = within(canvasElement).getByRole('banner');
 			const headerHeight = header.getBoundingClientRect().height;
+			const partialScrollY = Math.round(headerHeight / 2);
 			const originalMinHeight = header.style.minHeight;
 			const page = canvasElement.ownerDocument.documentElement;
 			const originalOverflowAnchor = page.style.overflowAnchor;
 			// Native scroll anchoring would also move scrollY when this scenario changes the header height.
 			page.style.overflowAnchor = 'none';
 			try {
-				window.scrollTo(0, headerHeight / 2);
+				window.scrollTo(0, partialScrollY);
 				await waitFor(() =>
-					expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-headerHeight / 2, 0),
+					expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-partialScrollY, 0),
 				);
 				header.style.minHeight = `${headerHeight + 20}px`;
 				await waitFor(() => expect(header.getBoundingClientRect().height).toBe(headerHeight + 20));
 				await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-				await expect(window.scrollY).toBeCloseTo(headerHeight / 2, 0);
+				await expect(window.scrollY).toBeCloseTo(partialScrollY, 0);
 				await expect(header).not.toHaveAttribute('data-hidden');
-				await expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-headerHeight / 2, 0);
+				await expect(Number.parseFloat(header.style.getPropertyValue('--stack-header-offset'))).toBeCloseTo(-partialScrollY, 0);
 
 				window.scrollTo(0, headerHeight * 3);
 				await waitFor(() => expect(header).toHaveAttribute('data-hidden'));

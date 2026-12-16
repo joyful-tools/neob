@@ -40,7 +40,7 @@ export function Cursor({ name, color, position, className, style, ref, ...proper
 				/>
 			</svg>
 			<div
-				className="mt-4 -ml-1.5 rounded-md border-2 border-edge px-1.5 py-0.5 text-xs font-bold text-black shadow-md"
+				className="mt-4 -ml-1.5 rounded-md border border-edge px-1.5 py-0.5 text-xs font-bold text-black shadow-md"
 				style={{
 					backgroundColor: color,
 				}}

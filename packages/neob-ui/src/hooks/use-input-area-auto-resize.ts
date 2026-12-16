@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions */
+/* oxlint-disable typescript/no-explicit-any, typescript/consistent-type-assertions */
 /*
  * Adapted from https://github.com/d0x2f/svelte-textarea-autoresize
  *

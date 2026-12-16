@@ -6,6 +6,7 @@ dist/
 storybook-static/
 .cloudflare/
 .wrangler/
+.vite-hooks/_/
 
 # Environment variables
 .env
@@ -34,9 +35,9 @@ pnpm-debug.log*
 lerna-debug.log*
 
 # Misc
-.eslintcache
 .temp/
 .tmp/
 
 # Coverage
 coverage/
+.vitest/

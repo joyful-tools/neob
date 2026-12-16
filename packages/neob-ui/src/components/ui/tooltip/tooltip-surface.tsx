@@ -99,8 +99,8 @@ export function TooltipSurface({
 			{...arrowProperties}
 			style={{
 				...arrowStyle,
-				marginLeft: vertical ? -(geometry?.borderLeft ?? 2) : undefined,
-				marginTop: vertical ? undefined : -(geometry?.borderTop ?? 2),
+				marginLeft: vertical ? -(geometry?.borderLeft ?? 1) : undefined,
+				marginTop: vertical ? undefined : -(geometry?.borderTop ?? 1),
 			}}
 		/>
 	);

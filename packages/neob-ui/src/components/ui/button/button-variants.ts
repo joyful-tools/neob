@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority';
 
 const standardButtonStyles = `
-	button-physical border-2 border-edge text-sm font-bold
+	button-physical border border-edge text-sm font-bold
 `;
 
 const subtleButtonStyles = `

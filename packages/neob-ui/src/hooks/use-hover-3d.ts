@@ -97,7 +97,7 @@ export function useHover3d({ active = false, enableDeviceMotion = false, enableT
 
 	useEffect(() => {
 		// A changed OS preference must also clear interaction state and active motion values.
-		// eslint-disable-next-line react-hooks/set-state-in-effect
+		// oxlint-disable-next-line react-hooks/set-state-in-effect
 		if (prefersReducedMotion) reset(true);
 	}, [prefersReducedMotion, reset]);
 

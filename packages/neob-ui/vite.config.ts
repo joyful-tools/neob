@@ -2,17 +2,17 @@ import path from 'node:path';
 
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
+import { defineConfig, lazyPlugins } from 'vite-plus';
 
 import packageJson from './package.json' with { type: 'json' };
-import { publicComponentEntries } from './public-api';
+import { publicComponentEntries } from './public-api.ts';
 
-const componentsDir = path.resolve(__dirname, 'src/components/ui');
+const componentsDir = path.resolve(import.meta.dirname, 'src/components/ui');
 const externalDependencies = [...Object.keys(packageJson.dependencies), ...Object.keys(packageJson.peerDependencies)];
 
 const entryPoints: Record<string, string> = {
-	index: path.resolve(__dirname, 'src/index.ts'),
+	index: path.resolve(import.meta.dirname, 'src/index.ts'),
 };
 
 for (const entry of publicComponentEntries) {
@@ -21,9 +21,10 @@ for (const entry of publicComponentEntries) {
 
 export default defineConfig({
 	optimizeDeps: {
-		include: ['@base-ui/react'],
+		// Prebundle subpath imports before browser tests to prevent mid-run dependency reloads.
+		include: ['@base-ui/react', '@base-ui/react/*'],
 	},
-	plugins: [
+	plugins: lazyPlugins(() => [
 		tailwindcss(),
 		react(),
 		dts({
@@ -32,10 +33,10 @@ export default defineConfig({
 			include: ['src'],
 			exclude: ['src/**/*.stories.tsx', 'src/**/*.test.ts'],
 		}),
-	],
+	]),
 	resolve: {
 		alias: {
-			'@': path.resolve(__dirname, './src'),
+			'@': path.resolve(import.meta.dirname, './src'),
 		},
 	},
 	build: {
@@ -43,21 +44,11 @@ export default defineConfig({
 			entry: entryPoints,
 			name: 'neob',
 			formats: ['es', 'cjs'],
+			cssFileName: 'index',
 			fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'js' : 'cjs'}`,
 		},
-		rollupOptions: {
+		rolldownOptions: {
 			external: (id) => externalDependencies.some((dependency) => id === dependency || id.startsWith(`${dependency}/`)),
-			output: {
-				globals: {
-					react: 'React',
-					'react-dom': 'ReactDOM',
-					'react/jsx-runtime': 'jsxRuntime',
-				},
-				assetFileNames: (assetInfo) => {
-					if (assetInfo.name && assetInfo.name.endsWith('.css')) return 'index.css';
-					return assetInfo.name || '';
-				},
-			},
 		},
 		sourcemap: true,
 		minify: true,

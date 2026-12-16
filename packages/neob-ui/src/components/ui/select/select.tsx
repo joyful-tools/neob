@@ -73,7 +73,7 @@ function normalizeItems<T>(
 	}
 	return Object.entries(items).map(([key, entry]) => {
 		const label = isItemDescriptor(entry) ? entry.label : entry;
-		// eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+		// oxlint-disable-next-line typescript/consistent-type-assertions
 		const value = key as unknown as T;
 		return {
 			value,
@@ -141,7 +141,7 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 					return placeholderNode;
 				}
 
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions
+				// oxlint-disable-next-line typescript/no-explicit-any, typescript/consistent-type-assertions
 				const rendered = renderValue(value as any);
 
 				if (rendered == null) {
@@ -176,7 +176,7 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 				id={triggerId}
 				className={cn(
 					buttonVariants({ variant: null, size }),
-					'w-full justify-between border-2 border-edge bg-field font-bold text-field-foreground shadow-cel-inset-md transition-[background-color,border-color,box-shadow] duration-(--duration-control) ease-spring',
+					'w-full justify-between border border-edge bg-field font-bold text-field-foreground shadow-cel-inset-md transition-[background-color,border-color,box-shadow] duration-(--duration-control) ease-spring',
 					isInvalid && 'neo-invalid',
 					className,
 				)}
@@ -202,7 +202,7 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 				<BaseSelect.Positioner side="bottom" align="start" sideOffset={6} className="z-50">
 					<BaseSelect.Popup
 						className={cn(
-							'neo-popup-motion flex flex-col overflow-hidden rounded-xl border-2 border-edge bg-popover p-2 text-popover-foreground shadow-sm',
+							'neo-popup-motion flex flex-col overflow-hidden rounded-xl border border-edge bg-popover p-2 text-popover-foreground shadow-sm',
 							'max-h-[min(300px,var(--available-height))] min-w-[calc(var(--anchor-width)+4px)]',
 							popupClassName,
 						)}

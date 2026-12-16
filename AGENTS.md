@@ -4,7 +4,7 @@ Repository guidance for agents and contributors authoring, reviewing, testing, a
 
 ## OVERVIEW
 
-High-contrast React 19 component library (`neob`). Form-focused inputs with opt-in wrappers, touch-gated tooltips, sliding indicator segmented tabs, animated overlays, and performant virtualized viewports. Built on React 19, Base UI, Tailwind CSS v4, Motion, and Storybook. Driven by Bun as the package manager and Vitest for testing.
+High-contrast React 19 component library (`neob`). Form-focused inputs with opt-in wrappers, touch-gated tooltips, sliding indicator segmented tabs, animated overlays, and performant virtualized viewports. Built on React 19, Base UI, Tailwind CSS v4, Motion, and Storybook. Bun manages packages; Vite Plus handles builds, tests, linting, formatting, type checking, and staged checks.
 
 ## STRUCTURE
 
@@ -25,7 +25,7 @@ neob/
 │       ├── tsconfig.json          # Package TypeScript configuration
 │       └── vite.config.ts         # Library-mode build configuration
 ├── package.json                   # Workspace scripts
-└── vitest.workspace.ts            # Workspace test configuration
+└── vite.config.ts                 # Workspace lint, format, staged checks, and test projects
 ```
 
 ## WHERE TO LOOK
@@ -122,12 +122,13 @@ bun run storybook           # Launch Storybook dev server (localhost:6006)
 bun run storybook:build     # Build Storybook assets and the cf Build Output
 bun run storybook:deploy:dry-run  # Build and validate production without uploading
 bun run storybook:preview:dry-run # Build and validate a version upload without uploading
-bun run build               # Build the library bundle via Vite
-bun run lint                # Prettier checks + ESLint checking
-bun run format              # Format files using Prettier and ESLint autofix
-bun run typecheck           # Run TypeScript compiler checks (`tsc --noEmit`)
-bun run storybook:test      # Run component tests via Vitest
-bun run check               # Run lint + typecheck + storybook tests with coverage
+bun run build               # Build and verify the library bundle via Vite Plus
+bun run lint                # Vite Plus format, lint, and type checks
+bun run format              # Format and autofix using Vite Plus
+bun run typecheck           # Vite Plus TypeScript checks
+bun run test:unit           # Run the unit test project
+bun run storybook:test      # Run the Storybook browser test project
+bun run check               # Run Vite Plus checks, unit and browser tests with coverage, and build
 ```
 
 ## CHANGESETS
@@ -146,24 +147,22 @@ bun run check               # Run lint + typecheck + storybook tests with covera
 
 ## TOOLCHAIN
 
-| Tool         | Version       | Notes                                                 |
-| :----------- | :------------ | :---------------------------------------------------- |
-| Node         | >=22 (CI: 24) | Required by cf; used alongside Bun                    |
-| Bun          | ^1.x          | Package manager and runner (driven by `bun.lock`)     |
-| React        | ^19.2.3       | Core framework                                        |
-| Vite         | ^6.4.2        | Bundler (library build mode)                          |
-| Tailwind CSS | ^4.1.18       | Utility styling framework via `@tailwindcss/vite`     |
-| ESLint       | ^9.39.4       | Code linting                                          |
-| Prettier     | ^3.7.4        | Code formatting                                       |
-| Vitest       | ^4.1.7        | Test runner supporting playwright browser environment |
-| Storybook    | ^10.4.1       | UI component playground and testing environment       |
-| cf           | 1.0.0-beta.12 | Storybook Worker deployment CLI (private workspace)   |
+| Tool                   | Version                           | Notes                                               |
+| :--------------------- | :-------------------------------- | :-------------------------------------------------- |
+| Node                   | 22.22.1+, 24.11+, or 26+ (CI: 24) | Required by Vite Plus and cf; used alongside Bun    |
+| Bun                    | ^1.x                              | Package manager and runner (driven by `bun.lock`)   |
+| React                  | ^19.3.1                           | Core framework                                      |
+| Vite Plus              | 1.11.0                            | Vite 8, Vitest 5, Oxlint, Oxfmt, and type checking  |
+| Tailwind CSS           | ^4.3.5                            | Utility styling framework via `@tailwindcss/vite`   |
+| Storybook              | ^10.6.9                           | UI component playground and testing environment     |
+| cf                     | 1.0.0-rc.7                        | Storybook Worker deployment CLI (private workspace) |
+| Cloudflare Vite plugin | 2.1.0                             | Packages Storybook static assets as cf Build Output |
 
 ## STORYBOOK DEPLOYMENT
 
 - Keep deployment configuration in `packages/neob-storybook/`, not the Bun workspace root or the published UI package. `cf build` runs from the Worker's package; the root remains the library and Storybook orchestrator.
-- `bun run storybook:build` builds `storybook-static/` before packaging it through the Wrangler bundler. The private workspace declares its own pinned `cf` and Wrangler dependencies; do not rely on globally installed or root-hoisted tools.
-- Keep the original root `wrangler.jsonc` unchanged for rollback reference. The active configuration is `packages/neob-storybook/cloudflare.config.ts`; bundler settings live alongside it in `wrangler.config.ts`.
+- `bun run storybook:build` builds `storybook-static/` before packaging it through the Cloudflare Vite plugin v2. The private workspace declares its pinned `cf` and plugin dependencies and uses the shared Vite Plus catalog.
+- Worker settings live in `packages/neob-storybook/cloudflare.config.ts`; asset packaging lives alongside it in `vite.config.ts`. Do not reintroduce Wrangler configuration files or direct Wrangler dependencies.
 - CI must build before using `--prebuilt`. PR previews use `cf workers versions create --prebuilt --preview-alias`, not `cf deploy`, so they do not move production traffic. Preserve CI-success, same-repository, checked-SHA, main-branch, and GitHub environment gates.
 - Scope `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the upload/deploy step only; never expose credentials to the static-site build.
 

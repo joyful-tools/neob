@@ -317,7 +317,7 @@ export const ClippingContainers: Story = {
 		children: 'Delete file',
 	},
 	render: (args) => (
-		<div data-testid="clipping-container" className="h-24 w-32 overflow-hidden rounded-xl border-2 border-edge bg-white dark:bg-zinc">
+		<div data-testid="clipping-container" className="h-24 w-32 overflow-hidden rounded-xl border border-edge bg-white dark:bg-zinc">
 			<div className="h-full overflow-auto">
 				<div className="flex min-h-48 items-start justify-center pt-2">
 					<ConfirmButton {...args} title="Delete release.zip?" confirmLabel="Delete" action={() => action('confirm-clipped-item')()}>
@@ -356,7 +356,7 @@ export const ScrollTracking: Story = {
 		<div className="relative h-[200vh] bg-background p-6 text-foreground">
 			<h2 className="font-display text-xl font-bold">Deployment history</h2>
 			<p className="mt-2 text-sm text-muted-foreground">Review earlier deployments and remove those you no longer need.</p>
-			<div className="absolute top-[50vh] left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-xl border-2 border-edge bg-card p-4">
+			<div className="absolute top-[50vh] left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-xl border border-edge bg-card p-4">
 				<span className="text-sm">Production · Previous release</span>
 				<ConfirmButton
 					title="Remove this deployment?"

@@ -27,7 +27,7 @@ type Story = StoryObj<typeof meta>;
 export const SingleMode: Story = {
 	parameters: { controls: { disable: true }, docs: { description: { story: 'Keep one answer open at a time in a compact FAQ.' } } },
 	render: () => (
-		<div className="w-100 rounded-2xl border-2 border-edge bg-muted/20 p-4">
+		<div className="w-100 rounded-2xl border border-edge bg-muted/20 p-4">
 			<Accordion defaultValue={['item-1']}>
 				<Accordion.Item value="item-1">
 					<Accordion.Trigger>Can I customize the theme?</Accordion.Trigger>
@@ -76,7 +76,7 @@ export const MultipleMode: Story = {
 		docs: { description: { story: 'Let reviewers compare deployment settings across several open sections.' } },
 	},
 	render: () => (
-		<div className="w-100 rounded-2xl border-2 border-edge bg-muted/20 p-4">
+		<div className="w-100 rounded-2xl border border-edge bg-muted/20 p-4">
 			<Accordion multiple defaultValue={['item-1', 'item-3']}>
 				<Accordion.Item value="item-1">
 					<Accordion.Trigger>Deployment</Accordion.Trigger>

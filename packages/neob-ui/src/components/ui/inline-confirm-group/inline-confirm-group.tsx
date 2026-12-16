@@ -364,7 +364,7 @@ export function InlineConfirmGroup({
 							data-opening={opening ? '' : undefined}
 							data-closing={closing ? '' : undefined}
 							className={cn(
-								'relative flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-transparent bg-popover p-1 text-popover-foreground outline-hidden',
+								'relative flex shrink-0 items-center gap-1.5 rounded-lg border border-transparent bg-popover p-1 text-popover-foreground outline-hidden',
 								className,
 							)}
 							onClick={(event) => event.stopPropagation()}
@@ -376,7 +376,7 @@ export function InlineConfirmGroup({
 								animate={{ opacity: shouldTransitionSurface && closing ? 0 : 1 }}
 								transition={spring}
 								style={{ borderRadius: 'inherit' }}
-								className="pointer-events-none absolute inset-0 border-2 border-edge shadow-sm"
+								className="pointer-events-none absolute inset-0 border border-edge shadow-sm"
 								data-surface-border=""
 								data-surface-transition={shouldTransitionSurface ? 'fade' : undefined}
 							/>

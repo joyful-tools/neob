@@ -24,7 +24,7 @@ const meta = {
 	args: {
 		open: true,
 		children: (
-			<p className="rounded-lg border-2 border-edge bg-card p-4 text-card-foreground">
+			<p className="rounded-lg border border-edge bg-card p-4 text-card-foreground">
 				Team members can view and edit shared documents in this workspace.
 			</p>
 		),

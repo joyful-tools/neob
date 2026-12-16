@@ -1,4 +1,4 @@
-/* eslint-disable better-tailwindcss/no-unknown-classes */
+/* oxlint-disable better-tailwindcss/no-unknown-classes */
 import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon } from '@phosphor-icons/react';
 import { useDrag } from '@use-gesture/react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -136,7 +136,7 @@ const bodyVariants = {
 } satisfies Variants;
 
 const SELECTED_DAY_BUTTON_CLASSES =
-	'[&_button]:relative [&_button]:z-10 [&_button]:border-2 [&_button]:border-edge [&_button]:bg-primary-container [&_button]:text-primary-container-foreground';
+	'[&_button]:relative [&_button]:z-10 [&_button]:border [&_button]:border-edge [&_button]:bg-primary-container [&_button]:text-primary-container-foreground';
 
 const RANGE_INDICATOR_BASE =
 	"before:absolute before:inset-y-px before:z-0 before:bg-primary-soft before:content-[''] before:transition-all before:duration-50";
@@ -153,7 +153,7 @@ const DAY_PICKER_BASE_CLASSNAMES = {
 	week: 'flex w-full mt-1',
 	day: 'h-9 flex-1 p-0 relative flex items-center justify-center',
 	day_button: cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'text-md size-9 rounded-lg tracking-wide'),
-	today: '[&_button]:border-2 [&_button]:border-dashed [&_button]:border-edge font-extrabold',
+	today: '[&_button]:border [&_button]:border-dashed [&_button]:border-edge font-extrabold',
 	selected: SELECTED_DAY_BUTTON_CLASSES,
 	range_middle: cn(
 		RANGE_INDICATOR_BASE,
@@ -549,7 +549,7 @@ export function DatePicker(fullProps: DatePickerProps) {
 	return (
 		<div
 			className={cn(
-				'rdp-root relative box-border flex h-94 w-78 flex-col justify-between rounded-xl border-2 border-edge bg-card p-4 text-card-foreground shadow-sm select-none',
+				'rdp-root relative box-border flex h-94 w-78 flex-col justify-between rounded-xl border border-edge bg-card p-4 text-card-foreground shadow-sm select-none',
 				className,
 			)}
 			aria-busy={isPending || undefined}

@@ -107,7 +107,7 @@ function TooltipRoot({
 
 	if (!children) return null;
 	const popupClassName = cn(
-		'relative isolate origin-(--transform-origin) rounded-full border-2 border-edge bg-popover px-2 py-1 text-xs font-bold text-popover-foreground shadow-sm select-none',
+		'relative isolate origin-(--transform-origin) rounded-full border border-edge bg-popover px-2 py-1 text-xs font-bold text-popover-foreground shadow-sm select-none',
 		className,
 	);
 
