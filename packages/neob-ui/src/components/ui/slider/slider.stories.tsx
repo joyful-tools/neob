@@ -1,5 +1,6 @@
+import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { action } from 'storybook/actions';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { guardPlay } from '@/lib/storybook-interactions';
 
@@ -48,6 +49,21 @@ function expectAnchoredRange(slider: HTMLElement, vertical: boolean, rtl = false
 	if (rtl) expect(getComputedStyle(track).direction).toBe('rtl');
 }
 
+const priceTicks = [10, 30, 60, 90];
+
+function expectTickAtThumb(slider: HTMLElement, value: number, vertical = false) {
+	const thumb = slider.closest('[data-index]');
+	const ticks = [...(thumb?.parentElement?.querySelectorAll<HTMLElement>('span[style]') ?? [])].filter(
+		(element) => element.childElementCount === 0,
+	);
+	const tick = ticks[priceTicks.indexOf(value)];
+	if (!thumb || !tick) throw new Error(`Slider thumb or tick for ${value} is missing`);
+	const thumbBounds = thumb.getBoundingClientRect();
+	const tickBounds = tick.getBoundingClientRect();
+	if (vertical) expect(tickBounds.top + tickBounds.height / 2).toBeCloseTo(thumbBounds.top + thumbBounds.height / 2, 1);
+	else expect(tickBounds.left + tickBounds.width / 2).toBeCloseTo(thumbBounds.left + thumbBounds.width / 2, 1);
+}
+
 export const Continuous: Story = {
 	parameters: { docs: { description: { story: 'Adjust a continuous volume value.' } } },
 	args: {
@@ -90,7 +106,14 @@ export const Ticks: Story = {
 };
 
 export const Range: Story = {
-	parameters: { docs: { description: { story: 'Compare horizontal and vertical two-thumb price ranges.' } } },
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Compare horizontal, vertical, and right-to-left price filters with reference ticks. Edge-aligned thumbs stay inside the track.',
+			},
+		},
+	},
 	args: {
 		mode: 'ticks',
 		label: 'Price range',
@@ -99,12 +122,18 @@ export const Range: Story = {
 		min: 0,
 		max: 100,
 		step: 10,
+		tickValues: priceTicks,
 		className: 'w-80',
 	},
 	render: (args) => (
-		<div className="flex items-center gap-6">
+		<div className="flex max-w-3xl flex-wrap items-center gap-6">
 			<Slider {...args} />
 			<Slider {...args} orientation="vertical" thumbAlignment="edge" thumbLabels={['Minimum vertical price', 'Maximum vertical price']} />
+			<DirectionProvider direction="rtl">
+				<div dir="rtl">
+					<Slider {...args} label="Price range (RTL)" thumbAlignment="edge" thumbLabels={['Minimum RTL price', 'Maximum RTL price']} />
+				</div>
+			</DirectionProvider>
 		</div>
 	),
 	play: guardPlay(async ({ canvasElement, step }) => {
@@ -120,6 +149,7 @@ export const Range: Story = {
 			await userEvent.keyboard('{ArrowRight}');
 			await expect(minimum).toHaveValue('30');
 			expectAnchoredRange(minimum, false);
+			expectTickAtThumb(minimum, 30);
 			const initialDirection = canvasElement.dir;
 			try {
 				canvasElement.dir = 'rtl';
@@ -131,6 +161,31 @@ export const Range: Story = {
 			await userEvent.keyboard('{ArrowUp}');
 			await expect(vertical).toHaveValue('30');
 			expectAnchoredRange(vertical, true);
+		});
+		await step('Keep reference ticks aligned with edge-aligned and RTL thumbs', async () => {
+			const vertical = canvas.getByRole('slider', { name: 'Minimum vertical price' });
+			await waitFor(() => expectTickAtThumb(vertical, 30, true));
+			const rtl = canvas.getByRole('slider', { name: 'Minimum RTL price' });
+			await userEvent.click(rtl);
+			await userEvent.keyboard('{ArrowLeft}');
+			await expect(rtl).toHaveValue('30');
+			expectTickAtThumb(rtl, 30);
+			expectAnchoredRange(rtl, false, true);
+			const thumb = rtl.closest('[data-index]');
+			const control = thumb?.parentElement?.parentElement;
+			if (!(thumb instanceof HTMLElement) || !control) throw new Error('Slider thumb or control is missing');
+			const initialThumbStyle = thumb.style.cssText;
+			const initialControlWidth = control.style.width;
+			try {
+				thumb.style.width = '32px';
+				control.style.width = '280px';
+				await waitFor(() => expectTickAtThumb(rtl, 30));
+				expectAnchoredRange(rtl, false, true);
+			} finally {
+				thumb.style.cssText = initialThumbStyle;
+				control.style.width = initialControlWidth;
+			}
+			await waitFor(() => expectTickAtThumb(rtl, 30));
 		});
 	}),
 };

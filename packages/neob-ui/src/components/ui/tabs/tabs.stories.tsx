@@ -1,3 +1,4 @@
+import { UserCircleIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { action } from 'storybook/actions';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -61,8 +62,40 @@ function expectAnchoredFinish(list: HTMLElement) {
 	expect(style.transform).toBe('none');
 }
 
+function expectSegmentedLabels(list: HTMLElement) {
+	const indicator = within(list).getByRole('presentation', { hidden: true });
+	const selectedColor = getComputedStyle(indicator).color;
+	expect(getComputedStyle(indicator).overflow).toBe('hidden');
+	expect(indicator.querySelectorAll('[id], [role="tab"], [tabindex]')).toHaveLength(0);
+	expect(indicator.querySelector('[inert][aria-hidden="true"]')).toBeInTheDocument();
+	for (const tab of within(list).getAllByRole('tab')) {
+		const name = tab.textContent;
+		if (!name) throw new Error('Expected a tab label');
+		const label = within(tab).getByText(name);
+		const selectedLabel = within(indicator).getByText(name);
+		const bounds = label.getBoundingClientRect();
+		const selectedBounds = selectedLabel.getBoundingClientRect();
+		expect(selectedBounds.left).toBeCloseTo(bounds.left, 1);
+		expect(selectedBounds.top).toBeCloseTo(bounds.top, 1);
+		expect(selectedBounds.width).toBeCloseTo(bounds.width, 1);
+		expect(selectedBounds.height).toBeCloseTo(bounds.height, 1);
+		expect(getComputedStyle(selectedLabel).color).toBe(selectedColor);
+		expect(getComputedStyle(tab).color).not.toBe(selectedColor);
+		expect(
+			tab.getAnimations().filter((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'color'),
+		).toHaveLength(0);
+	}
+}
+
 export const Segmented: Story = {
-	parameters: { docs: { description: { story: 'Switch account panels with a raised sliding indicator.' } } },
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Switch account panels with a raised sliding indicator. The selected text color is revealed as the highlight passes over each label; try the dark theme to see the contrast clearly.',
+			},
+		},
+	},
 	args: {
 		initialValue: 'account',
 		listVariant: 'segmented',
@@ -70,7 +103,7 @@ export const Segmented: Story = {
 	render: (args) => {
 		const [value, setValue] = useState<string | null>(args.initialValue);
 		return (
-			<div className="flex w-96 flex-col items-center gap-5">
+			<div className="flex w-max flex-col items-center gap-5">
 				<Tabs
 					value={value}
 					action={(nextValue) => {
@@ -79,7 +112,12 @@ export const Segmented: Story = {
 					}}
 				>
 					<Tabs.List variant={args.listVariant}>
-						<Tabs.Trigger value="account">Account</Tabs.Trigger>
+						<Tabs.Trigger value="account">
+							<span className="flex items-center gap-1">
+								<UserCircleIcon aria-hidden="true" className="size-4" />
+								<span>Account</span>
+							</span>
+						</Tabs.Trigger>
 						<Tabs.Trigger value="password">Password</Tabs.Trigger>
 						<Tabs.Trigger value="settings">A very long option</Tabs.Trigger>
 					</Tabs.List>
@@ -107,15 +145,24 @@ export const Segmented: Story = {
 			for (const animation of indicator.getAnimations({ subtree: true })) animation.finish();
 			expectSegmentedHighlight(list);
 			expectAnchoredFinish(list);
+			expectSegmentedLabels(list);
 			await userEvent.click(canvas.getByRole('tab', { name: 'A very long option' }));
-			for (const animation of indicator.getAnimations()) {
+			const animations = indicator.getAnimations({ subtree: true });
+			expect(animations.some((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'left')).toBe(true);
+			for (const animation of animations) {
 				animation.pause();
-				animation.currentTime = 100;
+				animation.currentTime = 25;
 			}
 			expectAnchoredFinish(list);
+			expectSegmentedLabels(list);
+			const mask = indicator.getBoundingClientRect();
+			const label = within(indicator).getByText('A very long option').getBoundingClientRect();
+			expect(mask.right).toBeGreaterThan(label.left);
+			expect(mask.right).toBeLessThan(label.right);
 			for (const animation of indicator.getAnimations({ subtree: true })) animation.finish();
 			expectSegmentedHighlight(list);
 			expectAnchoredFinish(list);
+			expectSegmentedLabels(list);
 		});
 		await step('Keep the outline with the fill during touch navigation', async () => {
 			if (!('__vitest_browser__' in globalThis)) return;
@@ -138,12 +185,48 @@ export const Segmented: Story = {
 						expect(tab).toHaveAttribute('aria-selected', 'true');
 						expectSegmentedHighlight(list);
 						expectAnchoredFinish(list);
+						expectSegmentedLabels(list);
 					});
 				}
 			} finally {
 				await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
 				await page.viewport(originalSize.width, originalSize.height);
 			}
+		});
+		await step('Restore plain labels when selection is cleared', async () => {
+			const list = canvas.getByRole('tablist');
+			await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+			expect(within(list).queryByRole('presentation', { hidden: true })).not.toBeInTheDocument();
+			expect(within(list).getAllByRole('tab')).toHaveLength(3);
+			await userEvent.click(canvas.getByRole('tab', { name: 'Account' }));
+			await waitFor(() => expectSegmentedLabels(list));
+		});
+		await step('Keep the text mask aligned when movement is reversed in RTL', async () => {
+			const list = canvas.getByRole('tablist');
+			const initialDirection = list.dir;
+			try {
+				list.dir = 'rtl';
+				await userEvent.click(canvas.getByRole('tab', { name: 'Password' }));
+				const indicator = within(list).getByRole('presentation', { hidden: true });
+				for (const name of ['A very long option', 'Account', 'Password']) {
+					await userEvent.click(canvas.getByRole('tab', { name }));
+					for (const animation of indicator.getAnimations({ subtree: true })) {
+						animation.pause();
+						animation.currentTime = 20;
+					}
+					expectSegmentedLabels(list);
+					expectAnchoredFinish(list);
+				}
+				for (const animation of indicator.getAnimations({ subtree: true })) animation.finish();
+				expectSegmentedHighlight(list);
+			} finally {
+				list.dir = initialDirection;
+				await userEvent.click(canvas.getByRole('tab', { name: 'Account' }));
+			}
+			await waitFor(() => {
+				expectSegmentedHighlight(list);
+				expectSegmentedLabels(list);
+			});
 		});
 	}),
 };

@@ -1,5 +1,5 @@
 import { Slider as BaseSlider } from '@base-ui/react/slider';
-import { CSSProperties, ReactNode } from 'react';
+import { CSSProperties, ReactNode, useLayoutEffect, useRef } from 'react';
 
 import { useQueuedAction } from '@/hooks/use-queued-action';
 import { cn } from '@/lib/utilities';
@@ -46,7 +46,7 @@ function createTickValues(min: number, max: number, step: number, tickValues: re
 
 function getTickStyle(value: number, min: number, max: number, orientation: 'horizontal' | 'vertical'): CSSProperties {
 	const position = max === min ? 0 : ((value - min) / (max - min)) * 100;
-	return orientation === 'vertical' ? { bottom: `${position}%` } : { left: `${position}%` };
+	return orientation === 'vertical' ? { bottom: `${position}%` } : { insetInlineStart: `${position}%` };
 }
 
 type SliderFinishStyle = CSSProperties & {
@@ -100,6 +100,7 @@ export function Slider({
 	max = 100,
 	step = 1,
 	orientation = 'horizontal',
+	thumbAlignment = 'center',
 	disabled = false,
 	value,
 	defaultValue,
@@ -119,6 +120,32 @@ export function Slider({
 	const currentValue = value ?? defaultValue;
 	const thumbCount = typeof currentValue === 'number' || currentValue === undefined ? 1 : Math.max(currentValue.length, 1);
 	const ticks = mode === 'ticks' ? createTickValues(min, max, step, tickValues) : [];
+	const tickRulerRef = useRef<HTMLSpanElement>(null);
+
+	useLayoutEffect(() => {
+		const ruler = tickRulerRef.current;
+		if (!ruler) return;
+		ruler.style.insetInline = '0';
+		ruler.style.insetBlock = '0';
+		if (thumbAlignment === 'center') return;
+		const track = ruler.parentElement;
+		const control = track?.parentElement;
+		const thumb = track?.querySelector('[data-index]');
+		if (!control || !thumb) return;
+		const update = () => {
+			const dimension = orientation === 'vertical' ? 'height' : 'width';
+			const controlSize = control.getBoundingClientRect()[dimension];
+			const thumbSize = thumb.getBoundingClientRect()[dimension];
+			// Base UI insets each end of the thumb's travel by half its size.
+			const inset = controlSize > 0 ? (thumbSize / controlSize) * 50 : 0;
+			ruler.style.setProperty(orientation === 'vertical' ? 'inset-block' : 'inset-inline', `${inset}%`);
+		};
+		const observer = new ResizeObserver(update);
+		observer.observe(control);
+		observer.observe(thumb);
+		update();
+		return () => observer.disconnect();
+	}, [orientation, thumbAlignment, ticks.length, thumbCount]);
 
 	return (
 		<BaseSlider.Root
@@ -129,6 +156,7 @@ export function Slider({
 			max={max}
 			step={step}
 			orientation={orientation}
+			thumbAlignment={thumbAlignment}
 			disabled={disabled}
 			className={cn('flex w-full flex-col gap-2 data-[orientation=vertical]:w-fit', className)}
 			onValueChange={onInput}
@@ -174,19 +202,22 @@ export function Slider({
 							disabled && 'border-muted-foreground/50 shadow-none',
 						)}
 					/>
-					{ticks.map((tick) => (
-						<span
-							key={tick}
-							aria-hidden="true"
-							style={getTickStyle(tick, min, max, orientation)}
-							className={cn(
-								'pointer-events-none absolute size-1 rounded-full',
-								orientation === 'vertical' ? 'left-1/2 -translate-x-1/2 translate-y-1/2' : 'top-1/2 -translate-1/2',
-								disabled ? 'bg-muted-foreground/35' : 'bg-foreground/80 dark:outline dark:outline-edge',
-								tickClassName,
-							)}
-						/>
-					))}
+					{ticks.length > 0 && (
+						<span ref={tickRulerRef} aria-hidden="true" className="pointer-events-none absolute inset-0">
+							{ticks.map((tick) => (
+								<span
+									key={tick}
+									style={getTickStyle(tick, min, max, orientation)}
+									className={cn(
+										'absolute size-1 rounded-full',
+										orientation === 'vertical' ? 'left-1/2 -translate-x-1/2 translate-y-1/2' : 'top-1/2 -translate-1/2 rtl:translate-x-1/2',
+										disabled ? 'bg-muted-foreground/35' : 'bg-foreground/80 dark:outline dark:outline-edge',
+										tickClassName,
+									)}
+								/>
+							))}
+						</span>
+					)}
 					{Array.from({ length: thumbCount }, (_, index) => (
 						<BaseSlider.Thumb
 							key={index}

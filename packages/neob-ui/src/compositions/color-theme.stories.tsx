@@ -232,6 +232,8 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 				const inactiveTab = controls.getByRole('tab', { selected: false });
 				const indicator = within(tabList).getByRole('presentation', { hidden: true });
 				if (!(indicator instanceof HTMLElement)) throw new Error('Selected tab indicator is missing');
+				const tabLabel = tab.textContent;
+				if (!tabLabel) throw new Error('Selected tab label is missing');
 				const meter = controls.getByRole('meter', { name: 'Progress' });
 				const track = meter.firstElementChild;
 				const fill = track?.firstElementChild;
@@ -317,7 +319,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 							}
 							expectColor(getComputedStyle(indicator).backgroundColor, face);
 							expectColor(getComputedStyle(indicator).borderBottomColor, edge);
-							for (const element of [button, checkbox, radio, toggle, groupedButton, tab])
+							for (const element of [button, checkbox, radio, toggle, groupedButton, within(indicator).getByText(tabLabel)])
 								expectColor(getComputedStyle(element).color, ink);
 							expect(getComputedStyle(button, '::before').boxShadow).toContain(resolveColor(probe, 'ring'));
 							expect(getComputedStyle(button, '::before').opacity).toBe('1');

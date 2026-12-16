@@ -5,6 +5,8 @@ import { ComponentPropsWithoutRef, createContext, Ref, useContext, useId } from 
 import { useOptimisticAction } from '@/hooks/use-optimistic-action';
 import { cn } from '@/lib/utilities';
 
+import { SegmentedLabels } from './segmented-labels';
+
 import type { Action } from '@/lib/actions';
 
 export type TabsVariant = 'segmented' | 'subtle';
@@ -24,7 +26,6 @@ interface TabsRootProperties<Value extends string | number = string> extends Omi
 	readonly defaultValue?: Value | null;
 	readonly action?: Action<[value: Value | null, eventDetails: BaseTabs.Root.ChangeEventDetails]>;
 }
-
 function TabsRoot<Value extends string | number = string>({
 	children,
 	value,
@@ -49,6 +50,7 @@ function TabsRoot<Value extends string | number = string>({
 		</TabsIdContext.Provider>
 	);
 }
+TabsRoot.displayName = 'Tabs';
 
 /**
  * TabsList component.
@@ -72,7 +74,15 @@ function TabsList({
 		<TabsVariantContext.Provider value={variant}>
 			<BaseTabs.List ref={ref} className={cn(listClasses, className)} {...properties}>
 				{properties.children}
-				{variant === 'segmented' && <BaseTabs.Indicator aria-hidden="true" className="neo-segmented-indicator bg-primary-container" />}
+				{variant === 'segmented' && (
+					<BaseTabs.Indicator
+						aria-hidden="true"
+						data-segmented-indicator=""
+						className="neo-segmented-indicator z-20 overflow-hidden bg-primary-container text-primary-container-foreground"
+					>
+						<SegmentedLabels />
+					</BaseTabs.Indicator>
+				)}
 			</BaseTabs.List>
 		</TabsVariantContext.Provider>
 	);
@@ -104,8 +114,7 @@ function TabsTrigger({
 				const triggerClasses =
 					variant === 'segmented'
 						? cn(
-								`neo-focus-ring relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg border-2 border-transparent px-3.5 py-1.5 font-sans text-sm font-bold text-foreground outline-hidden transition-colors duration-150 select-none`,
-								isSelected && 'text-primary-container-foreground',
+								`neo-focus-ring relative z-10 inline-flex cursor-pointer items-center justify-center rounded-lg border-2 border-transparent px-3.5 py-1.5 font-sans text-sm font-bold text-foreground outline-hidden select-none`,
 								className,
 							)
 						: cn(
