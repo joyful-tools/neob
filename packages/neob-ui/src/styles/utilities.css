@@ -39,14 +39,19 @@
 	pointer-events: none;
 	border: 2px solid var(--primary-container-edge);
 	border-radius: var(--radius-lg);
+	opacity: 1;
 	/* Offset the full-list finish as the bordered highlight moves beneath it. */
 	background-origin: border-box;
 	background-position: calc(-1 * (var(--active-tab-left) + 2px)) calc(-1 * (var(--active-tab-top) + 2px));
 
 	@variant motion-safe {
-		transition-property: inset, background-position;
-		transition-duration: 200ms;
+		transition-property: inset, background-position, opacity;
+		transition-duration: 200ms, 200ms, 120ms;
 		transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+
+		@starting-style {
+			opacity: 0;
+		}
 	}
 }
 

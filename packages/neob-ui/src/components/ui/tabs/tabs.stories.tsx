@@ -92,7 +92,7 @@ export const Segmented: Story = {
 		docs: {
 			description: {
 				story:
-					'Switch account panels with a raised sliding indicator. The selected text color is revealed as the highlight passes over each label; try the dark theme to see the contrast clearly.',
+					'Switch account panels with a raised sliding indicator. Reset clears the selection; the next choice fades in the highlight and text together. Later choices reveal the selected text color as the highlight moves. Try the dark theme to see the contrast.',
 			},
 		},
 	},
@@ -149,6 +149,7 @@ export const Segmented: Story = {
 			await userEvent.click(canvas.getByRole('tab', { name: 'A very long option' }));
 			const animations = indicator.getAnimations({ subtree: true });
 			expect(animations.some((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'left')).toBe(true);
+			expect(animations.some((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity')).toBe(false);
 			for (const animation of animations) {
 				animation.pause();
 				animation.currentTime = 25;
@@ -193,13 +194,59 @@ export const Segmented: Story = {
 				await page.viewport(originalSize.width, originalSize.height);
 			}
 		});
-		await step('Restore plain labels when selection is cleared', async () => {
+		await step('Fade the first selection and its text in together after reset', async () => {
 			const list = canvas.getByRole('tablist');
 			await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
 			expect(within(list).queryByRole('presentation', { hidden: true })).not.toBeInTheDocument();
 			expect(within(list).getAllByRole('tab')).toHaveLength(3);
 			await userEvent.click(canvas.getByRole('tab', { name: 'Account' }));
+			const indicator = within(list).getByRole('presentation', { hidden: true });
+			const fade = indicator
+				.getAnimations()
+				.find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity');
+			if (!fade) throw new Error('Expected the initial highlight and selected text to fade in together');
+			expect(fade.effect?.getTiming().duration).toBe(120);
+			fade.pause();
+			fade.currentTime = 0;
+			expect(getComputedStyle(indicator).opacity).toBe('0');
+			expectSegmentedHighlight(list);
+			expectSegmentedLabels(list);
+			fade.currentTime = 60;
+			const opacity = Number.parseFloat(getComputedStyle(indicator).opacity);
+			expect(opacity).toBeGreaterThan(0);
+			expect(opacity).toBeLessThan(1);
+			const label = within(indicator).getByText('Account');
+			expect(label.closest('[data-segmented-indicator]')).toBe(indicator);
+			expect(getComputedStyle(label).opacity).toBe('1');
+			expect(
+				indicator
+					.getAnimations({ subtree: true })
+					.filter((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity'),
+			).toEqual([fade]);
+			fade.finish();
+			expect(getComputedStyle(indicator).opacity).toBe('1');
 			await waitFor(() => expectSegmentedLabels(list));
+		});
+		await step('Show the initial selection immediately with reduced motion', async () => {
+			if (!('__vitest_browser__' in globalThis)) return;
+			const { cdp } = await import('vitest/browser');
+			const session = cdp();
+			try {
+				await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+				await waitFor(() => expect(globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true));
+				await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+				await userEvent.click(canvas.getByRole('tab', { name: 'Account' }));
+				const list = canvas.getByRole('tablist');
+				const indicator = within(list).getByRole('presentation', { hidden: true });
+				expect(getComputedStyle(indicator).opacity).toBe('1');
+				expect(
+					indicator.getAnimations().filter((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity'),
+				).toHaveLength(0);
+				expectSegmentedHighlight(list);
+				expectSegmentedLabels(list);
+			} finally {
+				await session.send('Emulation.setEmulatedMedia', { features: [] });
+			}
 		});
 		await step('Keep the text mask aligned when movement is reversed in RTL', async () => {
 			const list = canvas.getByRole('tablist');
