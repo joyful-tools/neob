@@ -1,5 +1,23 @@
 # @joyful.tools/neob
 
+## 2.7.0
+
+### Minor Changes
+
+- [`250bfdd`](https://github.com/joyful-tools/neob/commit/250bfdd7577fd1914aad23f25b929f075b1914c3) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Keep tooltips open while button actions run and add an opt-in showArrow prop. The arrow and tooltip share a continuous gradient and outline that follows their corner radii, including pill and elliptical shapes, and updates during resizing, flips, and shifts near viewport edges.
+
+### Patch Changes
+
+- [`e4ad854`](https://github.com/joyful-tools/neob/commit/e4ad85494252c41449a9b505ce8fb73f69ae988c) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Keep segmented tab outlines attached to the selected background during touch navigation. Animate a single bordered highlight while keeping its gradient and grain anchored to the tab list.
+
+- [`0ff055a`](https://github.com/joyful-tools/neob/commit/0ff055ab69f8bfcaa34c08ddef6154112755d0a8) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Keep hovered tooltips open when a button action finishes before the browser delivers its blur event, preventing flicker after quick or repeated actions.
+
+- [`8624d68`](https://github.com/joyful-tools/neob/commit/8624d68318985f7495af0e47df4da52a09aeffd9) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Restore neutral pagination buttons and the raised bottom edge beneath the page selector so the controls form a continuous strip. Replace inset shadows on the page and page-size dropdowns with the same raised treatment.
+
+- [`e4ad854`](https://github.com/joyful-tools/neob/commit/e4ad85494252c41449a9b505ce8fb73f69ae988c) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Reset force-open HoverPreview positioning to its trigger when the pointer leaves, and use the default cursor so text triggers do not show a caret.
+
+- [`19740fa`](https://github.com/joyful-tools/neob/commit/19740fa74293b23989c1ebdf849feb76348984bc) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Keep gradients and grain anchored as meters, sliders, switches, loading bars, segmented tabs, and HoverInfo animate.
+
 ## 2.6.1
 
 ### Patch Changes
