@@ -2,4 +2,4 @@
 '@joyful.tools/neob': patch
 ---
 
-Fade in the first segmented tab selection and its text together over 120 ms. Preserve the moving text mask for later selections and respect reduced motion.
+Fade the segmented tab highlight and its selected text in and out together over 120 ms when choosing or clearing a selection. Preserve the moving text mask between selected tabs, align the next selection before it appears, and respect reduced motion.

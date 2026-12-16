@@ -5,7 +5,7 @@ import { ComponentPropsWithoutRef, createContext, Ref, useContext, useId } from 
 import { useOptimisticAction } from '@/hooks/use-optimistic-action';
 import { cn } from '@/lib/utilities';
 
-import { SegmentedLabels } from './segmented-labels';
+import { SegmentedIndicator } from './segmented-indicator';
 
 import type { Action } from '@/lib/actions';
 
@@ -74,15 +74,7 @@ function TabsList({
 		<TabsVariantContext.Provider value={variant}>
 			<BaseTabs.List ref={ref} className={cn(listClasses, className)} {...properties}>
 				{properties.children}
-				{variant === 'segmented' && (
-					<BaseTabs.Indicator
-						aria-hidden="true"
-						data-segmented-indicator=""
-						className="neo-segmented-indicator z-20 overflow-hidden bg-primary-container text-primary-container-foreground"
-					>
-						<SegmentedLabels />
-					</BaseTabs.Indicator>
-				)}
+				{variant === 'segmented' && <SegmentedIndicator />}
 			</BaseTabs.List>
 		</TabsVariantContext.Provider>
 	);

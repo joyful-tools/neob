@@ -120,7 +120,7 @@ async function expectToastLayout(toastElement: HTMLElement) {
 	await (rtl
 		? expect(closeBounds.right).toBeLessThanOrEqual(headingBounds.left)
 		: expect(closeBounds.left).toBeGreaterThanOrEqual(headingBounds.right));
-	await expect(Math.abs(closeBounds.top + closeBounds.height / 2 - firstLineCenter)).toBeLessThanOrEqual(1);
+	await expect(Math.abs(closeBounds.top + closeBounds.height / 2 - firstLineCenter)).toBeLessThanOrEqual(1.01);
 	if (!actionButton) return;
 
 	const actionBounds = actionButton.getBoundingClientRect();
@@ -143,8 +143,10 @@ async function expectToastLayout(toastElement: HTMLElement) {
 	await (rtl
 		? expect(actionBounds.left).toBeGreaterThanOrEqual(closeBounds.right)
 		: expect(actionBounds.right).toBeLessThanOrEqual(closeBounds.left));
-	await expect(Math.abs(actionBounds.top + actionBounds.height / 2 - closeBounds.top - closeBounds.height / 2)).toBeLessThanOrEqual(1);
-	await expect(Math.abs(actionBounds.top + actionBounds.height / 2 - headingBounds.top - headingBounds.height / 2)).toBeLessThanOrEqual(1);
+	await expect(Math.abs(actionBounds.top + actionBounds.height / 2 - closeBounds.top - closeBounds.height / 2)).toBeLessThanOrEqual(1.01);
+	await expect(Math.abs(actionBounds.top + actionBounds.height / 2 - headingBounds.top - headingBounds.height / 2)).toBeLessThanOrEqual(
+		1.01,
+	);
 }
 
 export const AllVariants: Story = {

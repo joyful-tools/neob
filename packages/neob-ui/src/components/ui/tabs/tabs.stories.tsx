@@ -92,7 +92,7 @@ export const Segmented: Story = {
 		docs: {
 			description: {
 				story:
-					'Switch account panels with a raised sliding indicator. Reset clears the selection; the next choice fades in the highlight and text together. Later choices reveal the selected text color as the highlight moves. Try the dark theme to see the contrast.',
+					'Switch account panels with a raised sliding indicator. Reset fades out the highlight and selected text together; the next choice fades both back in. Later choices reveal the selected text color as the highlight moves. Try the dark theme to see the contrast.',
 			},
 		},
 	},
@@ -194,12 +194,29 @@ export const Segmented: Story = {
 				await page.viewport(originalSize.width, originalSize.height);
 			}
 		});
-		await step('Fade the first selection and its text in together after reset', async () => {
+		await step('Fade the selection and its text out and back in together', async () => {
 			const list = canvas.getByRole('tablist');
+			const previousIndicator = within(list).getByRole('presentation', { hidden: true });
+			for (const animation of previousIndicator.getAnimations({ subtree: true })) animation.finish();
+			const previousBounds = previousIndicator.getBoundingClientRect();
 			await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
-			expect(within(list).queryByRole('presentation', { hidden: true })).not.toBeInTheDocument();
+			expect(previousIndicator).toBeInTheDocument();
+			const fadeOut = previousIndicator
+				.getAnimations()
+				.find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity');
+			if (!fadeOut) throw new Error('Expected the highlight and selected text to fade out together');
+			expect(fadeOut.effect?.getTiming().duration).toBe(120);
+			fadeOut.pause();
+			fadeOut.currentTime = 60;
+			expect(Number.parseFloat(getComputedStyle(previousIndicator).opacity)).toBeGreaterThan(0);
+			expect(Number.parseFloat(getComputedStyle(previousIndicator).opacity)).toBeLessThan(1);
+			expect(previousIndicator.getBoundingClientRect().left).toBeCloseTo(previousBounds.left, 1);
+			expectSegmentedLabels(list);
+			for (const animation of previousIndicator.getAnimations({ subtree: true })) animation.finish();
+			expect(getComputedStyle(previousIndicator).opacity, 'The cleared selection finishes fading out').toBe('0');
+			expect(getComputedStyle(previousIndicator).visibility).toBe('hidden');
 			expect(within(list).getAllByRole('tab')).toHaveLength(3);
-			await userEvent.click(canvas.getByRole('tab', { name: 'Account' }));
+			await userEvent.click(canvas.getByRole('tab', { name: 'Password' }));
 			const indicator = within(list).getByRole('presentation', { hidden: true });
 			const fade = indicator
 				.getAnimations()
@@ -208,14 +225,14 @@ export const Segmented: Story = {
 			expect(fade.effect?.getTiming().duration).toBe(120);
 			fade.pause();
 			fade.currentTime = 0;
-			expect(getComputedStyle(indicator).opacity).toBe('0');
+			expect(getComputedStyle(indicator).opacity, 'The new selection starts transparent').toBe('0');
 			expectSegmentedHighlight(list);
 			expectSegmentedLabels(list);
 			fade.currentTime = 60;
 			const opacity = Number.parseFloat(getComputedStyle(indicator).opacity);
 			expect(opacity).toBeGreaterThan(0);
 			expect(opacity).toBeLessThan(1);
-			const label = within(indicator).getByText('Account');
+			const label = within(indicator).getByText('Password');
 			expect(label.closest('[data-segmented-indicator]')).toBe(indicator);
 			expect(getComputedStyle(label).opacity).toBe('1');
 			expect(
@@ -227,6 +244,31 @@ export const Segmented: Story = {
 			expect(getComputedStyle(indicator).opacity).toBe('1');
 			await waitFor(() => expectSegmentedLabels(list));
 		});
+		await step('Resume the shared fade when a new selection interrupts clearing', async () => {
+			const list = canvas.getByRole('tablist');
+			const indicator = within(list).getByRole('presentation', { hidden: true });
+			await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+			const exit = indicator
+				.getAnimations()
+				.find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity');
+			if (!exit) throw new Error('Expected the selection to start fading out');
+			exit.pause();
+			exit.currentTime = 60;
+			const opacity = Number.parseFloat(getComputedStyle(indicator).opacity);
+			await userEvent.click(canvas.getByRole('tab', { name: 'Account' }));
+			expect(within(list).getByRole('presentation', { hidden: true })).toBe(indicator);
+			const entry = indicator
+				.getAnimations()
+				.find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity');
+			if (!entry) throw new Error('Expected the new selection to resume fading in');
+			entry.pause();
+			entry.currentTime = 0;
+			expect(Number.parseFloat(getComputedStyle(indicator).opacity)).toBeCloseTo(opacity, 3);
+			expectSegmentedHighlight(list);
+			expectSegmentedLabels(list);
+			entry.finish();
+			expect(getComputedStyle(indicator).opacity).toBe('1');
+		});
 		await step('Show the initial selection immediately with reduced motion', async () => {
 			if (!('__vitest_browser__' in globalThis)) return;
 			const { cdp } = await import('vitest/browser');
@@ -235,8 +277,14 @@ export const Segmented: Story = {
 				await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 				await waitFor(() => expect(globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches).toBe(true));
 				await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
-				await userEvent.click(canvas.getByRole('tab', { name: 'Account' }));
 				const list = canvas.getByRole('tablist');
+				const emptyIndicator = within(list).getByRole('presentation', { hidden: true });
+				expect(emptyIndicator).not.toHaveAttribute('data-active');
+				expect(getComputedStyle(emptyIndicator).transitionProperty).toBe('none');
+				expect(emptyIndicator.getAnimations()).toHaveLength(0);
+				expect(getComputedStyle(emptyIndicator).opacity, 'Reduced motion clears the selection immediately').toBe('0');
+				expect(getComputedStyle(emptyIndicator).visibility).toBe('hidden');
+				await userEvent.click(canvas.getByRole('tab', { name: 'Account' }));
 				const indicator = within(list).getByRole('presentation', { hidden: true });
 				expect(getComputedStyle(indicator).opacity).toBe('1');
 				expect(
