@@ -10,10 +10,9 @@ import type { Preview } from '@storybook/react-vite';
 import '../packages/neob-ui/src/index.css';
 import './storybook.css';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const ThemedContainer = ({ children, context }: any) => {
-	const globals = context?.store?.userGlobals?.globals || context?.globals;
-	const isDark = globals?.theme === 'dark';
+const ThemedContainer = ({ children, context }: React.ComponentProps<typeof DocsContainer>) => {
+	const { globals } = context.getStoryContext(context.storyById());
+	const isDark = globals.theme === 'dark';
 	const theme = isDark ? themes.dark : themes.light;
 
 	React.useEffect(() => {
@@ -28,6 +27,7 @@ const ThemedContainer = ({ children, context }: any) => {
 		</DocsContainer>
 	);
 };
+ThemedContainer.displayName = 'ThemedContainer';
 
 if (
 	globalThis.window !== undefined &&
@@ -93,6 +93,7 @@ const preview: Preview = {
 					<Title />
 					<Subtitle />
 					<Description />
+					<Description of="story" />
 					<Primary />
 					<Stories includePrimary={false} />
 				</>
@@ -101,14 +102,30 @@ const preview: Preview = {
 		layout: 'fullscreen',
 		options: {
 			storySort: {
-				order: ['*', 'Experiments'],
+				order: [
+					'Foundations',
+					'Actions',
+					'Inputs',
+					'Navigation',
+					'Data Display',
+					'Feedback',
+					'Overlays',
+					'Layout',
+					'Effects',
+					'Compositions',
+					'Experiments',
+				],
+				method: 'alphabetical',
+				includeNames: false,
 			},
 		},
+	},
+	initialGlobals: {
+		theme: 'light',
 	},
 	globalTypes: {
 		theme: {
 			description: 'Global theme for components',
-			defaultValue: 'light',
 			toolbar: {
 				title: 'Theme',
 				icon: 'circlehollow',

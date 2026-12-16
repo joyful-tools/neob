@@ -2,25 +2,16 @@ import { Card } from './card';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Card is a content container with optional headers, titles, and body content.
- *
- * ### Usage
- * ```tsx
- * import { Card } from '@joyful-tools/neob';
- *
- * <Card>
- *   <Card.Header>
- *     <Card.Title>Card Title</Card.Title>
- *   </Card.Header>
- *   <Card.Content>Card Body Content</Card.Content>
- * </Card>
- * ```
- */
 const meta = {
-	title: 'Surfaces/Card',
+	title: 'Data Display/Card',
 	component: Card,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Card groups related information on a themed surface. Use Header, Title, and Content to give the content a clear hierarchy.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -30,6 +21,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Present a short titled summary on a card surface.' } } },
 	args: {
 		className: 'w-96',
 		children: (

@@ -20,11 +20,6 @@
 	initial-value: 0px;
 }
 
-@property --tab-highlight-inset {
-	syntax: '*';
-	inherits: true;
-}
-
 @property --popup-offset-x {
 	syntax: '<length>';
 	inherits: false;

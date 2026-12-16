@@ -62,7 +62,7 @@
 	"scripts": {
 		"build": "bun --filter @joyful.tools/neob build",
 		"format": "prettier --write . && eslint --fix .",
-		"typecheck": "bun --filter @joyful.tools/neob typecheck && bun run --cwd packages/neob-storybook typecheck",
+		"typecheck": "bun --filter @joyful.tools/neob typecheck && tsc --noEmit --project .storybook/tsconfig.json && bun run --cwd packages/neob-storybook typecheck",
 		"lint": "prettier --check . && eslint .",
 		"storybook": "storybook dev -p 6006",
 		"storybook:build": "storybook build && bun run --cwd packages/neob-storybook build",

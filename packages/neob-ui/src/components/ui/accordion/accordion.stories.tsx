@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { guardPlay } from '@/lib/storybook-interactions';
 
@@ -6,25 +6,16 @@ import { Accordion } from './accordion';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Accordion is a collapsible panel component built on Base UI with custom spring animations.
- *
- * ### Usage
- * ```tsx
- * import { Accordion } from '@joyful-tools/neob';
- *
- * <Accordion type="single" collapsible defaultValue="item-1">
- *   <Accordion.Item value="item-1">
- *     <Accordion.Trigger>What visual feedback does it use?</Accordion.Trigger>
- *     <Accordion.Content>Stark borders and spring motion.</Accordion.Content>
- *   </Accordion.Item>
- * </Accordion>
- * ```
- */
 const meta = {
 	title: 'Data Display/Accordion',
 	component: Accordion,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Accordion groups related sections behind expandable headings. Compose Item, Trigger, and Content; use multiple when readers need several sections open at once.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -34,23 +25,24 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const SingleMode: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Keep one answer open at a time in a compact FAQ.' } } },
 	render: () => (
 		<div className="w-100 rounded-2xl border-2 border-edge bg-muted/20 p-4">
 			<Accordion defaultValue={['item-1']}>
 				<Accordion.Item value="item-1">
-					<Accordion.Trigger>Item 1: Visual Design</Accordion.Trigger>
-					<Accordion.Content>The visual system uses high contrast, solid borders, and structural forms.</Accordion.Content>
+					<Accordion.Trigger>Can I customize the theme?</Accordion.Trigger>
+					<Accordion.Content>Set the accent token for your brand, or scope a theme to part of your interface.</Accordion.Content>
 				</Accordion.Item>
 				<Accordion.Item value="item-2">
-					<Accordion.Trigger>Item 2: React 19 Core</Accordion.Trigger>
+					<Accordion.Trigger>Which React version is required?</Accordion.Trigger>
 					<Accordion.Content>
-						React 19 introduces automatic ref forwarding, Server Actions, and enhanced hooks to simplify UI coordination.
+						Use React 19. Components accept refs as props, including the trigger and content elements in this example.
 					</Accordion.Content>
 				</Accordion.Item>
 				<Accordion.Item value="item-3">
-					<Accordion.Trigger>Item 3: Base UI Primitives</Accordion.Trigger>
+					<Accordion.Trigger>Can I use keyboard navigation?</Accordion.Trigger>
 					<Accordion.Content>
-						Base UI offers unstyled, highly accessible foundations that give you complete design freedom.
+						Focus a heading and use the arrow keys to move between sections. Press Enter or Space to expand the focused section.
 					</Accordion.Content>
 				</Accordion.Item>
 			</Accordion>
@@ -59,41 +51,44 @@ export const SingleMode: Story = {
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 
-		const trigger1 = canvas.getByRole('button', { name: /Visual Design/i });
-		const trigger2 = canvas.getByRole('button', { name: /React 19 Core/i });
-		const trigger3 = canvas.getByRole('button', { name: /Base UI Primitives/i });
+		const trigger1 = canvas.getByRole('button', { name: 'Can I customize the theme?' });
+		const trigger2 = canvas.getByRole('button', { name: 'Which React version is required?' });
+		const trigger3 = canvas.getByRole('button', { name: 'Can I use keyboard navigation?' });
 
 		await expect(trigger1).toHaveAttribute('aria-expanded', 'true');
 		await expect(trigger2).toHaveAttribute('aria-expanded', 'false');
 		await expect(trigger3).toHaveAttribute('aria-expanded', 'false');
 
 		await userEvent.click(trigger2);
-		// Wait for grid-rows CSS transition to trigger
-		await new Promise((resolve) => setTimeout(resolve, 300));
-		await expect(trigger1).toHaveAttribute('aria-expanded', 'false');
-		await expect(trigger2).toHaveAttribute('aria-expanded', 'true');
+		await waitFor(() => {
+			expect(trigger1).toHaveAttribute('aria-expanded', 'false');
+			expect(trigger2).toHaveAttribute('aria-expanded', 'true');
+		});
 
 		await userEvent.click(trigger2);
-		await new Promise((resolve) => setTimeout(resolve, 300));
-		await expect(trigger2).toHaveAttribute('aria-expanded', 'false');
+		await waitFor(() => expect(trigger2).toHaveAttribute('aria-expanded', 'false'));
 	}),
 };
 
 export const MultipleMode: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Let reviewers compare deployment settings across several open sections.' } },
+	},
 	render: () => (
 		<div className="w-100 rounded-2xl border-2 border-edge bg-muted/20 p-4">
 			<Accordion multiple defaultValue={['item-1', 'item-3']}>
 				<Accordion.Item value="item-1">
-					<Accordion.Trigger>Panel 1</Accordion.Trigger>
-					<Accordion.Content>This is panel 1 content.</Accordion.Content>
+					<Accordion.Trigger>Deployment</Accordion.Trigger>
+					<Accordion.Content>The production build deploys from the main branch after checks pass.</Accordion.Content>
 				</Accordion.Item>
 				<Accordion.Item value="item-2">
-					<Accordion.Trigger>Panel 2</Accordion.Trigger>
-					<Accordion.Content>This is panel 2 content.</Accordion.Content>
+					<Accordion.Trigger>Environment variables</Accordion.Trigger>
+					<Accordion.Content>Preview builds use a separate set of variables from production.</Accordion.Content>
 				</Accordion.Item>
 				<Accordion.Item value="item-3">
-					<Accordion.Trigger>Panel 3</Accordion.Trigger>
-					<Accordion.Content>This is panel 3 content.</Accordion.Content>
+					<Accordion.Trigger>Access</Accordion.Trigger>
+					<Accordion.Content>Maintainers can deploy; reviewers can inspect previews and leave feedback.</Accordion.Content>
 				</Accordion.Item>
 			</Accordion>
 		</div>
@@ -101,24 +96,26 @@ export const MultipleMode: Story = {
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 
-		const trigger1 = canvas.getByRole('button', { name: /Panel 1/i });
-		const trigger2 = canvas.getByRole('button', { name: /Panel 2/i });
-		const trigger3 = canvas.getByRole('button', { name: /Panel 3/i });
+		const trigger1 = canvas.getByRole('button', { name: 'Deployment' });
+		const trigger2 = canvas.getByRole('button', { name: 'Environment variables' });
+		const trigger3 = canvas.getByRole('button', { name: 'Access' });
 
 		await expect(trigger1).toHaveAttribute('aria-expanded', 'true');
 		await expect(trigger2).toHaveAttribute('aria-expanded', 'false');
 		await expect(trigger3).toHaveAttribute('aria-expanded', 'true');
 
 		await userEvent.click(trigger2);
-		await new Promise((resolve) => setTimeout(resolve, 300));
-		await expect(trigger1).toHaveAttribute('aria-expanded', 'true');
-		await expect(trigger2).toHaveAttribute('aria-expanded', 'true');
-		await expect(trigger3).toHaveAttribute('aria-expanded', 'true');
+		await waitFor(() => {
+			expect(trigger1).toHaveAttribute('aria-expanded', 'true');
+			expect(trigger2).toHaveAttribute('aria-expanded', 'true');
+			expect(trigger3).toHaveAttribute('aria-expanded', 'true');
+		});
 
 		await userEvent.click(trigger1);
-		await new Promise((resolve) => setTimeout(resolve, 300));
-		await expect(trigger1).toHaveAttribute('aria-expanded', 'false');
-		await expect(trigger2).toHaveAttribute('aria-expanded', 'true');
-		await expect(trigger3).toHaveAttribute('aria-expanded', 'true');
+		await waitFor(() => {
+			expect(trigger1).toHaveAttribute('aria-expanded', 'false');
+			expect(trigger2).toHaveAttribute('aria-expanded', 'true');
+			expect(trigger3).toHaveAttribute('aria-expanded', 'true');
+		});
 	}),
 };

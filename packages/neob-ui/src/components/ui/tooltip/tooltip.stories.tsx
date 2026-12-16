@@ -9,22 +9,17 @@ import { Tooltip } from './tooltip';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Tooltip provides descriptive hover text popovers.
- *
- * ### Usage
- * ```tsx
- * import { Tooltip } from '@joyful-tools/neob';
- *
- * <Tooltip content="Important context">
- *   <span>Hover Me</span>
- * </Tooltip>
- * ```
- */
 const meta = {
-	title: 'Feedback/Tooltip',
+	title: 'Overlays/Tooltip',
 	component: Tooltip,
 	parameters: {
+		docs: {
+			story: { inline: false, height: '480px' },
+			description: {
+				component:
+					'Tooltip provides short supporting text on hover or focus. Wrap related triggers in Tooltip.Provider, supply content, and use a deliberate long press for touch-only details.',
+			},
+		},
 		layout: 'centered',
 	},
 	decorators: [
@@ -41,6 +36,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Explain a button on hover or keyboard focus.' } } },
 	args: {
 		content: 'This is a high-contrast tooltip!',
 		side: 'top',
@@ -56,6 +52,10 @@ export const Default: Story = {
 };
 
 export const ButtonAction: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Keep synchronous and asynchronous button actions available through tooltip triggers.' } },
+	},
 	render: () => {
 		const [count, setCount] = useState(0);
 		const [saved, setSaved] = useState(0);
@@ -148,6 +148,9 @@ const cornerOptions = [
 ];
 
 export const WithArrow: Story = {
+	parameters: {
+		docs: { description: { story: 'Compare placements and corner shapes on a themed tooltip, including near a viewport edge.' } },
+	},
 	args: {
 		content: 'One continuous tooltip surface',
 		showArrow: true,
@@ -229,6 +232,9 @@ export const WithArrow: Story = {
 };
 
 export const GatedTouch: Story = {
+	parameters: {
+		docs: { description: { story: 'Long-press on touch devices to open supporting text without interfering with scrolling.' } },
+	},
 	args: {
 		content: 'Success! Long press worked.',
 	},

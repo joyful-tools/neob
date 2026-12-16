@@ -8,8 +8,15 @@ import { ThreeCardScene } from './card-3d-three';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {
-	title: 'Experiments/Card3D',
+	tags: ['autodocs'],
+	title: 'Experiments/3D Card',
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Card3d tilts a card in response to pointer, touch, or device motion. Use its render callback when the card content needs the current tilt.',
+			},
+		},
 		layout: 'centered',
 	},
 } satisfies Meta;
@@ -37,6 +44,7 @@ function SpecimenCard() {
 		</div>
 	);
 }
+SpecimenCard.displayName = 'SpecimenCard';
 
 function HolographicCard() {
 	return (
@@ -59,6 +67,7 @@ function HolographicCard() {
 		</div>
 	);
 }
+HolographicCard.displayName = 'HolographicCard';
 
 function OverlayCard() {
 	const [showInfo, setShowInfo] = useState(false);
@@ -99,8 +108,10 @@ function OverlayCard() {
 		</button>
 	);
 }
+OverlayCard.displayName = 'OverlayCard';
 
 export const SpringHover: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Tilt a layered card with a spring response.' } } },
 	render: () => (
 		<div className="h-122.5 w-87.5">
 			<OverlayCard />
@@ -109,6 +120,7 @@ export const SpringHover: Story = {
 };
 
 export const ShinyHover: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Add a reflective finish to an interactive card.' } } },
 	render: () => (
 		<div className="h-122.5 w-87.5">
 			<Card3d className="h-full rounded-2xl" enableDeviceMotion enableTouch shiny>
@@ -119,6 +131,7 @@ export const ShinyHover: Story = {
 };
 
 export const ThreeDimensional: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Drive a three-dimensional scene from the card tilt.' } } },
 	render: () => (
 		<div className="h-122.5 w-87.5">
 			<Card3d className="h-full rounded-2xl" enableDeviceMotion enableTouch>

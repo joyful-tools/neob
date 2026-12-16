@@ -11,6 +11,12 @@ const meta = {
 	title: 'Inputs/Slider',
 	component: Slider,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Slider selects a number or range with pointer and keyboard input. Use ticks for stepped values, an array for a range, and thumbLabels to name each range endpoint.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -43,6 +49,7 @@ function expectAnchoredRange(slider: HTMLElement, vertical: boolean, rtl = false
 }
 
 export const Continuous: Story = {
+	parameters: { docs: { description: { story: 'Adjust a continuous volume value.' } } },
 	args: {
 		label: 'Volume',
 		'aria-label': 'Volume',
@@ -61,6 +68,7 @@ export const Continuous: Story = {
 };
 
 export const Ticks: Story = {
+	parameters: { docs: { description: { story: 'Choose opacity in fixed increments with larger keyboard steps.' } } },
 	args: {
 		mode: 'ticks',
 		label: 'Opacity',
@@ -82,6 +90,7 @@ export const Ticks: Story = {
 };
 
 export const Range: Story = {
+	parameters: { docs: { description: { story: 'Compare horizontal and vertical two-thumb price ranges.' } } },
 	args: {
 		mode: 'ticks',
 		label: 'Price range',
@@ -127,6 +136,7 @@ export const Range: Story = {
 };
 
 export const Disabled: Story = {
+	parameters: { docs: { description: { story: 'Show a locked numeric setting.' } } },
 	args: {
 		label: 'Locked setting',
 		'aria-label': 'Locked setting',

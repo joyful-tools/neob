@@ -4,12 +4,16 @@ import { useScrollPercentage } from './scroll-percentage';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * ScrollPercentage tracks and displays the scroll percentage of an element.
- */
 const meta = {
-	title: 'Experiments/ScrollPercentage',
+	tags: ['autodocs'],
+	title: 'Experiments/Scroll Percentage',
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'useScrollPercentage reports progress through a scrollable element. Pass an axis and a ref to the viewport to drive a progress display.',
+			},
+		},
 		layout: 'centered',
 	},
 } satisfies Meta;
@@ -18,6 +22,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Scroll a bounded panel to update a percentage indicator.' } } },
 	render: () => {
 		const containerRef = useRef<HTMLDivElement>(null);
 		const percentage = useScrollPercentage('y', containerRef);

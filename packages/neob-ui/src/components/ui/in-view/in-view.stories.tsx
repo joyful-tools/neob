@@ -3,32 +3,36 @@ import { action } from 'storybook/actions';
 import { expect, waitFor, within } from 'storybook/test';
 
 import { guardPlay } from '@/lib/storybook-interactions';
+import { cn } from '@/lib/utilities';
 
 import { InView } from './in-view';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * InView triggers animations and events when a component scrolls into view.
- */
 const meta = {
-	title: 'Experiments/InView',
+	tags: ['autodocs'],
+	title: 'Experiments/In View',
 	component: InView,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'InView observes when content enters a viewport. Use the children callback to react to visibility, and tune once, rootMargin, and threshold.',
+			},
+		},
 		layout: 'centered',
 	},
 	args: {
 		once: true,
 		rootMargin: '-15%',
 		threshold: 0,
-		children: () => null,
 	},
 } satisfies Meta<typeof InView>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<React.ComponentProps<typeof InView>, 'root' | 'children'>>;
 
-function InViewDemo(args: Omit<React.ComponentProps<typeof InView>, 'root' | 'rootMargin' | 'children'>) {
+function InViewDemo(args: Omit<React.ComponentProps<typeof InView>, 'root' | 'children'>) {
 	// useState + callback ref so InView receives the real DOM element after mount,
 	// triggering IO reconstruction with the correct root (instead of null).
 	const [container, setContainer] = useState<HTMLDivElement | null>(null);
@@ -46,16 +50,17 @@ function InViewDemo(args: Omit<React.ComponentProps<typeof InView>, 'root' | 'ro
 					<div className="text-center font-mono text-lg font-black text-black dark:text-white">Scroll down ↓</div>
 					{/* root=container scopes the IntersectionObserver to the scrollable div,
 				    so container.scroll() reliably fires the callback in both browser and headless environments. */}
-					<InView {...args} root={container} rootMargin="0px" onviewchange={action('view-change')}>
+					<InView {...args} root={container} onviewchange={action('view-change')}>
 						{({ inView, visibility }) => (
 							<div
 								style={{ visibility }}
 								data-testid="target"
-								className={`rounded-lg border-2 border-edge bg-pink px-4 py-2 font-mono text-sm font-black text-black transition-all duration-700 ${
-									inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
-								}`}
+								className={cn(
+									'rounded-lg border-2 border-edge bg-pink px-4 py-2 font-mono text-sm font-black text-black transition-all duration-700',
+									inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
+								)}
 							>
-								Hello World
+								Release highlights
 							</div>
 						)}
 					</InView>
@@ -64,8 +69,10 @@ function InViewDemo(args: Omit<React.ComponentProps<typeof InView>, 'root' | 'ro
 		</div>
 	);
 }
+InViewDemo.displayName = 'InViewDemo';
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Scroll the example to trigger a visibility-driven reveal.' } } },
 	render: (args) => <InViewDemo {...args} />,
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

@@ -31,28 +31,22 @@
 }
 
 @utility neo-segmented-indicator {
-	--tab-highlight-inset: calc(var(--active-tab-top) + 2px) calc(100% - var(--active-tab-left) - var(--active-tab-width) + 2px)
-		calc(100% - var(--active-tab-top) - var(--active-tab-height) + 2px) calc(var(--active-tab-left) + 2px);
+	--surface-gradient-size: calc(var(--active-tab-left) + var(--active-tab-width) + var(--active-tab-right))
+		calc(var(--active-tab-top) + var(--active-tab-height) + var(--active-tab-bottom));
 	position: absolute;
-	inset: 0;
+	inset: calc(var(--active-tab-top) + 2px) calc(100% - var(--active-tab-left) - var(--active-tab-width) + 2px)
+		calc(100% - var(--active-tab-top) - var(--active-tab-height) + 2px) calc(var(--active-tab-left) + 2px);
 	pointer-events: none;
-	clip-path: inset(var(--tab-highlight-inset) round var(--radius-lg));
-
-	&::after {
-		content: '';
-		position: absolute;
-		inset: var(--tab-highlight-inset);
-		border: 2px solid var(--primary-container-edge);
-		border-radius: var(--radius-lg);
-	}
+	border: 2px solid var(--primary-container-edge);
+	border-radius: var(--radius-lg);
+	/* Offset the full-list finish as the bordered highlight moves beneath it. */
+	background-origin: border-box;
+	background-position: calc(-1 * (var(--active-tab-left) + 2px)) calc(-1 * (var(--active-tab-top) + 2px));
 
 	@variant motion-safe {
-		transition: clip-path 200ms cubic-bezier(0.16, 1, 0.3, 1);
-
-		&::after {
-			transition: inherit;
-			transition-property: inset;
-		}
+		transition:
+			inset 200ms cubic-bezier(0.16, 1, 0.3, 1),
+			background-position 200ms cubic-bezier(0.16, 1, 0.3, 1);
 	}
 }
 

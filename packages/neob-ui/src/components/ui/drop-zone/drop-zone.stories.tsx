@@ -10,22 +10,16 @@ import { DropZone, type DropZoneResult } from './drop-zone';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * DropZone is an interactive area for file dragging, dropping, and validation.
- *
- * ### Usage
- * ```tsx
- * import { DropZone } from '@joyful-tools/neob';
- *
- * <DropZone onDrop={handleFiles} accept={{ 'image/*': ['.png', '.jpg'] }}>
- *   <p>Drag images here or click to select</p>
- * </DropZone>
- * ```
- */
 const meta = {
-	title: 'Inputs/DropZone',
+	title: 'Inputs/Drop Zone',
 	component: DropZone,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'DropZone accepts dropped or selected files and reports acceptedFiles and rejectedFiles through action. Configure accept and size limits; use openFilePicker from the render callback for a browse button.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -99,6 +93,10 @@ function createMockDataTransfer(files: File[]): DataTransfer {
 }
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Choose or drop images and inspect the accepted and rejected file names.' } },
+	},
 	render: () => {
 		const [results, setResults] = useState<DropZoneResult | null>(null);
 
@@ -176,6 +174,7 @@ export const Default: Story = {
 };
 
 export const InvalidFileRejection: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Validate file type and size before starting an upload.' } } },
 	render: () => {
 		const [results, setResults] = useState<DropZoneResult | null>(null);
 
@@ -249,6 +248,10 @@ export const InvalidFileRejection: Story = {
 };
 
 export const FullPageDropZone: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Accept images dropped anywhere on the page while keeping a visible file picker.' } },
+	},
 	render: () => {
 		const [results, setResults] = useState<DropZoneResult | null>(null);
 

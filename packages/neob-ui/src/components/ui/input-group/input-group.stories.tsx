@@ -10,24 +10,16 @@ import { InputGroup } from './input-group';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * InputGroup is a layout pattern combining inputs, labels, and prepended/appended text/button addons.
- *
- * ### Usage
- * ```tsx
- * import { InputGroup } from '@joyful-tools/neob';
- *
- * <InputGroup>
- *   <InputGroup.Addon>$</InputGroup.Addon>
- *   <InputGroup.Input type="number" placeholder="0.00" />
- *   <InputGroup.Button>Submit</InputGroup.Button>
- * </InputGroup>
- * ```
- */
 const meta = {
-	title: 'Inputs/InputGroup',
+	title: 'Inputs/Input Group',
 	component: InputGroup,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'InputGroup combines an editable field with icons, text, or actions on one surface. Compose Input, Addon, Suffix, and Button and manage the input value as usual.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -49,6 +41,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Start with an editable username inside a grouped surface.' } } },
 	render: (args) => (
 		<div className="w-80">
 			<InputGroup {...args}>
@@ -59,6 +52,7 @@ export const Default: Story = {
 };
 
 export const WithLeftIcon: Story = {
+	parameters: { docs: { description: { story: 'Add a search icon to identify a log search field.' } } },
 	render: (args) => (
 		<div className="w-80">
 			<InputGroup {...args}>
@@ -72,6 +66,7 @@ export const WithLeftIcon: Story = {
 };
 
 export const WithSuffix: Story = {
+	parameters: { docs: { description: { story: 'Show the fixed domain suffix beside an editable service name.' } } },
 	render: (args) => (
 		<div className="w-80">
 			<InputGroup {...args}>
@@ -83,6 +78,7 @@ export const WithSuffix: Story = {
 };
 
 export const Clearable: Story = {
+	parameters: { docs: { description: { story: 'Reveal an inline clear action after typing a value.' } } },
 	render: (args) => {
 		const [value, setValue] = useState('');
 		return (
@@ -120,6 +116,7 @@ export const Clearable: Story = {
 };
 
 export const Numeric: Story = {
+	parameters: { docs: { description: { story: 'Keep a numeric input and drag control in sync.' } } },
 	render: (args) => {
 		const [value, setValue] = useState(50);
 		return (
@@ -151,6 +148,7 @@ export const Numeric: Story = {
 };
 
 export const ComplexComposition: Story = {
+	parameters: { docs: { description: { story: 'Combine a leading icon, editable username, and fixed email suffix.' } } },
 	render: (args) => {
 		return (
 			<div className="flex w-96 flex-col gap-4">
@@ -167,6 +165,7 @@ export const ComplexComposition: Story = {
 };
 
 export const Disabled: Story = {
+	parameters: { docs: { description: { story: 'Disable a field and its grouped contents.' } } },
 	args: {
 		disabled: true,
 	},
@@ -183,6 +182,7 @@ export const Disabled: Story = {
 };
 
 export const Error: Story = {
+	parameters: { docs: { description: { story: 'Connect an invalid email field to its visible error message.' } } },
 	args: {
 		error: true,
 		'aria-describedby': 'input-group-error-message',

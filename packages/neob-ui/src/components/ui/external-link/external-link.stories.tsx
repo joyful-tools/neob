@@ -6,14 +6,17 @@ import { ExternalLink } from './external-link';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * ExternalLink is an anchor tag wrapper that opens links in a new tab by default
- * and reveals a sliding ArrowSquareOut icon on hover/focus.
- */
 const meta = {
-	title: 'Component/ExternalLink',
+	tags: ['autodocs'],
+	title: 'Navigation/External Link',
 	component: ExternalLink,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'ExternalLink adds an external-link indicator on hover or focus and opens a new tab by default. Set openInNewTab to false for same-tab navigation.',
+			},
+		},
 		layout: 'centered',
 	},
 } satisfies Meta<typeof ExternalLink>;
@@ -22,6 +25,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Link to supporting documentation from a sentence.' } } },
 	render: (args) => (
 		<div className="font-sans text-xl text-black dark:text-white">
 			Please <ExternalLink {...args} data-testid="link" /> to read more.

@@ -12,31 +12,16 @@ type TableStoryProperties = {
 	total?: string;
 };
 
-/**
- * Table is a tabular data container with high-contrast borders.
- *
- * ### Usage
- * ```tsx
- * import { Table } from '@joyful-tools/neob';
- *
- * <Table>
- *   <Table.Header>
- *     <Table.Row>
- *       <Table.Head>Name</Table.Head>
- *     </Table.Row>
- *   </Table.Header>
- *   <Table.Body>
- *     <Table.Row>
- *       <Table.Cell>Alice</Table.Cell>
- *     </Table.Row>
- *   </Table.Body>
- * </Table>
- * ```
- */
 const meta = {
 	title: 'Data Display/Table',
 	component: Table,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Table presents structured records. Compose Header, Body, Row, Head, and Cell; use Footer for summaries. Wide content can scroll inside the built-in container.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -52,6 +37,7 @@ const INVOICES = [
 ];
 
 export const Default: import('@storybook/react-vite').StoryObj<TableStoryProperties> = {
+	parameters: { docs: { description: { story: 'Read invoice records with consistent column alignment.' } } },
 	args: {
 		invoices: INVOICES,
 		showFooter: false,
@@ -85,6 +71,7 @@ export const Default: import('@storybook/react-vite').StoryObj<TableStoryPropert
 };
 
 export const WithFooter: import('@storybook/react-vite').StoryObj<TableStoryProperties> = {
+	parameters: { docs: { description: { story: 'Add an aggregate total below invoice rows.' } } },
 	args: {
 		invoices: INVOICES,
 		showFooter: true,
@@ -127,6 +114,10 @@ export const WithFooter: import('@storybook/react-vite').StoryObj<TableStoryProp
 };
 
 export const HorizontalOverflow: import('@storybook/react-vite').StoryObj<typeof Table> = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Keep all columns available in a narrow viewport through horizontal scrolling.' } },
+	},
 	render: () => (
 		<div className="w-64">
 			<Table className="min-w-200">

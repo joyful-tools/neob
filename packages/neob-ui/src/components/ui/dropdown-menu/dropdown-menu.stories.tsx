@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { action } from 'storybook/actions';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
@@ -12,26 +13,17 @@ type DropdownMenuStoryProperties = {
 	triggerLabel: string;
 };
 
-/**
- * DropdownMenu is a popover menu displaying standard list options.
- *
- * ### Usage
- * ```tsx
- * import { DropdownMenu } from '@joyful-tools/neob';
- *
- * <DropdownMenu>
- *   <DropdownMenu.Trigger>Actions</DropdownMenu.Trigger>
- *   <DropdownMenu.Content>
- *     <DropdownMenu.Item action={edit}>Edit</DropdownMenu.Item>
- *     <DropdownMenu.Item action={remove}>Delete</DropdownMenu.Item>
- *   </DropdownMenu.Content>
- * </DropdownMenu>
- * ```
- */
 const meta = {
-	title: 'Navigation/DropdownMenu',
+	title: 'Navigation/Dropdown Menu',
 	component: DropdownMenu,
 	parameters: {
+		docs: {
+			story: { inline: false, height: '480px' },
+			description: {
+				component:
+					'DropdownMenu collects actions behind a trigger. Compose Trigger, Content, and Item; use labels, groups, separators, and disabled items to organize choices.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -41,6 +33,7 @@ export default meta;
 type Story = StoryObj<DropdownMenuStoryProperties>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Browse grouped account actions, including an unavailable option and sign out.' } } },
 	args: {
 		triggerLabel: 'Open Account Menu',
 	},
@@ -124,55 +117,107 @@ export const Default: Story = {
 	}),
 };
 
-export const FlipsNearViewportEdge: Story = {
-	render: () => (
-		<div className="fixed inset-x-0 bottom-4 flex justify-center">
-			<DropdownMenu>
-				<DropdownMenu.Trigger>
-					<Button>Open Menu Near Edge</Button>
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="center">
-					{Array.from({ length: 6 }, (_, index) => (
-						<DropdownMenu.Item key={index}>Action {index + 1}</DropdownMenu.Item>
-					))}
-				</DropdownMenu.Content>
-			</DropdownMenu>
-		</div>
-	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const body = within(document.body);
-		await userEvent.click(canvas.getByRole('button', { name: 'Open Menu Near Edge' }));
-		const menu = await body.findByRole('menu');
-		const scrollArea = menu.querySelector<HTMLElement>('.overflow-y-auto') ?? menu;
+export const RowActions: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story:
+					'Offer a document action in a compact row. Move the row between the top and bottom of the viewport to compare menu placement.',
+			},
+			story: { inline: false, height: '480px' },
+		},
+	},
+	render: () => {
+		const [atBottom, setAtBottom] = useState(false);
+		return (
+			<>
+				<div className="flex min-h-80 items-center justify-center">
+					<Button variant="subtle" action={() => setAtBottom((value) => !value)}>
+						{atBottom ? 'Move to top' : 'Move to bottom'}
+					</Button>
+				</div>
+				<div
+					className="fixed inset-x-4 flex items-center justify-between gap-4 rounded-xl border-2 border-edge bg-card p-3 text-card-foreground"
+					style={{ top: atBottom ? undefined : 16, bottom: atBottom ? 16 : undefined }}
+				>
+					<span>release-notes.md</span>
+					<DropdownMenu>
+						<DropdownMenu.Trigger>
+							<Button>Document actions</Button>
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content align="center">
+							<DropdownMenu.Item>Download release notes</DropdownMenu.Item>
+						</DropdownMenu.Content>
+					</DropdownMenu>
+				</div>
+			</>
+		);
+	},
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Open a compact row menu', async () => {
+			const canvas = within(canvasElement);
+			const body = within(document.body);
+			const trigger = canvas.getByRole('button', { name: 'Document actions' });
+			await userEvent.click(trigger);
+			const menu = await body.findByRole('menu');
+			const availableHeight = window.innerHeight - trigger.getBoundingClientRect().bottom - 6 - 5;
+			const minimumHeight = Math.min(128, availableHeight);
 
-		await waitFor(() => {
-			expect(menu).toHaveAttribute('data-side', 'top');
-			expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
-			expect(scrollArea.scrollHeight).toBe(scrollArea.clientHeight);
+			await waitFor(() => {
+				expect(menu).toHaveAttribute('data-side', 'bottom');
+				expect(menu.getBoundingClientRect().height).toBeCloseTo(minimumHeight, 0);
+				expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+			});
+		});
+		await userEvent.keyboard('{Escape}');
+		await waitFor(() => expect(within(document.body).queryByRole('menu')).not.toBeInTheDocument());
+		await userEvent.click(within(canvasElement).getByRole('button', { name: 'Move to bottom' }));
+		await step('Place the menu above a bottom row', async () => {
+			const canvas = within(canvasElement);
+			const body = within(document.body);
+			await userEvent.click(canvas.getByRole('button', { name: 'Document actions' }));
+			const menu = await body.findByRole('menu');
+			const scrollArea = menu.querySelector<HTMLElement>('.overflow-y-auto') ?? menu;
+
+			await waitFor(() => {
+				expect(menu).toHaveAttribute('data-side', 'top');
+				expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+				expect(scrollArea.scrollHeight).toBe(scrollArea.clientHeight);
+			});
 		});
 	}),
 };
 
 export const ScrollsWithinViewport: Story = {
-	render: () => (
-		<div className="fixed inset-x-0 top-3/4 flex justify-center">
-			<DropdownMenu>
-				<DropdownMenu.Trigger>
-					<Button>Open Tall Menu</Button>
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="center">
-					{Array.from({ length: 40 }, (_, index) => (
-						<DropdownMenu.Item key={index}>Action {index + 1}</DropdownMenu.Item>
-					))}
-				</DropdownMenu.Content>
-			</DropdownMenu>
-		</div>
-	),
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Switch between workspaces in a long menu that stays within the available viewport.' } },
+	},
+	render: () => {
+		const [workspace, setWorkspace] = useState(1);
+		return (
+			<div className="fixed inset-x-0 top-3/4 flex flex-col items-center gap-3">
+				<p className="text-sm text-muted-foreground">Current workspace: {workspace}</p>
+				<DropdownMenu>
+					<DropdownMenu.Trigger>
+						<Button>Switch workspace</Button>
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="center">
+						{Array.from({ length: 40 }, (_, index) => (
+							<DropdownMenu.Item key={index} action={() => setWorkspace(index + 1)}>
+								Workspace {index + 1}
+							</DropdownMenu.Item>
+						))}
+					</DropdownMenu.Content>
+				</DropdownMenu>
+			</div>
+		);
+	},
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const body = within(document.body);
-		await userEvent.click(canvas.getByRole('button', { name: 'Open Tall Menu' }));
+		await userEvent.click(canvas.getByRole('button', { name: 'Switch workspace' }));
 		const menu = await body.findByRole('menu');
 		const scrollArea = menu.querySelector<HTMLElement>('.overflow-y-auto') ?? menu;
 
@@ -186,46 +231,13 @@ export const ScrollsWithinViewport: Story = {
 
 		await waitFor(() => expect(menu).toHaveFocus());
 		await userEvent.keyboard('{End}');
-		const lastItem = body.getByRole('menuitem', { name: 'Action 40' });
+		const lastItem = body.getByRole('menuitem', { name: 'Workspace 40' });
 		await waitFor(() => {
 			expect(lastItem).toHaveFocus();
 			expect(scrollArea.scrollTop).toBeGreaterThan(0);
 			expect(scrollArea).toHaveAttribute('data-edge-fade-top');
 			expect(scrollArea).not.toHaveAttribute('data-edge-fade-bottom');
 			expect(lastItem.getBoundingClientRect().bottom).toBeLessThanOrEqual(menu.getBoundingClientRect().bottom);
-		});
-	}),
-};
-
-export const SmallMenu: Story = {
-	parameters: {
-		docs: { description: { story: 'A menu with a single action keeps enough space around its item to remain easy to scan and select.' } },
-	},
-	render: () => (
-		<div className="fixed inset-x-0 top-4 flex justify-center">
-			<DropdownMenu>
-				<DropdownMenu.Trigger>
-					<Button>Open Short Menu</Button>
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="center">
-					<DropdownMenu.Item>Only Action</DropdownMenu.Item>
-				</DropdownMenu.Content>
-			</DropdownMenu>
-		</div>
-	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const body = within(document.body);
-		const trigger = canvas.getByRole('button', { name: 'Open Short Menu' });
-		await userEvent.click(trigger);
-		const menu = await body.findByRole('menu');
-		const availableHeight = window.innerHeight - trigger.getBoundingClientRect().bottom - 6 - 5;
-		const minimumHeight = Math.min(128, availableHeight);
-
-		await waitFor(() => {
-			expect(menu).toHaveAttribute('data-side', 'bottom');
-			expect(menu.getBoundingClientRect().height).toBeCloseTo(minimumHeight, 0);
-			expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
 		});
 	}),
 };

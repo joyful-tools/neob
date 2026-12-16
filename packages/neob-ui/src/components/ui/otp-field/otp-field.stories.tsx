@@ -9,22 +9,18 @@ import { OTPField } from './otp-field';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Render one `OTPField.Input` per character. Separators can sit between inputs
- * without becoming part of the code or interrupting keyboard navigation.
- *
- * ```tsx
- * import { OTPField } from '@joyful.tools/neob';
- *
- * <OTPField value={otp} onValueChange={setOtp} length={6}>
- *   {Array.from({ length: 6 }, (_, index) => <OTPField.Input key={index} index={index} />)}
- * </OTPField>
- * ```
- */
 const meta = {
-	title: 'Inputs/OTPField',
+	title: 'Inputs/OTP Field',
 	component: OTPField,
-	parameters: { layout: 'centered' },
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'OTPField collects a fixed-length code through individual inputs. Compose Input slots, choose numeric or alphanumeric validation, and use action or autoSubmit when the code is complete.',
+			},
+		},
+		layout: 'centered',
+	},
 	tags: ['autodocs'],
 	args: { onValueChange: fn(), action: fn() },
 } satisfies Meta<typeof OTPField>;
@@ -39,6 +35,7 @@ async function expectSelected(input: HTMLElement) {
 }
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Pair a device using a six-character code with a visual separator.' } } },
 	name: 'Grouped device code',
 	args: { length: 6 },
 	argTypes: { length: { control: { type: 'number', min: 1, max: 8, step: 1 } } },
@@ -97,6 +94,7 @@ export const Default: Story = {
 };
 
 export const Numeric: Story = {
+	parameters: { docs: { description: { story: 'Adjust code length, enter digits, and reset the form.' } } },
 	name: 'Adjustable numeric code',
 	args: { validationMode: 'numeric', defaultValue: '12', autoFocus: true, name: 'code' },
 	argTypes: { length: { control: false } },
@@ -269,7 +267,10 @@ export const Numeric: Story = {
 
 export const Controlled: Story = {
 	name: 'Controlled with validation',
-	parameters: { controls: { include: ['disabled', 'autoFocus', 'name'] } },
+	parameters: {
+		docs: { description: { story: 'Validate an invitation code in application state and provide example and clear actions.' } },
+		controls: { include: ['disabled', 'autoFocus', 'name'] },
+	},
 	render: ({ onValueChange, ...args }) => {
 		const example = '5678';
 		const [value, setValue] = useState('');
@@ -376,7 +377,10 @@ export const Controlled: Story = {
 
 export const FormSubmission: Story = {
 	name: 'Auto-submit',
-	parameters: { controls: { include: ['autoFocus'] } },
+	parameters: {
+		docs: { description: { story: 'Verify an email automatically when a complete code is entered.' } },
+		controls: { include: ['autoFocus'] },
+	},
 	render: (args) => {
 		const example = '00XY';
 		const [submitted, setSubmitted] = useState('');

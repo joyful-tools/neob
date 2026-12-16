@@ -21,6 +21,7 @@ export default defineConfig(
 			'**/.cloudflare',
 			'**/.wrangler',
 			'**/coverage',
+			'**/.tmp',
 			'vite.config.ts',
 			'packages/neob-ui/vite.config.ts',
 			'raw_pagination.tsx',

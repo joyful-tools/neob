@@ -6,24 +6,16 @@ import { ButtonGroup } from './button-group';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * ButtonGroup provides a cohesive layout for grouping related buttons with shared borders.
- *
- * ### Usage
- * ```tsx
- * import { ButtonGroup } from '@joyful-tools/neob';
- *
- * <ButtonGroup>
- *   <ButtonGroup.Button active>Left</ButtonGroup.Button>
- *   <ButtonGroup.Button>Middle</ButtonGroup.Button>
- *   <ButtonGroup.Button>Right</ButtonGroup.Button>
- * </ButtonGroup>
- * ```
- */
 const meta = {
-	title: 'Inputs/ButtonGroup',
+	title: 'Actions/Button Group',
 	component: ButtonGroup,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'ButtonGroup presents related choices in one connected control. Give each Button a value and use defaultValue or value/action to manage selection.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -33,6 +25,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Filter a list by status using a single selected option.' } } },
 	render: () => (
 		<ButtonGroup defaultValue="all">
 			<ButtonGroup.Button value="all">All Items</ButtonGroup.Button>
@@ -67,6 +60,7 @@ export const Default: Story = {
 };
 
 export const Sizes: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Compare compact, standard, and large connected controls.' } } },
 	render: () => (
 		<div className="flex flex-col gap-6">
 			<ButtonGroup defaultValue="first" size="sm">

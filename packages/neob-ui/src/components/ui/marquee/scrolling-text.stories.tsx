@@ -16,16 +16,16 @@ const SCROLL_SPEED = 60;
 
 const marqueeStyle: CustomCSSProperties = { '--gap': `${GAP_REM}rem` };
 
-/**
- * ScrollingText demonstrates conditional marquee scrolling: the text only
- * animates when it overflows its container on a single line. When it fits,
- * it renders as static text. Gradient fade edges mask the marquee at the
- * container borders.
- */
 const meta = {
-	title: 'Data Display/Marquee/Scrolling text',
+	title: 'Compositions/Scrolling Text',
 	tags: ['autodocs'],
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'A composition of Marquee and ResizeObserver that scrolls a single-line label only when it overflows. The helper is local to this example; copy the pattern when building a responsive label.',
+			},
+		},
 		layout: 'centered',
 	},
 } satisfies Meta;
@@ -81,26 +81,31 @@ function ScrollingText({ text, className }: { readonly text: ReactNode; readonly
 	);
 }
 
-export const Overflowing: Story = {
-	render: () => (
-		<div className="w-64">
-			<ScrollingText text="Lorem ipsum dolor sit amet foo bar baz qux" />
-		</div>
-	),
-};
+ScrollingText.displayName = 'ScrollingText';
 
-export const Fits: Story = {
-	render: () => (
-		<div className="w-64">
-			<ScrollingText text="Short text" />
-		</div>
-	),
-};
-
-export const Narrow: Story = {
-	render: () => (
-		<div className="w-40">
-			<ScrollingText text="Resize me to toggle scrolling" />
-		</div>
-	),
+export const ResponsiveLabels: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story:
+					'Change the available width to compare a label that overflows with a short label that stays still. Scrolling starts only when the text needs more room.',
+			},
+		},
+	},
+	render: () => {
+		const [width, setWidth] = useState(256);
+		return (
+			<div className="space-y-6">
+				<label className="flex flex-col gap-2 text-sm font-bold">
+					Available width: {width}px
+					<input type="range" min={160} max={480} value={width} onChange={(event) => setWidth(Number(event.currentTarget.value))} />
+				</label>
+				<div style={{ width }} className="space-y-3">
+					<ScrollingText text="Production workspace deployment history" />
+					<ScrollingText text="Workspace" />
+				</div>
+			</div>
+		);
+	},
 };

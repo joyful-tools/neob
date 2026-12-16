@@ -8,24 +8,29 @@ import { HoverInfo } from './hover-info';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * HoverInfo is an expandable information card designed to keep headers clean while providing rich details on hover/focus.
- */
 const meta = {
-	title: 'Component/HoverInfo',
+	tags: ['autodocs'],
+	title: 'Feedback/Hover Info',
 	component: HoverInfo,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'HoverInfo expands a compact notice on hover or keyboard focus. Its children callback receives closed so the summary can clamp text while the full notice remains available.',
+			},
+		},
 		layout: 'centered',
-	},
-	args: {
-		children: () => null,
 	},
 } satisfies Meta<typeof HoverInfo>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj;
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Keep a maintenance notice compact until the reader hovers or focuses it.' } },
+	},
 	render: () => (
 		<div className="w-[50vw]">
 			<HoverInfo height="2.25rem" role="region" aria-label="Maintenance notice">

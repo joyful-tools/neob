@@ -28,24 +28,19 @@ type ToastStoryProperties = {
 	toaster?: ComponentProps<typeof Toaster>;
 };
 
-/**
- * Use toast to show notifications, with optional descriptions and actions.
- *
- * ### Usage
- * ```tsx
- * import { toast } from '@joyful.tools/neob';
- *
- * toast.success('Operation completed!');
- * toast.error('Something went wrong.');
- * ```
- */
 const meta = {
 	title: 'Feedback/Toast',
 	tags: ['autodocs'],
 	parameters: {
 		layout: 'centered',
 		// Each preview needs its own toast store and viewport for placement examples.
-		docs: { story: { inline: false, height: '360px' } },
+		docs: {
+			description: {
+				component:
+					'Mount one Toaster for the page and call toast, toast.success, toast.error, toast.info, or toast.warning for transient feedback. Add an action for a useful next step and configure placement on Toaster.',
+			},
+			story: { inline: false, height: '360px' },
+		},
 	},
 	beforeEach: () => dismissAllToasts,
 	decorators: [
@@ -153,6 +148,9 @@ async function expectToastLayout(toastElement: HTMLElement) {
 }
 
 export const AllVariants: Story = {
+	parameters: {
+		docs: { description: { story: 'Choose a notification tone for neutral updates, success, errors, information, and warnings.' } },
+	},
 	args: {
 		buttons: [
 			{ label: 'Default', variant: 'default', kind: 'custom', title: 'Default Toast', description: 'This is a standard notification.' },
@@ -195,6 +193,7 @@ export const AllVariants: Story = {
 };
 
 export const WithActions: Story = {
+	parameters: { docs: { description: { story: 'Offer a next step alongside a message and description.' } } },
 	args: {
 		buttons: [
 			{
@@ -256,7 +255,7 @@ export const InlineWithActions: Story = {
 	...WithActions,
 	parameters: {
 		docs: {
-			description: { story: 'Title-only notifications with compact inline actions, without a description.' },
+			description: { story: 'Keep a short action beside a title-only message.' },
 		},
 	},
 	args: {
@@ -295,8 +294,7 @@ export const LongTitleWithActions: Story = {
 	parameters: {
 		docs: {
 			description: {
-				story:
-					'Multiline titles and localized actions. Actions wrap below the message while the dismiss button stays in the top-right corner.',
+				story: 'Let longer and localized titles wrap without crowding the action or dismiss button.',
 			},
 		},
 	},
@@ -328,6 +326,7 @@ export const LongTitleWithActions: Story = {
 };
 
 export const Minimal: Story = {
+	parameters: { docs: { description: { story: 'Use a title-only message for short acknowledgements.' } } },
 	args: {
 		buttons: [
 			{ label: 'Title Only', variant: 'default', kind: 'custom', title: 'Copied to clipboard' },
@@ -372,6 +371,7 @@ export const Minimal: Story = {
 };
 
 export const LongContent: Story = {
+	parameters: { docs: { description: { story: 'Wrap long copy and an uninterrupted filename inside the notification.' } } },
 	args: {
 		buttons: [
 			{
@@ -501,8 +501,7 @@ export const Responsive: Story = {
 	parameters: {
 		docs: {
 			description: {
-				story:
-					'Resize the canvas to compare compact actions, title-only messages, and localized content. Notifications fill the available width on phones and form a stack when several are open.',
+				story: 'Resize the canvas to compare compact actions, title-only messages, localized content, and stacked notifications.',
 			},
 		},
 	},
@@ -588,8 +587,7 @@ export const AboveNavigation: Story = {
 		docs: {
 			story: { height: '480px' },
 			description: {
-				story:
-					'Custom mobile offsets leave room for a bottom navigation bar. On a phone, open the keyboard to see notifications rise above it.',
+				story: 'Reserve room above a mobile navigation bar; notifications rise above the native keyboard.',
 			},
 		},
 	},
@@ -653,7 +651,9 @@ export const AboveNavigation: Story = {
 
 export const TopRightToLeft: Story = {
 	...AllVariants,
-	parameters: { docs: { description: { story: 'Top-aligned notifications with right-to-left text and room for a mobile header.' } } },
+	parameters: {
+		docs: { description: { story: 'Use a top-aligned notification with right-to-left content and room for a mobile header.' } },
+	},
 	args: { buttons: mobileButtons.slice(0, 1), toaster: { position: 'top-left', mobileOffset: { top: 64 }, dir: 'rtl' } },
 	play: guardPlay(async ({ canvasElement, args }) => {
 		const originalSize = { width: window.innerWidth, height: window.innerHeight };
@@ -673,7 +673,9 @@ export const TopRightToLeft: Story = {
 
 export const EdgeToEdge: Story = {
 	...AllVariants,
-	parameters: { docs: { description: { story: 'Set mobileOffset to zero for notifications that meet the viewport edges on phones.' } } },
+	parameters: {
+		docs: { description: { story: 'Set mobileOffset to zero when a notification should meet the viewport edges on phones.' } },
+	},
 	args: { buttons: mobileButtons.slice(0, 1), toaster: { mobileOffset: 0 } },
 	play: guardPlay(async ({ canvasElement, args }) => {
 		const originalSize = { width: window.innerWidth, height: window.innerHeight };
@@ -715,9 +717,10 @@ function mockVisualViewport(viewport: ToastViewportMock | null) {
 export const MobileForm: Story = {
 	args: { buttons: [], toaster: { duration: Infinity } },
 	parameters: {
+		controls: { disable: true },
 		docs: {
 			story: { height: '480px' },
-			description: { story: 'On a phone, focus the field to verify that feedback rises above the native keyboard without moving focus.' },
+			description: { story: 'Focus a message field on a phone to see feedback above the native keyboard while keeping focus.' },
 		},
 	},
 	render: () => (

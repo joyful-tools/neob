@@ -17,23 +17,17 @@ type InlineConfirmGroupStoryProperties = Pick<InlineConfirmGroupProperties, 'var
 	initialFiles: FileItem[];
 };
 
-/**
- * InlineConfirmGroup provides an inline action confirmation panel inside normal content blocks.
- *
- * ### Usage
- * ```tsx
- * import { InlineConfirmGroup, Button } from '@joyful-tools/neob';
- *
- * <InlineConfirmGroup action={handleConfirm} onCancel={handleCancel}>
- *   <Button>Confirm Delete</Button>
- * </InlineConfirmGroup>
- * ```
- */
 const meta = {
-	title: 'Inputs/InlineConfirmGroup',
+	title: 'Actions/Inline Confirm Group',
 	component: InlineConfirmGroup,
 	tags: ['autodocs'],
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'InlineConfirmGroup replaces a row action with inline confirmation controls. Use direction to choose where they expand and action to perform the confirmed operation.',
+			},
+		},
 		layout: 'centered',
 	},
 	argTypes: {
@@ -184,8 +178,10 @@ const RealWorldList = ({ initialFiles, variant, color, size, direction }: Inline
 		</div>
 	);
 };
+RealWorldList.displayName = 'RealWorldList';
 
 export const Default = {
+	parameters: { docs: { description: { story: 'Download, archive, or delete files from a list with inline confirmation.' } } },
 	args: {
 		variant: 'ghost',
 		size: 'icon',
@@ -365,6 +361,10 @@ export const Default = {
 };
 
 export const Directions = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Compare left and right expansion when choosing room for a row action.' } },
+	},
 	render: () => (
 		<div className="flex items-center gap-24">
 			<InlineConfirmGroup itemName="left item" direction="left" action={() => {}} />
@@ -400,6 +400,10 @@ export const Directions = {
 };
 
 export const TriggerStyles = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Compare filled and ghost triggers for prominent or secondary row actions.' } },
+	},
 	render: () => (
 		<div className="flex items-center gap-6">
 			<InlineConfirmGroup itemName="ghost item" variant="ghost" action={() => {}} />

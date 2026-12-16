@@ -9,40 +9,34 @@ import { SplitButton } from './split-button';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * SplitButton is a compound button splitting primary actions and menu dropdown selections.
- *
- * ### Usage
- * ```tsx
- * import { SplitButton, DropdownMenu } from '@joyful-tools/neob';
- *
- * <SplitButton label="Save" action={handleSave}>
- *   <DropdownMenu.Item action={handleSaveAs}>Save As</DropdownMenu.Item>
- * </SplitButton>
- * ```
- */
 const meta = {
-	title: 'Inputs/SplitButton',
+	title: 'Actions/Split Button',
 	component: SplitButton,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'SplitButton pairs a primary action with related alternatives. Pass the main action and provide DropdownMenu.Item elements through menuContent.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
 	args: {
 		children: 'Publish Post',
 		disabled: false,
-		menuContent: <div />,
 	},
 } satisfies Meta<typeof SplitButton>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type PublishButtonProperties = Omit<ComponentProps<typeof SplitButton>, 'menuContent'>;
+type Story = StoryObj<PublishButtonProperties>;
 
 const colors = ['cyan', 'gold', 'zinc', 'coral', 'blue', 'purple', 'pink', 'yellow', 'red', 'green'] satisfies NonNullable<
 	ComponentProps<typeof SplitButton>['color']
 >[];
 
-const PublishButton = ({ children, menuContent: _menuContent, ...props }: ComponentProps<typeof SplitButton>) => {
+const PublishButton = ({ children, ...props }: PublishButtonProperties) => {
 	const menuContent = (
 		<>
 			<DropdownMenu.Item
@@ -84,7 +78,10 @@ const PublishButton = ({ children, menuContent: _menuContent, ...props }: Compon
 	);
 };
 
+PublishButton.displayName = 'PublishButton';
+
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Publish a post directly or choose an alternative from the menu.' } } },
 	render: (args) => <PublishButton {...args} />,
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -96,6 +93,7 @@ export const Default: Story = {
 };
 
 export const Colors: Story = {
+	parameters: { docs: { description: { story: 'Compare palette colors on a primary action and its menu trigger.' } } },
 	render: (args) => (
 		<div className="grid grid-cols-2 gap-3">
 			{colors.map((color) => (
@@ -115,10 +113,19 @@ export const Colors: Story = {
 };
 
 export const Danger: Story = {
+	parameters: { docs: { description: { story: 'Group related destructive actions behind a destructive primary action.' } } },
 	args: {
 		variant: 'danger',
 	},
-	render: (args) => <PublishButton {...args} />,
+	render: (args) => (
+		<SplitButton
+			{...args}
+			action={() => action('delete-post')()}
+			menuContent={<DropdownMenu.Item action={() => action('archive-post')()}>Archive Post</DropdownMenu.Item>}
+		>
+			Delete post
+		</SplitButton>
+	),
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const body = within(document.body);
@@ -128,31 +135,26 @@ export const Danger: Story = {
 	}),
 };
 
-export const Small: Story = {
-	args: {
-		size: 'sm',
-		color: 'gold',
-	},
-	render: (args) => <PublishButton {...args} />,
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const body = within(document.body);
-		await userEvent.click(canvas.getByRole('button', { name: 'more options' }));
-		const menuItem = await body.findByText('Save as Draft');
-		await expect(menuItem).toBeInTheDocument();
-	}),
-};
-
-export const Large: Story = {
-	args: {
-		size: 'lg',
-	},
-	render: (args) => <PublishButton {...args} />,
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const body = within(document.body);
-		await userEvent.click(canvas.getByRole('button', { name: 'more options' }));
-		const menuItem = await body.findByText('Schedule Publish');
-		await expect(menuItem).toBeInTheDocument();
+export const Sizes: Story = {
+	parameters: { docs: { description: { story: 'Compare compact and large split actions in the same view.' } } },
+	render: (args) => (
+		<div className="flex flex-wrap items-center gap-6">
+			<section aria-label="Compact">
+				<PublishButton {...args} size="sm" color="gold" />
+			</section>
+			<section aria-label="Large">
+				<PublishButton {...args} size="lg" />
+			</section>
+		</div>
+	),
+	play: guardPlay(async ({ canvasElement, step }) => {
+		for (const name of ['Compact', 'Large'])
+			await step(name, async () => {
+				const canvas = within(within(canvasElement).getByRole('region', { name }));
+				await userEvent.click(canvas.getByRole('button', { name: 'more options' }));
+				const body = within(document.body);
+				await expect(await body.findByText(name === 'Compact' ? 'Save as Draft' : 'Schedule Publish')).toBeInTheDocument();
+				await userEvent.keyboard('{Escape}');
+			});
 	}),
 };

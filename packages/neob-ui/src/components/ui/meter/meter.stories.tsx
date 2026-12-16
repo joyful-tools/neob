@@ -7,20 +7,16 @@ import { Meter } from './meter';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Meter is a visual scale tracker (progress bar or meter metrics).
- *
- * ### Usage
- * ```tsx
- * import { Meter } from '@joyful-tools/neob';
- *
- * <Meter value={60} max={100} />
- * ```
- */
 const meta = {
 	title: 'Feedback/Meter',
 	component: Meter,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Meter shows a value within a known range. Provide an accessible name and set max when the value uses units other than a percentage.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -30,6 +26,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Display a named percentage value.' } } },
 	args: {
 		value: 65,
 		className: 'w-80',
@@ -72,6 +69,10 @@ export const Default: Story = {
 };
 
 export const StorageUsage: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Compare empty, low, and full storage use on a shared scale.' } },
+	},
 	render: () => (
 		<div className="grid w-80 gap-4">
 			{[0, 4, 1024].map((used) => (
@@ -103,6 +104,7 @@ export const StorageUsage: Story = {
 };
 
 export const Animated: Story = {
+	parameters: { docs: { description: { story: 'Update an upload indicator as a simulated upload progresses.' } } },
 	args: {
 		'aria-label': 'Asset upload progress',
 	},

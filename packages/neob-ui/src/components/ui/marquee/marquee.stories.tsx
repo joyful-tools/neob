@@ -6,23 +6,16 @@ import { Marquee } from './marquee';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Marquee is a fast, performant infinite scrolling marquee element.
- *
- * ### Usage
- * ```tsx
- * import { Marquee } from '@joyful.tools/neob';
- *
- * <Marquee duration="30s">
- *   <span>Item 1</span>
- *   <span>Item 2</span>
- * </Marquee>
- * ```
- */
 const meta = {
 	title: 'Data Display/Marquee',
 	component: Marquee,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Marquee repeats content in a continuous scrolling track. Set duration and direction, use pauseOnHover for inspection, and turn edgeFade off when the surrounding layout should own clipping.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -36,8 +29,10 @@ const Item = ({ text }: { text: string }) => (
 		{text}
 	</div>
 );
+Item.displayName = 'Item';
 
 export const Horizontal: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Scroll a horizontal strip of labels continuously.' } } },
 	render: () => (
 		<div className="w-125 overflow-hidden rounded-2xl border border-edge/10 bg-muted/10 p-4">
 			<Marquee duration="10s">
@@ -67,6 +62,7 @@ export const Horizontal: Story = {
 };
 
 export const Vertical: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Use a vertical ticker in a bounded panel.' } } },
 	render: () => (
 		<div className="flex h-75 items-center justify-center overflow-hidden rounded-2xl border border-edge/10 bg-muted/10 p-4">
 			<Marquee vertical duration="12s">
@@ -90,6 +86,7 @@ export const Vertical: Story = {
 };
 
 export const PauseOnHover: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Let readers pause the track while inspecting an item.' } } },
 	render: () => (
 		<div className="w-125 overflow-hidden rounded-2xl border border-edge/10 bg-muted/10 p-4">
 			<Marquee pauseOnHover duration="8s">
@@ -110,6 +107,10 @@ export const PauseOnHover: Story = {
 };
 
 export const WithoutEdgeFade: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Use a track with sharp edges when fading is not appropriate.' } },
+	},
 	render: () => (
 		<div className="w-125">
 			<Marquee edgeFade={false}>

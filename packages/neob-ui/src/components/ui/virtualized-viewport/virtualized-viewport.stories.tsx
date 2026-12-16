@@ -19,7 +19,7 @@ interface Slab {
 	height: number;
 }
 
-const BG = ['bg-cyan', 'bg-gold', 'bg-blue', 'bg-purple', 'bg-pink', 'bg-yellow', 'bg-red', 'bg-green'] as const;
+const BG: readonly string[] = ['bg-cyan', 'bg-gold', 'bg-blue', 'bg-purple', 'bg-pink', 'bg-yellow', 'bg-red', 'bg-green'];
 
 const hexId = (n: number) => {
 	const sign = n < 0 ? '-' : '';
@@ -47,25 +47,18 @@ const SlabItem = ({ slab }: { slab: Slab }) => (
 		</span>
 	</div>
 );
+SlabItem.displayName = 'SlabItem';
 
-/**
- * VirtualizedViewport is a viewport for high-performance list virtualization.
- *
- * ### Usage
- * ```tsx
- * import { VirtualizedViewport } from '@joyful-tools/neob';
- *
- * <VirtualizedViewport
- *   items={items}
- *   estimatedItemHeight={50}
- *   renderItem={(item) => <div>{item.name}</div>}
- * />
- * ```
- */
 const meta = {
-	title: 'Utility/VirtualizedViewport',
+	title: 'Layout/Virtualized Viewport',
 	component: VirtualizedViewport,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'VirtualizedViewport renders only the visible portion of a large collection. Supply stable item ids, estimatedItemHeight, and renderItem; use overscan to render a buffer beyond the viewport.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -75,6 +68,7 @@ export default meta;
 type Story = StoryObj<VirtualizedViewportProps<Slab>>;
 
 export const Basic: Story = {
+	parameters: { docs: { description: { story: 'Scroll a fixed-height collection, append more items, or clear it.' } } },
 	args: {
 		items: makeSlabs(100),
 		estimatedItemHeight: 48,
@@ -159,6 +153,7 @@ export const Basic: Story = {
 };
 
 export const DynamicHeights: Story = {
+	parameters: { docs: { description: { story: 'Prepend and append rows with varying heights while preserving scroll position.' } } },
 	args: {
 		items: makeSlabs(200, true),
 		estimatedItemHeight: 72,
@@ -243,6 +238,7 @@ export const DynamicHeights: Story = {
 };
 
 export const VisualBufferDebugger: Story = {
+	parameters: { docs: { description: { story: 'Inspect visible, buffered, and virtual items while choosing an overscan value.' } } },
 	args: {
 		items: makeSlabs(100, true),
 		estimatedItemHeight: 72,
@@ -296,9 +292,9 @@ export const VisualBufferDebugger: Story = {
 								const isVisible = i >= range.firstVisibleIndex && i <= range.lastVisibleIndex;
 								const isRendered = i >= range.startIndex && i <= range.endIndex;
 
-								let statusClass = 'bg-muted text-zinc-700 dark:text-zinc-400';
+								let statusClass = 'bg-muted text-muted-foreground';
 								if (isVisible) {
-									statusClass = 'bg-green-light border-green-dark text-green-950 font-bold';
+									statusClass = 'bg-green-light border-green-dark text-green-darker font-bold';
 								} else if (isRendered) {
 									statusClass = 'bg-gold-light border-gold-dark text-gold-darker font-bold';
 								}

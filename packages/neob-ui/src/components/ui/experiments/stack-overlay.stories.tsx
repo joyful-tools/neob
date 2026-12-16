@@ -5,8 +5,16 @@ import { useState, useEffect, useRef } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {
-	title: 'Experiments/StackOverlay',
+	tags: ['autodocs'],
+	title: 'Experiments/Stack Overlay',
 	parameters: {
+		docs: {
+			story: { inline: false, height: '480px' },
+			description: {
+				component:
+					'A local experimental composition for a scroll-driven invitation. The panel becomes fixed near the center of a release guide and dims the background. The hook and demo live in this story file.',
+			},
+		},
 		layout: 'fullscreen',
 	},
 } satisfies Meta;
@@ -19,10 +27,6 @@ function useStackOverlay() {
 
 	const overlayRef = useRef<HTMLDivElement>(null);
 	const dimmerRef = useRef<HTMLDivElement>(null);
-	const percentageTextRef = useRef<HTMLDivElement>(null);
-	const overlayTopTextRef = useRef<HTMLDivElement>(null);
-	const minTopTextRef = useRef<HTMLDivElement>(null);
-	const isFixedTextRef = useRef<HTMLDivElement>(null);
 
 	const prevScrollYRef = useRef(0);
 	const prevScrollDirectionRef = useRef<'up' | 'down'>('down');
@@ -83,19 +87,6 @@ function useStackOverlay() {
 				dimmer.style.opacity = (percentage * 0.4).toString();
 				dimmer.style.pointerEvents = percentage > 0 ? 'auto' : 'none';
 			}
-
-			if (percentageTextRef.current) {
-				percentageTextRef.current.textContent = `Percentage: ${Math.trunc(percentage * 100)}%`;
-			}
-			if (overlayTopTextRef.current) {
-				overlayTopTextRef.current.textContent = `Overlay Top: ${overlayTop.toFixed(1)}px`;
-			}
-			if (minTopTextRef.current) {
-				minTopTextRef.current.textContent = `Min Top: ${minOverlayTop.toFixed(1)}px`;
-			}
-			if (isFixedTextRef.current) {
-				isFixedTextRef.current.textContent = `Is Fixed: ${isFixed ? 'YES' : 'NO'}`;
-			}
 		};
 
 		const resizeObserver = new ResizeObserver((entries) => {
@@ -119,7 +110,6 @@ function useStackOverlay() {
 		window.addEventListener('scroll', handleScroll, { passive: true });
 		window.addEventListener('resize', handleResize);
 
-		// Run once to initialize
 		updateLayout();
 
 		return () => {
@@ -140,49 +130,62 @@ function useStackOverlay() {
 		setDismissed,
 		overlayRef,
 		dimmerRef,
-		percentageTextRef,
-		overlayTopTextRef,
-		minTopTextRef,
-		isFixedTextRef,
 		handleDimmerClick,
 	};
 }
 
 function StackOverlayDemo() {
-	const {
-		dismissed,
-		setDismissed,
-		overlayRef,
-		dimmerRef,
-		percentageTextRef,
-		overlayTopTextRef,
-		minTopTextRef,
-		isFixedTextRef,
-		handleDimmerClick,
-	} = useStackOverlay();
+	const { dismissed, setDismissed, overlayRef, dimmerRef, handleDimmerClick } = useStackOverlay();
 
 	const initialMinOverlayTop = globalThis.window === undefined ? 0 : window.innerHeight * 1.618;
 
 	return (
-		<div className="relative min-h-[250vh]">
-			<div className="fixed top-4 right-4 z-20 flex flex-col gap-1 rounded-sm border-2 border-edge bg-white p-2 font-mono text-xs text-black shadow-sm dark:bg-zinc dark:text-white">
-				<div ref={percentageTextRef}>Percentage: 0%</div>
-				<div ref={overlayTopTextRef}>Overlay Top: 0.0px</div>
-				<div ref={minTopTextRef}>Min Top: 0.0px</div>
-				<div ref={isFixedTextRef}>Is Fixed: NO</div>
-			</div>
-
-			<div className="container flex flex-col gap-5 p-6 font-sans">
-				{Array.from({ length: 30 }).map((_, i) => (
-					<p key={i} className="leading-relaxed text-zinc dark:text-white/80">
-						Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna
-						aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea
-						takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
-						tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea
-						rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.
+		<div className="relative min-h-[350vh]">
+			<article className="mx-auto flex max-w-2xl flex-col gap-8 p-6 font-sans text-foreground">
+				<header>
+					<p className="text-sm text-muted-foreground">Project handbook</p>
+					<h1 className="font-display text-3xl font-bold">Preparing a release</h1>
+					<p className="mt-4 leading-relaxed">
+						Use this guide to take a project from the first preview to a shared production release. Scroll to see the team invitation enter
+						the page.
 					</p>
+				</header>
+				{[
+					{
+						title: 'Choose the scope',
+						text: 'Write down the changes in this release and the people who need to review them. Keep follow-up work in a separate milestone so reviewers can focus on the current proposal.',
+					},
+					{
+						title: 'Prepare a preview',
+						text: 'Create a preview build with realistic sample data. Check the main workflows at a narrow and wide viewport, and make sure the loading and error states explain what is happening.',
+					},
+					{
+						title: 'Ask for review',
+						text: 'Share the preview with your team. Give each reviewer a clear task, such as checking keyboard navigation, verifying a form, or reading through the new copy.',
+					},
+					{
+						title: 'Resolve feedback',
+						text: 'Collect review comments in the project and link each change to its discussion. Recheck the affected workflow after a fix so the final preview reflects what will ship.',
+					},
+					{
+						title: 'Check configuration',
+						text: 'Review the production environment and access settings with a maintainer. Confirm that the release uses the intended branch and that everyone knows how to reach the deployment history.',
+					},
+					{
+						title: 'Publish the release',
+						text: 'Deploy the reviewed version and verify that the project opens correctly. Keep the previous version available while the team checks the production workflows.',
+					},
+					{
+						title: 'Share what changed',
+						text: 'Publish a short release note describing the improvements and any steps people need to take. Link back to the project so the team can report feedback in one place.',
+					},
+				].map(({ title, text }) => (
+					<section key={title}>
+						<h2 className="mb-3 font-display text-xl font-bold">{title}</h2>
+						<p className="leading-relaxed">{text}</p>
+					</section>
 				))}
-			</div>
+			</article>
 
 			<AnimatePresence>
 				{!dismissed && (
@@ -202,7 +205,7 @@ function StackOverlayDemo() {
 							animate={{ opacity: 1, scale: 1 }}
 							exit={{ opacity: 0, scale: 1.08 }}
 							transition={{ type: 'spring', stiffness: 550, damping: 28 }}
-							className="absolute left-1/2 z-10 flex h-96 max-h-[90vh] w-64 -translate-x-1/2 flex-col rounded-xl border-4 border-edge bg-white shadow-xl dark:bg-zinc"
+							className="absolute left-1/2 z-10 flex h-96 max-h-[90vh] w-64 -translate-x-1/2 flex-col rounded-xl border-4 border-edge bg-card text-card-foreground shadow-cel-lg"
 							style={{
 								top: `${initialMinOverlayTop}px`,
 							}}
@@ -210,7 +213,7 @@ function StackOverlayDemo() {
 							<div className="absolute top-2 right-2">
 								<button
 									type="button"
-									className="cursor-pointer p-1 text-black transition-transform hover:scale-105 active:scale-95 dark:text-white"
+									className="neo-focus-ring cursor-pointer p-1 transition-transform hover:scale-105 active:scale-95"
 									aria-label="Close overlay"
 									onClick={() => setDismissed(true)}
 								>
@@ -218,9 +221,9 @@ function StackOverlayDemo() {
 								</button>
 							</div>
 							<div className="flex flex-1 flex-col items-center justify-center p-6 text-center font-bold">
-								<div className="mb-2 text-xl text-black dark:text-white">Stack Overlay</div>
-								<div className="text-sm font-normal text-zinc/70 dark:text-white/70">
-									Scroll down to see the background dim and lock this panel in the center.
+								<div className="mb-2 text-xl">Invite your team</div>
+								<div className="text-sm font-normal text-muted-foreground">
+									Reviewers can inspect previews and leave feedback before the release. Dismiss this reminder to keep reading.
 								</div>
 							</div>
 						</motion.div>
@@ -230,7 +233,12 @@ function StackOverlayDemo() {
 		</div>
 	);
 }
+StackOverlayDemo.displayName = 'StackOverlayDemo';
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Scroll down to bring the overlay into view, then dismiss it with its close action or Escape.' } },
+	},
 	render: () => <StackOverlayDemo />,
 };

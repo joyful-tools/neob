@@ -77,6 +77,12 @@ export function HoverPreview({ children, preview, className, delayDuration = 200
 		}
 	}, []);
 
+	const handlePointerLeave = useCallback(() => {
+		if (forceOpen) {
+			setCoords(null);
+		}
+	}, [forceOpen]);
+
 	const virtualAnchor = useMemo(() => {
 		if (coords) {
 			const rect: DOMRect = {
@@ -106,8 +112,10 @@ export function HoverPreview({ children, preview, className, delayDuration = 200
 	return (
 		<BaseTooltip.Root open={isOpen} onOpenChange={handleOpenChange} disableHoverablePopup>
 			<BaseTooltip.Trigger
+				className="cursor-default"
 				delay={delayDuration}
 				onPointerMove={handlePointerMove}
+				onPointerLeave={handlePointerLeave}
 				onTouchStart={onTriggerTouchStart}
 				onTouchEnd={cancelLongPress}
 				onTouchMove={cancelLongPress}

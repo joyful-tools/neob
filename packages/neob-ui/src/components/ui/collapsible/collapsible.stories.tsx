@@ -9,9 +9,18 @@ import { Collapsible } from './collapsible';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {
+	tags: ['autodocs'],
 	title: 'Data Display/Collapsible',
 	component: Collapsible,
-	parameters: { layout: 'centered' },
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'Collapsible reveals or hides content using its open prop. Supply a separate control and expose its state with aria-expanded.',
+			},
+		},
+		layout: 'centered',
+	},
 	args: {
 		open: true,
 		children: (
@@ -38,6 +47,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Toggle workspace permission details without leaving the page.' } } },
 	play: guardPlay(async ({ canvasElement, step }) => {
 		await step('Close and expand details', async () => {
 			const canvas = within(canvasElement);

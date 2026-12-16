@@ -6,20 +6,16 @@ import { SensitiveInput } from './sensitive-input';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * SensitiveInput is a text input supporting toggled visibility states (e.g. passwords).
- *
- * ### Usage
- * ```tsx
- * import { SensitiveInput } from '@joyful-tools/neob';
- *
- * <SensitiveInput value={password} onChange={(e) => setPassword(e.target.value)} />
- * ```
- */
 const meta = {
-	title: 'Inputs/SensitiveInput',
+	title: 'Inputs/Sensitive Input',
 	component: SensitiveInput,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'SensitiveInput masks a value and provides a reveal action. Use it for passwords or tokens and supply a visible label or accessible name.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -37,6 +33,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Enter a masked password and toggle its visibility.' } } },
 	args: {
 		'aria-label': 'Password input',
 		placeholder: 'Enter password...',
@@ -52,6 +49,7 @@ export const Default: Story = {
 };
 
 export const WithValue: Story = {
+	parameters: { docs: { description: { story: 'Inspect an existing masked value with the reveal action.' } } },
 	args: {
 		'aria-label': 'Password input with value',
 		defaultValue: 'my-super-secret-password',
@@ -66,6 +64,7 @@ export const WithValue: Story = {
 };
 
 export const Disabled: Story = {
+	parameters: { docs: { description: { story: 'Display a masked value that cannot be edited.' } } },
 	args: {
 		'aria-label': 'Disabled password input',
 		defaultValue: 'secure-token',
@@ -74,6 +73,7 @@ export const Disabled: Story = {
 };
 
 export const WithLabel: Story = {
+	parameters: { docs: { description: { story: 'Collect an API token with a visible label.' } } },
 	args: {
 		id: 'token',
 		placeholder: 'Enter API token',

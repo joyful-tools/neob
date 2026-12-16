@@ -1,4 +1,5 @@
 import { MotionGlobalConfig } from 'motion/react';
+import { useState } from 'react';
 import { action } from 'storybook/actions';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
@@ -9,27 +10,32 @@ import { DropMenu, DropMenuItem } from './drop-menu';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * DropMenu items scale in one by one and fade out together.
- */
 const meta = {
-	title: 'Experiments/DropMenu',
+	tags: ['autodocs'],
+	title: 'Experiments/Drop Menu',
 	component: DropMenu,
 	parameters: {
+		docs: {
+			story: { inline: false, height: '480px' },
+			description: {
+				component:
+					'DropMenu is an experimental action menu with staggered item entrances. Its trigger callback supplies the anchor ref and open state. Prefer DropdownMenu for standard application menus.',
+			},
+		},
 		layout: 'centered',
-	},
-	args: {
-		trigger: () => <></>,
-		children: null,
 	},
 } satisfies Meta<typeof DropMenu>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj;
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Open a set of document actions and inspect their staggered entrance.' } },
+	},
 	render: () => {
-		const items = Array.from({ length: 6 });
+		const items = ['Rename', 'Duplicate', 'Download', 'Move to folder', 'Archive', 'Delete'];
 
 		return (
 			<div className="min-h-96 p-12">
@@ -40,9 +46,9 @@ export const Default: Story = {
 						</Button>
 					)}
 				>
-					{items.map((_, i) => (
+					{items.map((label, i) => (
 						<DropMenuItem key={i} action={() => action(`item-click-${i}`)()}>
-							Hello {i}
+							{label}
 						</DropMenuItem>
 					))}
 				</DropMenu>
@@ -67,7 +73,7 @@ export const Default: Story = {
 			await userEvent.click(canvas.getByRole('button', { name: 'Open Menu' }));
 			const body = within(document.body);
 			await waitFor(() => expect(body.getByRole('menu')).toBeVisible());
-			await waitFor(() => expect(body.getByRole('menuitem', { name: 'Hello 0' })).toBeVisible());
+			await waitFor(() => expect(body.getByRole('menuitem', { name: 'Rename' })).toBeVisible());
 			await userEvent.hover(canvas.getByRole('button', { name: 'Open Menu' }));
 			await expect(body.getByRole('menu')).toBeVisible();
 			await userEvent.keyboard('{Escape}');
@@ -117,58 +123,108 @@ export const Default: Story = {
 	}),
 };
 
-export const FlipsNearViewportEdge: Story = {
-	render: () => (
-		<div className="fixed inset-x-0 bottom-4 flex justify-center">
-			<DropMenu
-				trigger={({ isOpen, anchor }) => (
-					<Button ref={anchor} aria-expanded={isOpen}>
-						Open Menu Near Edge
+export const RowActions: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story:
+					'Offer a document action in a compact row. Move the row between the top and bottom of the viewport to compare menu placement.',
+			},
+			story: { inline: false, height: '480px' },
+		},
+	},
+	render: () => {
+		const [atBottom, setAtBottom] = useState(false);
+		return (
+			<>
+				<div className="flex min-h-80 items-center justify-center">
+					<Button variant="subtle" action={() => setAtBottom((value) => !value)}>
+						{atBottom ? 'Move to top' : 'Move to bottom'}
 					</Button>
-				)}
-			>
-				{Array.from({ length: 6 }, (_, index) => (
-					<DropMenuItem key={index}>Action {index + 1}</DropMenuItem>
-				))}
-			</DropMenu>
-		</div>
-	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const body = within(document.body);
-		await userEvent.click(canvas.getByRole('button', { name: 'Open Menu Near Edge' }));
-		const menu = await body.findByRole('menu');
+				</div>
+				<div
+					className="fixed inset-x-4 flex items-center justify-between gap-4 rounded-xl border-2 border-edge bg-card p-3 text-card-foreground"
+					style={{ top: atBottom ? undefined : 16, bottom: atBottom ? 16 : undefined }}
+				>
+					<span>release-notes.md</span>
+					<DropMenu
+						trigger={({ isOpen, anchor }) => (
+							<Button ref={anchor} aria-expanded={isOpen}>
+								Document actions
+							</Button>
+						)}
+					>
+						<DropMenuItem action={() => action('download-release-notes')()}>Download release notes</DropMenuItem>
+					</DropMenu>
+				</div>
+			</>
+		);
+	},
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Open a compact row menu', async () => {
+			const canvas = within(canvasElement);
+			const body = within(document.body);
+			const trigger = canvas.getByRole('button', { name: 'Document actions' });
+			await userEvent.click(trigger);
+			const menu = await body.findByRole('menu');
+			const availableHeight = window.innerHeight - trigger.getBoundingClientRect().bottom - 8 - 5;
+			const minimumHeight = Math.min(128, availableHeight);
 
-		await waitFor(() => {
-			expect(menu).toHaveAttribute('data-side', 'top');
-			expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
-			expect(menu.scrollHeight).toBe(menu.clientHeight);
+			await waitFor(() => {
+				expect(menu).toHaveAttribute('data-side', 'bottom');
+				expect(menu.getBoundingClientRect().height).toBeCloseTo(minimumHeight, 0);
+				expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+			});
+		});
+		await userEvent.keyboard('{Escape}');
+		await waitFor(() => expect(within(document.body).queryByRole('menu')).not.toBeInTheDocument());
+		await userEvent.click(within(canvasElement).getByRole('button', { name: 'Move to bottom' }));
+		await step('Place the menu above a bottom row', async () => {
+			const canvas = within(canvasElement);
+			const body = within(document.body);
+			await userEvent.click(canvas.getByRole('button', { name: 'Document actions' }));
+			const menu = await body.findByRole('menu');
+
+			await waitFor(() => {
+				expect(menu).toHaveAttribute('data-side', 'top');
+				expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+				expect(menu.scrollHeight).toBe(menu.clientHeight);
+			});
 		});
 	}),
 };
 
 export const ScrollsWithinViewport: Story = {
-	render: () => (
-		<div className="fixed inset-x-0 top-3/4 flex justify-center">
-			<DropMenu
-				trigger={({ isOpen, anchor }) => (
-					<Button ref={anchor} aria-expanded={isOpen}>
-						Open Tall Menu
-					</Button>
-				)}
-			>
-				<>
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Switch between workspaces using a scrolling menu with staggered item entrances.' } },
+	},
+	render: () => {
+		const [workspace, setWorkspace] = useState(1);
+		return (
+			<div className="fixed inset-x-0 top-3/4 flex flex-col items-center gap-3">
+				<p className="text-sm text-muted-foreground">Current workspace: {workspace}</p>
+				<DropMenu
+					trigger={({ isOpen, anchor }) => (
+						<Button ref={anchor} aria-expanded={isOpen}>
+							Switch workspace
+						</Button>
+					)}
+				>
 					{Array.from({ length: 40 }, (_, index) => (
-						<DropMenuItem key={index}>Action {index + 1}</DropMenuItem>
+						<DropMenuItem key={index} action={() => setWorkspace(index + 1)}>
+							Workspace {index + 1}
+						</DropMenuItem>
 					))}
-				</>
-			</DropMenu>
-		</div>
-	),
+				</DropMenu>
+			</div>
+		);
+	},
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const body = within(document.body);
-		await userEvent.click(canvas.getByRole('button', { name: 'Open Tall Menu' }));
+		await userEvent.click(canvas.getByRole('button', { name: 'Switch workspace' }));
 		const menu = await body.findByRole('menu');
 
 		await waitFor(() => {
@@ -180,47 +236,13 @@ export const ScrollsWithinViewport: Story = {
 		});
 
 		await userEvent.keyboard('{End}');
-		const lastItem = body.getByRole('menuitem', { name: 'Action 40' });
+		const lastItem = body.getByRole('menuitem', { name: 'Workspace 40' });
 		await waitFor(() => {
 			expect(lastItem).toHaveFocus();
 			expect(menu.scrollTop).toBeGreaterThan(0);
 			expect(menu).toHaveAttribute('data-edge-fade-top');
 			expect(menu).not.toHaveAttribute('data-edge-fade-bottom');
 			expect(lastItem.getBoundingClientRect().bottom).toBeLessThanOrEqual(menu.getBoundingClientRect().bottom);
-		});
-	}),
-};
-
-export const SmallMenu: Story = {
-	parameters: {
-		docs: { description: { story: 'A menu with a single action keeps enough space around its item to remain easy to scan and select.' } },
-	},
-	render: () => (
-		<div className="fixed inset-x-0 top-4 flex justify-center">
-			<DropMenu
-				trigger={({ isOpen, anchor }) => (
-					<Button ref={anchor} aria-expanded={isOpen}>
-						Open Short Menu
-					</Button>
-				)}
-			>
-				<DropMenuItem>Only Action</DropMenuItem>
-			</DropMenu>
-		</div>
-	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const body = within(document.body);
-		const trigger = canvas.getByRole('button', { name: 'Open Short Menu' });
-		await userEvent.click(trigger);
-		const menu = await body.findByRole('menu');
-		const availableHeight = window.innerHeight - trigger.getBoundingClientRect().bottom - 8 - 5;
-		const minimumHeight = Math.min(128, availableHeight);
-
-		await waitFor(() => {
-			expect(menu).toHaveAttribute('data-side', 'bottom');
-			expect(menu.getBoundingClientRect().height).toBeCloseTo(minimumHeight, 0);
-			expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
 		});
 	}),
 };

@@ -8,22 +8,16 @@ import { Switch } from './switch';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Switch is a styled toggle control.
- *
- * ### Usage
- * ```tsx
- * import { Switch } from '@joyful-tools/neob';
- *
- * <Switch checked={checked} onChange={setChecked}>
- *   Enable Settings
- * </Switch>
- * ```
- */
 const meta = {
 	title: 'Inputs/Switch',
 	component: Switch,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Switch controls a preference that takes effect immediately. Add a label and description; use action for synchronous or asynchronous saves and value through checked when controlled.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -49,6 +43,7 @@ const colors = ['cyan', 'gold', 'zinc', 'coral', 'blue', 'purple', 'pink', 'yell
 >[];
 
 export const Standalone: Story = {
+	parameters: { docs: { description: { story: 'Use an accessible name when the surrounding UI supplies the visible context.' } } },
 	args: {
 		'aria-label': 'Standalone switch',
 	},
@@ -71,6 +66,7 @@ export const Standalone: Story = {
 };
 
 export const WithLabel: Story = {
+	parameters: { docs: { description: { story: 'Explain a notification preference beside its switch.' } } },
 	args: {
 		label: 'Enable Push Notifications',
 		description: 'We will send you updates on your account activity.',
@@ -90,9 +86,10 @@ const savePreference = fn(async (enabled: boolean) => {
 
 export const AsyncPreference: Story = {
 	parameters: {
+		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'The switch updates immediately while a preference saves. Toggle it again during a save to queue the next change.',
+				story: 'Update immediately while saving and queue another change if the user toggles again.',
 			},
 		},
 	},
@@ -153,6 +150,7 @@ export const AsyncPreference: Story = {
 };
 
 export const Colors: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Compare selected states across the palette.' } } },
 	render: () => (
 		<div className="grid grid-cols-2 gap-4">
 			{colors.map((color) => (
@@ -186,6 +184,7 @@ export const Colors: Story = {
 };
 
 export const SuccessColor: Story = {
+	parameters: { docs: { description: { story: 'Use the success variant for an active online preference.' } } },
 	args: {
 		label: 'Online Status',
 		description: 'Display active indicator in dashboard.',
@@ -199,6 +198,7 @@ export const SuccessColor: Story = {
 };
 
 export const DisabledState: Story = {
+	parameters: { docs: { description: { story: 'Show an administrator-managed preference that cannot be changed.' } } },
 	args: {
 		label: 'Automatic Backups (Locked)',
 		description: 'Contact your administrator to change backups preferences.',
@@ -214,6 +214,7 @@ export const DisabledState: Story = {
 };
 
 export const ValidationError: Story = {
+	parameters: { docs: { description: { story: 'Connect invalid settings to a visible validation message.' } } },
 	render: (arguments_) => {
 		const [emailChecked, setEmailChecked] = useState(true);
 		const [smsChecked, setSmsChecked] = useState(true);
@@ -293,6 +294,7 @@ export const ValidationError: Story = {
 };
 
 export const ControlLast: Story = {
+	parameters: { docs: { description: { story: 'Place the switch after its label in a settings row.' } } },
 	args: {
 		label: 'Show Advanced Options',
 		description: 'Display developer tools in editor.',

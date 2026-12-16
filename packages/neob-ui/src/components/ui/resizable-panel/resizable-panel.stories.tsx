@@ -6,22 +6,16 @@ import { ResizablePanel } from './resizable-panel';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * ResizablePanel is a height/width animating container that transitions content layout shifts.
- *
- * ### Usage
- * ```tsx
- * import { ResizablePanel } from '@joyful-tools/neob';
- *
- * <ResizablePanel>
- *   <div>Dynamic Animated Height Content</div>
- * </ResizablePanel>
- * ```
- */
 const meta = {
-	title: 'Utility/ResizablePanel',
+	title: 'Layout/Resizable Panel',
 	component: ResizablePanel,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'ResizablePanel lets users change a panel dimension. Set direction and defaultSize, then bound resizing with minSize and maxSize.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -31,6 +25,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Horizontal: Story = {
+	parameters: { docs: { description: { story: 'Resize a sidebar while the adjacent main area takes the remaining space.' } } },
 	args: {
 		direction: 'horizontal',
 		defaultSize: 200,

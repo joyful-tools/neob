@@ -8,9 +8,18 @@ import { Popover } from './popover';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {
-	title: 'Surfaces/Popover',
+	title: 'Overlays/Popover',
 	component: Popover,
-	parameters: { layout: 'centered' },
+	parameters: {
+		docs: {
+			story: { inline: false, height: '480px' },
+			description: {
+				component:
+					'Popover attaches supporting content or a small task to a trigger. Compose Trigger, Content, Title, Description, and Close; use render to keep your button behavior.',
+			},
+		},
+		layout: 'centered',
+	},
 	tags: ['autodocs'],
 } satisfies Meta<typeof Popover>;
 
@@ -18,6 +27,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Open and dismiss a small panel without leaving the current page.' } },
+	},
 	render: () => (
 		<Popover>
 			<Popover.Trigger render={<Button>Open Popover</Button>} />
@@ -45,6 +58,10 @@ export const Default: Story = {
 const sides = ['top', 'right', 'bottom', 'left'] satisfies NonNullable<Parameters<typeof Popover.Content>[0]['side']>[];
 
 export const Directions: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Compare preferred placements; the panel adjusts to available space.' } },
+	},
 	render: () => (
 		<div className="fixed inset-0 flex flex-wrap items-center justify-center gap-6 p-24">
 			{sides.map((side) => (

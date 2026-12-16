@@ -9,26 +9,22 @@ import { InputArea } from './input-area';
 import type { InputAreaProperties } from './input-area';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-type StoryProps = InputAreaProperties & {
+type InputAreaStoryProperties = InputAreaProperties & {
 	autoResizeEnabled?: boolean;
 	maxRows?: number;
 	animate?: boolean;
 };
 
-/**
- * InputArea is an auto-resizing textarea component.
- *
- * ### Usage
- * ```tsx
- * import { InputArea } from '@joyful-tools/neob';
- *
- * <InputArea value={text} onChange={(e) => setText(e.target.value)} maxRows={10} />
- * ```
- */
-const meta: Meta<StoryProps> = {
-	title: 'Inputs/InputArea',
+const meta: Meta<InputAreaStoryProperties> = {
+	title: 'Inputs/Input Area',
 	component: InputArea,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'InputArea is a multiline field with optional label, help text, validation, and autoResize. Bound growth with maxRows; use animate to control resize motion.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -43,9 +39,10 @@ const meta: Meta<StoryProps> = {
 };
 
 export default meta;
-type Story = StoryObj<StoryProps>;
+type Story = StoryObj<InputAreaStoryProperties>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Collect a multiline note in a fixed-height field.' } } },
 	args: {
 		placeholder: 'Write your thoughts here...',
 	},
@@ -58,6 +55,7 @@ export const Default: Story = {
 };
 
 export const AutoResize: Story = {
+	parameters: { docs: { description: { story: 'Grow a biography field as its content gets longer; tune the behavior with controls.' } } },
 	args: {
 		placeholder: 'Say something...',
 		rows: 1,
@@ -86,7 +84,7 @@ export const AutoResize: Story = {
 			},
 		},
 	},
-	render: (args: StoryProps) => {
+	render: (args: InputAreaStoryProperties) => {
 		// Extract custom control args so they don't pollute DOM properties on the textarea
 		const { autoResizeEnabled = true, maxRows = 5, animate = true, ...textareaProps } = args;
 
@@ -129,7 +127,8 @@ export const AutoResize: Story = {
 	}),
 };
 
-export const WithValidationWrapper: Story = {
+export const Validation: Story = {
+	parameters: { docs: { description: { story: 'Combine a label, required state, help text, and validation message.' } } },
 	args: {
 		id: 'project-notes-input-area',
 		label: 'Project Notes',
@@ -163,11 +162,12 @@ export const WithValidationWrapper: Story = {
 };
 
 export const AutoResizeMaxRows: Story = {
+	parameters: { docs: { description: { story: 'Keep deployment notes compact by limiting growth to two rows.' } } },
 	args: {
 		placeholder: 'Capture deployment steps...',
 		rows: 1,
 	},
-	render: (args: StoryProps) => (
+	render: (args: InputAreaStoryProperties) => (
 		<div className="w-96">
 			<InputArea {...args} aria-label="Deployment Notes" autoResize={{ maxRows: 2, animate: false }} />
 		</div>
@@ -219,8 +219,13 @@ function AutoResizeWithFooterExample() {
 		</div>
 	);
 }
+AutoResizeWithFooterExample.displayName = 'AutoResizeWithFooterExample';
 
 export const AutoResizeWithFooter: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Compose a growing message field with a footer without covering the text.' } },
+	},
 	render: () => <AutoResizeWithFooterExample />,
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

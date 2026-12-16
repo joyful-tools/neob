@@ -166,9 +166,16 @@ function ProjectSettings() {
 ProjectSettings.displayName = 'ProjectSettings';
 
 const meta = {
+	tags: ['autodocs'],
 	title: 'Compositions/Project Settings',
 	component: ProjectSettings,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'A complete settings screen composed from neob controls. Use it as a reference for grouping fields, explaining preferences, and presenting destructive actions.',
+			},
+		},
 		layout: 'fullscreen',
 	},
 } satisfies Meta<typeof ProjectSettings>;
@@ -177,6 +184,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Explore project settings with related fields, preferences, and actions in context.' } } },
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const nameInput = canvas.getByRole('textbox', { name: /workspace name/i });

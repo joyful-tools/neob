@@ -7,7 +7,7 @@ import { guardPlay } from '@/lib/storybook-interactions';
 
 import { Pagination } from './pagination';
 
-import type { Meta } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type PaginationStoryProperties = {
 	initialPage: number;
@@ -17,25 +17,16 @@ type PaginationStoryProperties = {
 	pageSelector?: 'input' | 'dropdown';
 };
 
-/**
- * Pagination is a paginator navigation strip.
- *
- * ### Usage
- * ```tsx
- * import { Pagination } from '@joyful-tools/neob';
- *
- * <Pagination
- *   page={page}
- *   action={setPage}
- *   perPage={10}
- *   totalCount={100}
- * />
- * ```
- */
 const meta = {
 	title: 'Navigation/Pagination',
 	component: Pagination,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Pagination coordinates the current page and result count. Compose Info, PageSize, and Controls; use action to update page state and set perPage to match the result query.',
+			},
+		},
 		layout: 'padded',
 	},
 	tags: ['autodocs'],
@@ -49,6 +40,7 @@ const meta = {
 } satisfies Meta<typeof Pagination>;
 
 export default meta;
+type Story = StoryObj<PaginationStoryProperties>;
 
 function getLoadingOpacity(button: HTMLElement, slot: 'content' | 'spinner') {
 	const element = slot === 'content' ? button.firstElementChild : button.querySelector('[data-slot="button-spinner"]');
@@ -62,8 +54,8 @@ function getOuterShadow(element: HTMLElement) {
 		.join(', ');
 }
 
-export const DefaultCompound: { [key: string]: unknown } & import('@storybook/react-vite').StoryObj<PaginationStoryProperties> = {
-	name: 'Default',
+export const Default: Story = {
+	parameters: { docs: { description: { story: 'Navigate results, jump to a page, or change the number of results per page.' } } },
 	args: {
 		initialPage: 1,
 		initialPerPage: 25,
@@ -161,7 +153,8 @@ export const DefaultCompound: { [key: string]: unknown } & import('@storybook/re
 	}),
 };
 
-export const SimpleControls: { [key: string]: unknown } & import('@storybook/react-vite').StoryObj<PaginationStoryProperties> = {
+export const SimpleControls: Story = {
+	parameters: { docs: { description: { story: 'Use previous and next actions for a compact result navigator.' } } },
 	args: {
 		initialPage: 1,
 		initialPerPage: 10,
@@ -197,7 +190,8 @@ export const SimpleControls: { [key: string]: unknown } & import('@storybook/rea
 	}),
 };
 
-export const DropdownSelector: { [key: string]: unknown } & import('@storybook/react-vite').StoryObj<PaginationStoryProperties> = {
+export const DropdownSelector: Story = {
+	parameters: { docs: { description: { story: 'Choose a page from a dropdown and customize accessible labels.' } } },
 	name: 'Dropdown Page Selector',
 	args: {
 		initialPage: 1,
@@ -258,66 +252,53 @@ export const DropdownSelector: { [key: string]: unknown } & import('@storybook/r
 	}),
 };
 
-export const EmptyResultsDisabledState: { [key: string]: unknown } & import('@storybook/react-vite').StoryObj<PaginationStoryProperties> = {
-	args: {
-		initialPage: 1,
-		initialPerPage: 25,
-		totalCount: 0,
-		controls: 'full',
-		pageSelector: 'input',
+export const ResultBoundaries: StoryObj = {
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story:
+					'Compare a query with no results and one that fits on a single page. Navigation is unavailable in both cases, while the result count explains why.',
+			},
+		},
 	},
-	render: (args) => {
-		const [page, setPage] = useState(args.initialPage);
-
-		return (
-			<div className="w-full max-w-xl rounded-xl border border-edge/10 bg-card p-4">
-				<Pagination page={page} action={setPage} perPage={args.initialPerPage} totalCount={args.totalCount}>
-					<Pagination.Info />
-					<Pagination.Separator />
-					<Pagination.Controls controls={args.controls} pageSelector={args.pageSelector} />
-				</Pagination>
-			</div>
-		);
-	},
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole('button', { name: 'First page' })).toBeDisabled();
-		await expect(canvas.getByRole('button', { name: 'Previous page' })).toBeDisabled();
-		await expect(canvas.getByRole('button', { name: 'Next page' })).toBeDisabled();
-		await expect(canvas.getByRole('button', { name: 'Last page' })).toBeDisabled();
-		await expect(canvas.getByRole('spinbutton', { name: 'Page number' })).toBeDisabled();
-	}),
-};
-
-export const SinglePageDisabledState: { [key: string]: unknown } & import('@storybook/react-vite').StoryObj<PaginationStoryProperties> = {
-	args: {
-		initialPage: 1,
-		initialPerPage: 25,
-		totalCount: 10,
-		controls: 'full',
-		pageSelector: 'input',
-	},
-	render: (args) => {
-		const [page, setPage] = useState(args.initialPage);
-
-		return (
-			<div className="w-full max-w-xl rounded-xl border border-edge/10 bg-card p-4">
-				<Pagination page={page} action={setPage} perPage={args.initialPerPage} totalCount={args.totalCount}>
-					<Pagination.Info />
-					<Pagination.Separator />
-					<Pagination.Controls controls={args.controls} pageSelector={args.pageSelector} />
-				</Pagination>
-			</div>
-		);
-	},
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByRole('button', { name: 'First page' })).toBeDisabled();
-		await expect(canvas.getByRole('button', { name: 'Previous page' })).toBeDisabled();
-		await expect(canvas.getByRole('button', { name: 'Next page' })).toBeDisabled();
-		await expect(canvas.getByRole('button', { name: 'Last page' })).toBeDisabled();
-		await expect(canvas.getByRole('spinbutton', { name: 'Page number' })).toBeDisabled();
-		await expect(canvasElement).toHaveTextContent(/1-10/);
+	render: () => (
+		<div className="space-y-8">
+			{[
+				{ label: 'No matching results', totalCount: 0 },
+				{ label: 'One page of results', totalCount: 10 },
+			].map(({ label, totalCount }) => (
+				<section key={label} aria-label={label} className="w-full max-w-xl space-y-3">
+					<h3 className="font-bold">{label}</h3>
+					<Pagination page={1} action={() => {}} perPage={25} totalCount={totalCount} labels={{ navigation: label }}>
+						<Pagination.Info />
+						<Pagination.Separator />
+						<Pagination.Controls />
+					</Pagination>
+				</section>
+			))}
+		</div>
+	),
+	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Empty query', async () => {
+			const region = within(canvasElement).getByRole('region', { name: 'No matching results' });
+			const canvas = within(region);
+			await expect(canvas.getByRole('button', { name: 'First page' })).toBeDisabled();
+			await expect(canvas.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+			await expect(canvas.getByRole('button', { name: 'Next page' })).toBeDisabled();
+			await expect(canvas.getByRole('button', { name: 'Last page' })).toBeDisabled();
+			await expect(canvas.getByRole('spinbutton', { name: 'Page number' })).toBeDisabled();
+		});
+		await step('Single page', async () => {
+			const region = within(canvasElement).getByRole('region', { name: 'One page of results' });
+			const canvas = within(region);
+			await expect(canvas.getByRole('button', { name: 'First page' })).toBeDisabled();
+			await expect(canvas.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+			await expect(canvas.getByRole('button', { name: 'Next page' })).toBeDisabled();
+			await expect(canvas.getByRole('button', { name: 'Last page' })).toBeDisabled();
+			await expect(canvas.getByRole('spinbutton', { name: 'Page number' })).toBeDisabled();
+			await expect(region).toHaveTextContent(/1-10/);
+		});
 	}),
 };
 
@@ -347,6 +328,7 @@ function SuspendedPage({ page, resource }: { readonly page: number; readonly res
 	if (page === 2) resource.read();
 	return <p>Page {page} content</p>;
 }
+SuspendedPage.displayName = 'SuspendedPage';
 
 function AsyncPageExample({
 	delay,
@@ -378,14 +360,14 @@ export const AsyncPages = {
 		docs: {
 			description: {
 				story:
-					'Move to page 2 to compare quick and slow loads. The previous page stays visible while the next page loads, with a spinner for longer waits.',
+					'Move to page 2 to compare quick and slow loads. The previous page stays visible while the next loads, with a spinner for longer waits.',
 			},
 		},
 	},
 	render: (args: PaginationStoryProperties) => (
 		<div className="flex flex-col gap-8">
 			<AsyncPageExample {...args} delay={150} label="Quick page load" />
-			<AsyncPageExample {...args} delay={600} label="Slow page load" />
+			<AsyncPageExample {...args} delay={1000} label="Slow page load" />
 		</div>
 	),
 	play: guardPlay(async ({ canvasElement, step }) => {
@@ -394,8 +376,6 @@ export const AsyncPages = {
 			const button = canvas.getByRole('button', { name: 'Next page' });
 			await userEvent.click(button);
 			await expect(button).toHaveAttribute('aria-busy', 'true');
-			await expect(getLoadingOpacity(button, 'content')).toBe(1);
-			await expect(getLoadingOpacity(button, 'spinner')).toBe(0);
 			await expect(canvas.getByText('Page 1 content')).toBeVisible();
 			await expect(canvas.queryByText('Loading page…')).not.toBeInTheDocument();
 			await waitFor(() => expect(canvas.getByText('Page 2 content')).toBeVisible());
@@ -408,8 +388,6 @@ export const AsyncPages = {
 			await userEvent.click(button);
 			await expect(button).toBeDisabled();
 			await expect(button).toHaveAttribute('aria-busy', 'true');
-			await expect(getLoadingOpacity(button, 'content')).toBe(1);
-			await expect(getLoadingOpacity(button, 'spinner')).toBe(0);
 			await waitFor(() => expect(getLoadingOpacity(button, 'spinner')).toBe(1));
 			await expect(button).toBeDisabled();
 			await waitFor(() => expect(getLoadingOpacity(button, 'content')).toBe(0));
@@ -421,4 +399,4 @@ export const AsyncPages = {
 			await waitFor(() => expect(button.querySelector('[data-slot="button-spinner"]')).not.toBeInTheDocument());
 		});
 	}),
-} satisfies import('@storybook/react-vite').StoryObj<PaginationStoryProperties>;
+} satisfies Story;

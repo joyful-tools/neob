@@ -1,27 +1,22 @@
-import { expect, fireEvent, within } from 'storybook/test';
+import { expect, fireEvent, waitFor, within } from 'storybook/test';
 
 import { guardPlay } from '@/lib/storybook-interactions';
+import { cn } from '@/lib/utilities';
 
 import { SmartSticky } from './smart-sticky';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * SmartSticky is a smart sticky header wrapper that hides/reveals itself based on scroll direction.
- *
- * ### Usage
- * ```tsx
- * import { SmartSticky } from '@joyful-tools/neob';
- *
- * <SmartSticky>
- *   <nav>Header Navigation</nav>
- * </SmartSticky>
- * ```
- */
 const meta = {
-	title: 'Utility/SmartSticky',
+	title: 'Layout/Smart Sticky',
 	component: SmartSticky,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'SmartSticky keeps a header visible within a scrolling section. Its sticky callback receives stuck so the header can change appearance when it reaches the edge.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -31,29 +26,33 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Keep the date visible while scrolling a workspace activity feed.' } },
+	},
 	render: () => (
 		<div className="h-60 w-80 overflow-hidden rounded-xl border-2 border-edge bg-card text-card-foreground shadow-cel-md select-none dark:bg-zinc dark:text-white">
-			<div data-testid="scroll-container" tabIndex={0} className="size-full overflow-y-auto outline-none focus:outline-none">
-				<div className="h-20 bg-muted/40 p-4 font-sans text-xs text-foreground/80">Scroll down to stick the header...</div>
+			<div role="region" aria-label="Workspace activity" tabIndex={0} className="neo-focus-ring size-full overflow-y-auto">
+				<div className="h-20 bg-muted/40 p-4 font-sans text-xs text-foreground/80">Recent workspace activity</div>
 
 				<SmartSticky
 					sticky={({ stuck }) => (
-						<div
-							data-testid="sticky-header"
-							className={`border-b-2 border-edge p-3 font-display transition-all duration-200 ${
-								stuck ? 'bg-cyan text-black shadow-cel-sm' : 'bg-card text-card-foreground dark:bg-zinc dark:text-white'
-							}`}
+						<h3
+							className={cn(
+								'border-b-2 border-edge p-3 font-display transition-all duration-200',
+								stuck ? 'bg-cyan text-black shadow-cel-sm' : 'bg-card text-card-foreground',
+							)}
 						>
-							{stuck ? 'STUCK HEADER' : 'Sticky Header'}
-						</div>
+							{stuck ? 'Today · pinned' : 'Today'}
+						</h3>
 					)}
 				>
-					<div className="h-100 bg-muted/10 p-4 font-sans text-sm/relaxed text-foreground/90">
-						This is some scrollable text area inside the sticky observer.
-						<br />
-						<br />
-						Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam elementum dolor a lectus elementum sodales.
-					</div>
+					<ul className="flex h-100 flex-col gap-6 bg-muted/10 p-4 font-sans text-sm/relaxed text-foreground/90">
+						<li>Maya published the release notes.</li>
+						<li>Sam invited two reviewers to the project.</li>
+						<li>The preview build completed successfully.</li>
+						<li>Alex approved the production deployment.</li>
+					</ul>
 				</SmartSticky>
 			</div>
 		</div>
@@ -61,25 +60,27 @@ export const Default: Story = {
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 
-		const container = canvas.getByTestId('scroll-container');
-		const header = canvas.getByTestId('sticky-header');
+		const container = canvas.getByRole('region', { name: 'Workspace activity' });
+		const header = canvas.getByRole('heading', { level: 3 });
 
-		await expect(header).toHaveTextContent('Sticky Header');
-		await expect(header).not.toHaveClass('bg-cyan');
+		await waitFor(() => {
+			expect(header).toHaveTextContent(/^Today$/);
+			expect(header).not.toHaveClass('bg-cyan');
+		});
 
 		container.scrollTop = 100;
 		fireEvent.scroll(container);
-		// Wait for animation frame / observer
-		await new Promise((resolve) => setTimeout(resolve, 300));
-
-		await expect(header).toHaveTextContent('STUCK HEADER');
-		await expect(header).toHaveClass('bg-cyan');
+		await waitFor(() => {
+			expect(header).toHaveTextContent('Today · pinned');
+			expect(header).toHaveClass('bg-cyan');
+		});
 
 		container.scrollTop = 0;
 		fireEvent.scroll(container);
-		await new Promise((resolve) => setTimeout(resolve, 300));
 
-		await expect(header).toHaveTextContent('Sticky Header');
-		await expect(header).not.toHaveClass('bg-cyan');
+		await waitFor(() => {
+			expect(header).toHaveTextContent(/^Today$/);
+			expect(header).not.toHaveClass('bg-cyan');
+		});
 	}),
 };

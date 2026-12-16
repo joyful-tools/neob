@@ -9,29 +9,33 @@ import { AnimatedNumber, NumberFlowGroup, RollingDigit } from './animated-number
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * AnimatedNumber and RollingDigit deliver smooth, layout-aware rolling digit transitions using Number Flow.
- * Features synchronized horizontal transitions, subtle container resizes, and continuous reel animations.
- */
 const meta = {
-	title: 'Experiments/AnimatedNumber',
+	title: 'Experiments/Animated Number',
 	component: RollingDigit,
-	args: {
-		value: 1284,
-	},
+
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'AnimatedNumber animates changing numeric values. Use RollingDigit for a rolling counter and NumberFlowGroup to coordinate related values. These examples use local data.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
 } satisfies Meta<typeof RollingDigit>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj;
 
 /**
  * Basic interactive rolling digit counter with subtle container resize transitions.
  */
 export const InteractiveCounter: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Adjust or reset a counter to see digits enter, leave, and change direction.' } },
+	},
 	render: () => {
 		const [value, setValue] = useState(1284);
 
@@ -86,6 +90,10 @@ export const InteractiveCounter: Story = {
  * Continuous rolling odometer reel with slot-machine spin transitions.
  */
 export const ContinuousOdometerReel: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Use continuous rolling for an odometer that keeps counting upward.' } },
+	},
 	render: () => {
 		const [odometerValue, setOdometerValue] = useState(99_945);
 
@@ -119,6 +127,12 @@ export const ContinuousOdometerReel: Story = {
  * Currency & financial market ticker with dynamic trend indicator arrow & color badge.
  */
 export const FinancialMarketTicker: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: { story: 'Format a simulated market price as currency and choose the animation direction from the price trend.' },
+		},
+	},
 	render: () => {
 		const [price, setPrice] = useState(42_850.5);
 		const [previousPrice, setPreviousPrice] = useState(42_000);
@@ -182,6 +196,10 @@ export const FinancialMarketTicker: Story = {
  * Synchronized multi-metric KPI Dashboard panel using NumberFlowGroup.
  */
 export const AnalyticsDashboardGrid: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Update currency, counts, and percentages together in a dashboard.' } },
+	},
 	render: () => {
 		const [metrics, setMetrics] = useState({
 			revenue: 124_500,
@@ -244,10 +262,11 @@ export const AnalyticsDashboardGrid: Story = {
 	},
 };
 
-/**
- * AnimatedNumber component demonstrating backward-compatible tween mode alongside rolling digit mode.
- */
 export const AnimatedNumberModes: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Compare rolling digits with a tweened value using the same update.' } },
+	},
 	render: () => {
 		const [value, setValue] = useState(42);
 

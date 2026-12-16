@@ -17,22 +17,16 @@ interface CustomCSSProperties extends CSSProperties {
 	[key: `--${string}`]: string | number;
 }
 
-/**
- * BorderBeam is a decorative glowing/animated border beam effect.
- *
- * ### Usage
- * ```tsx
- * import { BorderBeam } from '@joyful-tools/neob';
- *
- * <div className="relative overflow-hidden rounded-xl">
- *   <BorderBeam duration={8} size={100} />
- * </div>
- * ```
- */
 const meta: Meta<BorderBeamStoryProps> = {
-	title: 'Experiments/BorderBeam',
+	title: 'Experiments/Border Beam',
 	tags: ['autodocs'],
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'An SVG border effect driven by the border-beam CSS utilities. Place the SVG around a positioned container and tune its registered CSS properties.',
+			},
+		},
 		layout: 'centered',
 	},
 	args: {
@@ -54,6 +48,7 @@ const getStrokeColor = (colorName: string) => {
 };
 
 export const Infinite: Story = {
+	parameters: { docs: { description: { story: 'Keep a live collaboration card outlined with a repeating beam.' } } },
 	render: (args) => {
 		const customVars: CustomCSSProperties = {
 			'--border-beam-offset': args.borderOffset,
@@ -74,7 +69,7 @@ export const Infinite: Story = {
 				)}
 				style={customVars}
 			>
-				<div className="font-sans font-bold">Hello World!</div>
+				<div className="font-sans font-bold">Live collaboration</div>
 
 				<svg className="border-beam-svg pointer-events-none absolute">
 					<rect
@@ -94,6 +89,7 @@ export const Infinite: Story = {
 };
 
 export const Once: Story = {
+	parameters: { docs: { description: { story: 'Trace a border once to draw attention to a newly created workspace.' } } },
 	render: (args) => {
 		const customVars: CustomCSSProperties = {
 			'--border-beam-offset': args.borderOffset,
@@ -112,7 +108,7 @@ export const Once: Story = {
 				)}
 				style={customVars}
 			>
-				<div className="font-sans font-bold">Hello World!</div>
+				<div className="font-sans font-bold">Workspace ready</div>
 
 				<svg className="border-beam-svg pointer-events-none absolute">
 					<rect
@@ -132,6 +128,7 @@ export const Once: Story = {
 };
 
 export const Multiple: Story = {
+	parameters: { docs: { description: { story: 'Draw attention to a new release with a finite sequence of border traces.' } } },
 	render: (args) => {
 		const customVars: CustomCSSProperties = {
 			'--border-beam-offset': args.borderOffset,
@@ -150,7 +147,7 @@ export const Multiple: Story = {
 				)}
 				style={customVars}
 			>
-				<div className="font-sans font-bold">Hello World!</div>
+				<div className="font-sans font-bold">New release</div>
 
 				<svg className="border-beam-svg pointer-events-none absolute">
 					<rect

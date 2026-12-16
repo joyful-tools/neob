@@ -117,21 +117,18 @@ function Text({
 		</Component>
 	);
 }
+Text.displayName = 'Text';
 
-/**
- * Combobox is a robust searchable select/autocomplete component.
- *
- * ### Usage
- * ```tsx
- * import { Combobox } from '@joyful-tools/neob';
- *
- * <Combobox value={value} onChange={setValue} options={options} placeholder="Search options..." />
- * ```
- */
 const meta = {
 	title: 'Inputs/Combobox',
 	component: Combobox,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Combobox combines search with single or multiple selection. Pass items and compose a TriggerInput or TriggerValue with Content, Empty, List, and Item. Manage selection with value and action.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -339,6 +336,7 @@ const workspaceApps: WorkspaceAppItem[] = [
 ];
 
 export const Default: StoryObj<FruitComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Filter a list by typing into the trigger.' } } },
 	args: {
 		initialValue: 'Apple',
 		placeholder: 'Please select',
@@ -384,6 +382,10 @@ export const Default: StoryObj<FruitComboboxStoryProperties> = {
 };
 
 export const ScrollingOptions: StoryObj = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Browse a long list in a bounded popup and narrow it with search.' } },
+	},
 	render: () => (
 		<div className="w-75">
 			<Combobox items={Array.from({ length: 40 }, (_, index) => `Option ${index + 1}`)}>
@@ -425,57 +427,7 @@ export const ScrollingOptions: StoryObj = {
 };
 
 export const SearchableInside: StoryObj<LanguageComboboxStoryProperties> = {
-	args: {
-		initialValue: languages[0],
-		ariaLabel: 'Language selection',
-		triggerClassName: 'w-[200px]',
-		searchPlaceholder: 'Search languages',
-	},
-	render: (args: LanguageComboboxStoryProperties) => {
-		const [value, setValue] = useState<Language | null>(args.initialValue);
-
-		return (
-			<div className="size-75">
-				<Combobox
-					aria-label={args.ariaLabel}
-					value={value}
-					action={(nextValue) => {
-						setValue(nextValue);
-						action('combobox-searchable-inside-change')(nextValue);
-					}}
-					items={languages}
-				>
-					<Combobox.TriggerValue className={args.triggerClassName} />
-					<Combobox.Content>
-						<Combobox.Input placeholder={args.searchPlaceholder} />
-						<Combobox.Empty />
-						<Combobox.List>
-							{(item: Language) => (
-								<Combobox.Item key={item.value} value={item}>
-									{item.emoji} {item.label}
-								</Combobox.Item>
-							)}
-						</Combobox.List>
-					</Combobox.Content>
-				</Combobox>
-			</div>
-		);
-	},
-	play: guardPlay(async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-		const canvas = within(canvasElement);
-		const combobox = canvas.getByRole('combobox', { name: /language selection/i });
-		const body = within(document.body);
-		await userEvent.click(combobox);
-
-		const searchInput = await body.findByPlaceholderText('Search languages');
-		await userEvent.type(searchInput, 'fr');
-		await expect(searchInput).toHaveValue('fr');
-		await expect(await body.findByRole('option', { name: /French/ })).toBeInTheDocument();
-		await expect(body.queryByRole('option', { name: /English/ })).toBeNull();
-	}),
-};
-
-export const SearchableSelect: StoryObj<LanguageComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Search inside the popup, select a language, and reopen it to choose another.' } } },
 	args: {
 		initialValue: null,
 		ariaLabel: 'Select a language',
@@ -514,6 +466,21 @@ export const SearchableSelect: StoryObj<LanguageComboboxStoryProperties> = {
 		);
 	},
 	play: guardPlay(async ({ canvasElement, step }) => {
+		await step('Choose a language', async () => {
+			const canvas = within(canvasElement);
+			const combobox = canvas.getByRole('combobox', { name: /select a language/i });
+			const body = within(document.body);
+			await userEvent.click(combobox);
+
+			const searchInput = await body.findByPlaceholderText('Search languages');
+			await userEvent.type(searchInput, 'fr');
+			await expect(searchInput).toHaveValue('fr');
+			await expect(await body.findByRole('option', { name: /French/ })).toBeInTheDocument();
+			await expect(body.queryByRole('option', { name: /English/ })).toBeNull();
+			await userEvent.click(body.getByRole('option', { name: /French/ }));
+			await waitFor(() => expect(body.queryByRole('listbox')).not.toBeInTheDocument());
+			await expect(combobox).toHaveTextContent('French');
+		});
 		await step('Filter languages', async () => {
 			const canvas = within(canvasElement);
 			const combobox = canvas.getByRole('combobox', { name: /select a language/i });
@@ -554,6 +521,7 @@ export const SearchableSelect: StoryObj<LanguageComboboxStoryProperties> = {
 };
 
 export const Grouped: StoryObj<GroupedComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Organize server locations into named groups.' } } },
 	args: {
 		initialValue: null,
 		placeholder: 'Select server',
@@ -608,6 +576,7 @@ export const Grouped: StoryObj<GroupedComboboxStoryProperties> = {
 };
 
 export const Multiple: StoryObj<MultipleComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Select several workspace apps and remove them through chips.' } } },
 	args: {
 		initialValue: [],
 		placeholder: 'Select apps',
@@ -667,6 +636,7 @@ export const Multiple: StoryObj<MultipleComboboxStoryProperties> = {
 };
 
 export const MultipleWrappingInput: StoryObj<MultipleComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Keep adding apps when selected chips wrap across several rows.' } } },
 	args: {
 		initialValue: workspaceApps.slice(0, 4),
 		placeholder: 'Add apps',
@@ -725,6 +695,7 @@ export const MultipleWrappingInput: StoryObj<MultipleComboboxStoryProperties> = 
 };
 
 export const WithField: StoryObj<FieldComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Add a visible label and help text to a database choice.' } } },
 	args: {
 		initialValue: null,
 		label: 'Database',
@@ -775,6 +746,7 @@ export const WithField: StoryObj<FieldComboboxStoryProperties> = {
 };
 
 export const Disabled: StoryObj<DisabledComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Compare unavailable editable and button triggers.' } } },
 	args: {
 		fruitInitialValue: 'Apple',
 		fruitPlaceholder: 'Select fruit',
@@ -819,6 +791,7 @@ export const Disabled: StoryObj<DisabledComboboxStoryProperties> = {
 };
 
 export const DisabledItems: StoryObj<DisabledItemsComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Explain why some database options cannot be selected.' } } },
 	args: {
 		initialValue: null,
 		placeholder: 'Select database',
@@ -889,6 +862,7 @@ export const DisabledItems: StoryObj<DisabledItemsComboboxStoryProperties> = {
 };
 
 export const Error: StoryObj<ErrorComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Show a validation error on an unanswered database field.' } } },
 	args: {
 		initialValue: null,
 		label: 'Database',
@@ -939,6 +913,7 @@ export const Error: StoryObj<ErrorComboboxStoryProperties> = {
 };
 
 export const Sizes: StoryObj<SizesComboboxStoryProperties> = {
+	parameters: { docs: { description: { story: 'Compare compact and standard editable triggers.' } } },
 	args: {
 		smInitialValue: null,
 		baseInitialValue: null,
@@ -1006,6 +981,7 @@ export const Sizes: StoryObj<SizesComboboxStoryProperties> = {
 };
 
 export const SizesSearchableInside: StoryObj<SizesSearchableStoryProperties> = {
+	parameters: { docs: { description: { story: 'Compare compact and standard button triggers with search inside the popup.' } } },
 	args: {
 		smInitialValue: languages[0],
 		baseInitialValue: languages[1],
@@ -1080,6 +1056,9 @@ export const SizesSearchableInside: StoryObj<SizesSearchableStoryProperties> = {
 };
 
 export const CustomTrigger: StoryObj<CustomTriggerComboboxStoryProperties> = {
+	parameters: {
+		docs: { description: { story: 'Use render to replace the trigger with a custom button while keeping selection behavior.' } },
+	},
 	args: {
 		initialValue: languages[0],
 		ariaLabel: 'Custom language selection',

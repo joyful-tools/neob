@@ -10,20 +10,16 @@ import { HumanizedTime } from './humanized-time';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * HumanizedTime renders dynamic and readable relative/elapsed times.
- *
- * ### Usage
- * ```tsx
- * import { HumanizedTime } from '@joyful-tools/neob';
- *
- * <HumanizedTime date={Temporal.Now.instant()} />
- * ```
- */
 const meta = {
-	title: 'Data Display/HumanizedTime',
+	title: 'Data Display/Humanized Time',
 	component: HumanizedTime,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'HumanizedTime renders a Temporal.Instant as relative time and exposes the full date in a tooltip. Wrap it in Tooltip.Provider and set locale when needed.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -33,6 +29,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const FiveMinutesAgo: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Show a recent activity timestamp and hover to read the full date.' } },
+	},
 	render: () => {
 		const dateVal = useMemo(() => Temporal.Now.instant().subtract({ minutes: 5 }), []);
 		return (
@@ -65,6 +65,10 @@ export const FiveMinutesAgo: Story = {
 };
 
 export const EpochAndLocaleChanges: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Switch an archived timestamp from English to German, including the Unix epoch.' } },
+	},
 	render: () => {
 		const [locale, setLocale] = useState('en');
 		return (
@@ -96,6 +100,7 @@ export const EpochAndLocaleChanges: Story = {
 };
 
 export const JustNow: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Describe a newly created activity as just now.' } } },
 	render: () => {
 		const dateVal = useMemo(() => Temporal.Now.instant(), []);
 		return (

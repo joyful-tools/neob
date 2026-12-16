@@ -8,7 +8,7 @@ import { guardPlay } from '@/lib/storybook-interactions';
 
 import { ConfirmDialog } from './confirm-dialog';
 
-import type { Meta } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type ConfirmDialogStoryProperties = {
 	variant?: 'default' | 'danger' | 'warning';
@@ -18,42 +18,25 @@ type ConfirmDialogStoryProperties = {
 	confirmLabel?: string;
 };
 
-/**
- * ConfirmDialog is a quick confirmation modal utility.
- *
- * ### Usage
- * ```tsx
- * import { ConfirmDialog, Button } from '@joyful-tools/neob';
- *
- * <ConfirmDialog open={isOpen} onOpenChange={setIsOpen} action={handleConfirm} title="Are you sure?" description="This deletes files permanently.">
- *   <Button>Delete Folder</Button>
- * </ConfirmDialog>
- * ```
- */
 const meta = {
-	title: 'Surfaces/ConfirmDialog',
+	title: 'Overlays/Confirm Dialog',
 	component: ConfirmDialog,
 	tags: ['autodocs'],
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'ConfirmDialog handles decisions that need a modal confirmation. Control open and onOpenChange; provide action, labels, and an optional resourceName for typed confirmation.',
+			},
+		},
 		layout: 'centered',
 	},
 } satisfies Meta<typeof ConfirmDialog>;
 
 export default meta;
+type Story = StoryObj<ConfirmDialogStoryProperties>;
 
-const ConfirmDialogWrapper = ({
-	variant = 'default',
-	title,
-	description,
-	resourceName,
-	confirmLabel,
-}: {
-	variant?: 'default' | 'danger' | 'warning';
-	title: string;
-	description: string;
-	resourceName?: string;
-	confirmLabel?: string;
-}) => {
+const ConfirmDialogWrapper = ({ variant = 'default', title, description, resourceName, confirmLabel }: ConfirmDialogStoryProperties) => {
 	const [open, setOpen] = useState(false);
 
 	return (
@@ -88,16 +71,18 @@ const ConfirmDialogWrapper = ({
 		</>
 	);
 };
+ConfirmDialogWrapper.displayName = 'ConfirmDialogWrapper';
 
-export const NormalConfirm = {
+export const Default: Story = {
+	parameters: { docs: { description: { story: 'Confirm a configuration change with cancel and save actions.' } } },
 	args: {
 		variant: 'default',
 		title: 'Save Changes?',
 		description: 'Are you sure you want to save the current configuration settings? This will update your production builds.',
 		confirmLabel: 'Save',
 	},
-	render: (args: ConfirmDialogStoryProperties) => <ConfirmDialogWrapper {...args} />,
-	play: guardPlay(async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+	render: (args) => <ConfirmDialogWrapper {...args} />,
+	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const body = within(document.body);
 		await userEvent.click(canvas.getByRole('button', { name: 'Open Save Confirmation' }));
@@ -108,7 +93,8 @@ export const NormalConfirm = {
 	}),
 };
 
-export const Destructive = {
+export const Destructive: Story = {
+	parameters: { docs: { description: { story: 'Require an explicit resource name before a destructive action can proceed.' } } },
 	args: {
 		variant: 'danger',
 		title: 'Delete Production Database?',
@@ -117,8 +103,8 @@ export const Destructive = {
 		resourceName: 'delete-production-db',
 		confirmLabel: 'Delete Permanently',
 	},
-	render: (args: ConfirmDialogStoryProperties) => <ConfirmDialogWrapper {...args} />,
-	play: guardPlay(async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+	render: (args) => <ConfirmDialogWrapper {...args} />,
+	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		const body = within(document.body);
 		await userEvent.click(canvas.getByRole('button', { name: 'Open Delete Confirmation' }));

@@ -3,6 +3,7 @@ storybook-static
 .cloudflare
 .wrangler
 coverage
+.tmp
 node_modules
 package-lock.json
 bun.lockb

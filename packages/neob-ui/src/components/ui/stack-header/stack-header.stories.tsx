@@ -11,9 +11,19 @@ import { StackHeader } from './stack-header';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const meta = {
-	title: 'Navigation/StackHeader',
+	tags: ['autodocs'],
+	title: 'Navigation/Stack Header',
 	component: StackHeader,
-	parameters: { layout: 'fullscreen' },
+	parameters: {
+		docs: {
+			story: { inline: false, height: '480px' },
+			description: {
+				component:
+					'StackHeader moves a page header out of view while scrolling down and progressively reveals it while scrolling up. Place navigation inside it; keyboard focus keeps its controls visible.',
+			},
+		},
+		layout: 'fullscreen',
+	},
 } satisfies Meta<typeof StackHeader>;
 
 export default meta;
@@ -75,8 +85,13 @@ function StackHeaderDemo() {
 		</div>
 	);
 }
+StackHeaderDemo.displayName = 'StackHeaderDemo';
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Scroll a workspace page down and back up, or focus a header action to keep it in reach.' } },
+	},
 	render: () => <StackHeaderDemo />,
 	play: guardPlay(async ({ canvasElement, step }) => {
 		await step('Reach header controls by keyboard', async () => {

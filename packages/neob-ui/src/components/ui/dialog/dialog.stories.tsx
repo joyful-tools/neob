@@ -17,31 +17,16 @@ type DialogStoryProperties = {
 	body: string;
 };
 
-/**
- * Dialog is a standard modal dialog component with backdrop animation.
- *
- * ### Usage
- * ```tsx
- * import { Dialog } from '@joyful-tools/neob';
- *
- * <Dialog>
- *   <Dialog.Trigger>Open Modal</Dialog.Trigger>
- *   <Dialog.Content>
- *     <Dialog.Header>
- *       <Dialog.Title>Modal Heading</Dialog.Title>
- *     </Dialog.Header>
- *     <Dialog.Body>Modal Body Content</Dialog.Body>
- *     <Dialog.Footer>
- *       <Dialog.Close>Close</Dialog.Close>
- *     </Dialog.Footer>
- *   </Dialog.Content>
- * </Dialog>
- * ```
- */
 const meta = {
-	title: 'Surfaces/Dialog',
+	title: 'Overlays/Dialog',
 	component: Dialog,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Dialog presents a focused task above the page. Control open and onOpenChange, compose Content with a Title and Description, and mount one GlobalDialogBackdrop for shared backdrop behavior.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -51,11 +36,12 @@ export default meta;
 type Story = StoryObj<DialogStoryProperties>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Review a workspace change, then confirm or cancel it.' } } },
 	args: {
 		triggerLabel: 'Open Dialog',
-		title: 'Dialog Title',
-		description: 'This is a description of what this dialog is for.',
-		body: 'Dialog content goes here.',
+		title: 'Share workspace',
+		description: 'Review who can access the workspace before sharing.',
+		body: 'Anyone in your team will be able to view the shared documents.',
 	},
 	render: (args) => {
 		const [open, setOpen] = useState(false);
@@ -116,7 +102,7 @@ export const Default: Story = {
 		const canvas = within(canvasElement);
 		const body = within(document.body);
 		await userEvent.click(canvas.getByRole('button', { name: 'Open Dialog' }));
-		const title = body.getByText('Dialog Title');
+		const title = body.getByText('Share workspace');
 		const backdrop = body.getByTestId('modal-backdrop');
 		await expect(title).toBeInTheDocument();
 		await waitFor(() => expect(backdrop).toHaveStyle({ opacity: '1' }));
@@ -126,6 +112,7 @@ export const Default: Story = {
 };
 
 export const Layered: Story = {
+	parameters: { docs: { description: { story: 'Open a second decision above the first and return to the first when it closes.' } } },
 	args: {
 		triggerLabel: 'Open Dialog',
 		title: 'First Dialog',

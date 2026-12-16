@@ -18,23 +18,16 @@ type SelectStoryProperties = {
 	items?: ComponentProps<typeof Select>['items'];
 };
 
-/**
- * Select is a customizable trigger and list overlay select component.
- *
- * ### Usage
- * ```tsx
- * import { Select } from '@joyful-tools/neob';
- *
- * <Select value={value} action={setValue}>
- *   <Select.Option value="first">First Option</Select.Option>
- *   <Select.Option value="second">Second Option</Select.Option>
- * </Select>
- * ```
- */
 const meta = {
 	title: 'Inputs/Select',
 	component: Select,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Select offers a choice from a fixed list without text search. Supply items for data-driven options or compose Option, Group, and GroupLabel for custom structure.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -44,6 +37,7 @@ export default meta;
 type Story = StoryObj<SelectStoryProperties>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Choose a fruit from a controlled select.' } } },
 	args: {
 		initialValue: 'apple',
 		placeholder: 'Select a fruit',
@@ -84,6 +78,7 @@ export const Default: Story = {
 };
 
 export const Disabled: Story = {
+	parameters: { docs: { description: { story: 'Display a selected value in an unavailable field.' } } },
 	args: {
 		initialValue: 'banana',
 		disabled: true,
@@ -103,6 +98,7 @@ export const Disabled: Story = {
 };
 
 export const ScrollingOptions: StoryObj<typeof Select> = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Browse a long option list within a bounded popup.' } } },
 	render: () => (
 		<div className="w-64">
 			<Select
@@ -128,6 +124,7 @@ export const ScrollingOptions: StoryObj<typeof Select> = {
 };
 
 export const ItemsProp: Story = {
+	parameters: { docs: { description: { story: 'Build options from data, including an unavailable option.' } } },
 	args: {
 		initialValue: 'apple',
 		placeholder: 'Select a fruit',
@@ -167,6 +164,7 @@ export const ItemsProp: Story = {
 };
 
 export const Labeled: Story = {
+	parameters: { docs: { description: { story: 'Add a visible label and explanation to a choice.' } } },
 	args: {
 		initialValue: 'apple',
 		label: 'Fruit Selection',
@@ -206,6 +204,7 @@ export const Labeled: Story = {
 };
 
 export const Groups: Story = {
+	parameters: { docs: { description: { story: 'Separate system and custom theme choices with labeled groups.' } } },
 	args: {
 		initialValue: 'light',
 		placeholder: 'Select a theme',

@@ -6,34 +6,39 @@ import { TypeWords } from './type-words';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * TypeWords mimics typewriter animation character-by-character.
- */
 const meta = {
-	title: 'Experiments/TypeWords',
+	tags: ['autodocs'],
+	title: 'Experiments/Type Words',
 	component: TypeWords,
 	parameters: {
-		layout: 'row',
-	},
-	args: {
-		text: '',
+		docs: {
+			description: {
+				component:
+					'TypeWords reveals text progressively and calls onstart, onglyph, and onfinish. Append incoming text to simulate a streamed response.',
+			},
+		},
+		layout: 'centered',
 	},
 } satisfies Meta<typeof TypeWords>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj;
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Reveal a response in chunks with a typing indicator between updates.' } },
+	},
 	render: () => {
-		const initialText = 'Lorem ipsum dolor sit amet';
+		const initialText = 'Your workspace is ready.';
 		const expandedText =
-			'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.';
+			'Your workspace is ready. You can invite your team, add your first project, and choose which notifications you want to receive.';
 
 		const [text, setText] = useState(initialText);
 		const [textDone, setTextDone] = useState(false);
 		const [typeWordsDone, setTypeWordsDone] = useState(false);
 
-		// Trigger expanded text after 3 seconds matching Svelte playground
+		// Simulate a second response chunk arriving after the first has finished.
 		useEffect(() => {
 			const timer = setTimeout(() => {
 				setText(expandedText);

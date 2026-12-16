@@ -6,21 +6,17 @@ import { LoadingBars } from './loading-bars';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * LoadingBars is an animated loader showing jumping/pulsing bars.
- *
- * ### Usage
- * ```tsx
- * import { LoadingBars } from '@joyful-tools/neob';
- *
- * <LoadingBars />
- * ```
- */
 const meta = {
-	title: 'Feedback/LoadingBars',
+	title: 'Feedback/Loading Bars',
 	component: LoadingBars,
 	tags: ['autodocs'],
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'LoadingBars communicates that work is in progress with an animated status indicator. Use colorClassName to match its surrounding context.',
+			},
+		},
 		layout: 'centered',
 	},
 } satisfies Meta<typeof LoadingBars>;
@@ -29,6 +25,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Show the standard loading indicator.' } } },
 	play: guardPlay(async ({ canvasElement, step }) => {
 		await step('Keep the finish at the same size and anchored at the bottom', () => {
 			const bar = within(canvasElement).getByRole('status').firstElementChild;
@@ -49,14 +46,12 @@ export const Default: Story = {
 	}),
 };
 
-export const GoldLoader: Story = {
-	args: {
-		colorClassName: 'bg-gold',
-	},
-};
-
-export const BlueLoader: Story = {
-	args: {
-		colorClassName: 'bg-blue',
-	},
+export const Colors: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Compare two palette colors for loading feedback.' } } },
+	render: () => (
+		<div className="flex items-center gap-8">
+			<LoadingBars colorClassName="bg-gold" />
+			<LoadingBars colorClassName="bg-blue" />
+		</div>
+	),
 };

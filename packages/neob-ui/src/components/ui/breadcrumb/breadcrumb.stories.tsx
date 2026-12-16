@@ -7,27 +7,16 @@ import { Breadcrumb } from './breadcrumb';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Breadcrumb is a hierarchy path indicator with copying features.
- *
- * ### Usage
- * ```tsx
- * import { Breadcrumb } from '@joyful-tools/neob';
- *
- * <Breadcrumb value="/projects/neob/components">
- *   <Breadcrumb.Link href="/projects">Projects</Breadcrumb.Link>
- *   <Breadcrumb.Separator />
- *   <Breadcrumb.Link href="/projects/neob">neob</Breadcrumb.Link>
- *   <Breadcrumb.Separator />
- *   <Breadcrumb.Current>Components</Breadcrumb.Current>
- *   <Breadcrumb.Clipboard />
- * </Breadcrumb>
- * ```
- */
 const meta = {
 	title: 'Navigation/Breadcrumb',
 	component: Breadcrumb,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Breadcrumb shows the path to the current page. Compose Link, Separator, and Current; add Clipboard when users need to copy the path.',
+			},
+		},
 		layout: 'padded',
 	},
 	tags: ['autodocs'],
@@ -37,6 +26,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Show a document hierarchy with icons and a copyable current path.' } },
+	},
 	args: {
 		children: null,
 	},
@@ -69,6 +62,10 @@ export const Default: Story = {
 };
 
 export const LoadingCurrent: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Keep parent navigation available while the current page name loads.' } },
+	},
 	args: {
 		children: null,
 	},
@@ -91,6 +88,10 @@ export const LoadingCurrent: Story = {
 };
 
 export const ComposedLink: Story = {
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Pass a custom link through render to integrate your router or link component.' } },
+	},
 	args: { children: null },
 	render: () => (
 		<Breadcrumb>

@@ -8,20 +8,16 @@ import { NumericSlider } from './numeric-slider';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * NumericSlider is a slider widget for selecting numeric ranges or levels.
- *
- * ### Usage
- * ```tsx
- * import { NumericSlider } from '@joyful-tools/neob';
- *
- * <NumericSlider min={0} max={100} value={value} onInput={setValue} />
- * ```
- */
 const meta = {
-	title: 'Inputs/NumericSlider',
+	title: 'Inputs/Numeric Slider',
 	component: NumericSlider,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'NumericSlider adjusts a number by vertical dragging or arrow keys. Keep value in sync with onInput and hold Shift for larger steps.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -34,7 +30,7 @@ export const Default: Story = {
 	parameters: {
 		docs: {
 			description: {
-				story: 'Drag vertically to adjust the value, or focus the control and use the arrow keys. Hold Shift for larger steps.',
+				story: 'Adjust a numeric value by dragging vertically or using the keyboard.',
 			},
 		},
 	},

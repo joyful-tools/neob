@@ -15,22 +15,17 @@ type PillCollectionStoryProperties = {
 	}>;
 };
 
-/**
- * Pill is a compact treatment for a status, category, or count that benefits from standing out from surrounding text.
- * Avoid pills that only repeat an adjacent label or routine state.
- *
- * ### Usage
- * ```tsx
- * import { Pill } from '@joyful-tools/neob';
- *
- * <Pill color="cyan">New</Pill>
- * ```
- */
 const meta = {
 	title: 'Data Display/Pill',
 	component: Pill,
 	tags: ['autodocs'],
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Pill labels a status, category, or short piece of metadata. Choose color, size, and rounded to suit its context; use className for additional presentation.',
+			},
+		},
 		layout: 'centered',
 	},
 	argTypes: {
@@ -53,6 +48,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Show a compact metadata label.' } } },
 	args: {
 		children: 'Default',
 		size: 'sm',
@@ -61,6 +57,7 @@ export const Default: Story = {
 };
 
 export const AllColors: StoryObj<PillCollectionStoryProperties> = {
+	parameters: { docs: { description: { story: 'Compare palette choices for status and category labels.' } } },
 	args: {
 		items: [
 			{ label: 'Default', color: 'default' },
@@ -90,7 +87,7 @@ export const AllColors: StoryObj<PillCollectionStoryProperties> = {
 const customPillRef = createRef<HTMLSpanElement>();
 
 export const CustomAppearance: Story = {
-	parameters: { docs: { description: { story: 'Use className to add uppercase text and a solid shadow to a pill.' } } },
+	parameters: { docs: { description: { story: 'Add uppercase text and a solid shadow to an early-access label.' } } },
 	args: {
 		children: 'Early access',
 		size: 'lg',
@@ -115,6 +112,7 @@ export const CustomAppearance: Story = {
 };
 
 export const Sizes: StoryObj<PillCollectionStoryProperties> = {
+	parameters: { docs: { description: { story: 'Compare label sizes side by side.' } } },
 	args: {
 		items: [
 			{ label: 'Extra Small', size: 'xs' },

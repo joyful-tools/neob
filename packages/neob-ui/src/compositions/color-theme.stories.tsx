@@ -101,7 +101,16 @@ function ColorTheme({ accent, gradients, grain, lightTheme, darkTheme, darkMode 
 ColorTheme.displayName = 'ColorTheme';
 
 const meta = {
-	title: 'Compositions/Color Theme',
+	tags: ['autodocs'],
+	parameters: {
+		docs: {
+			description: {
+				component:
+					'Set --neob-accent for branding or override semantic CSS roles inside a neo-theme-root boundary. Compare components in the toolbar’s light and dark themes, with optional gradient and grain treatments.',
+			},
+		},
+	},
+	title: 'Foundations/Color Theme',
 	args: { accent: '', gradients: true, grain: true, lightTheme: {}, darkTheme: {} },
 	argTypes: {
 		accent: {
@@ -307,7 +316,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 								expectColor(style.borderBottomColor, edge);
 							}
 							expectColor(getComputedStyle(indicator).backgroundColor, face);
-							expectColor(getComputedStyle(indicator, '::after').borderBottomColor, edge);
+							expectColor(getComputedStyle(indicator).borderBottomColor, edge);
 							for (const element of [button, checkbox, radio, toggle, groupedButton, tab])
 								expectColor(getComputedStyle(element).color, ink);
 							expect(getComputedStyle(button, '::before').boxShadow).toContain(resolveColor(probe, 'ring'));
@@ -387,9 +396,13 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 	}
 });
 
-export const Default: Story = { play: verifyContrast };
+export const Default: Story = {
+	parameters: { docs: { description: { story: 'Explore the default palette and the components that use each role.' } } },
+	play: verifyContrast,
+};
 
 export const AccentOverride: Story = {
+	parameters: { docs: { description: { story: 'Change one accent source and inspect the derived primary roles.' } } },
 	args: { accent: 'oklch(62% 0.14 155)' },
 	play: guardPlay(async ({ canvasElement }) => {
 		if (!('__vitest_browser__' in globalThis)) return;
@@ -427,6 +440,9 @@ export const AccentOverride: Story = {
 };
 
 export const FullThemeOverride: Story = {
+	parameters: {
+		docs: { description: { story: 'Override light and dark surface, control, edge, shadow, and radius roles for a scoped theme.' } },
+	},
 	args: {
 		accent: 'oklch(62% 0.14 245)',
 		lightTheme: {

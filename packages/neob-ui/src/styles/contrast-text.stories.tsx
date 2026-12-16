@@ -56,8 +56,15 @@ function ContrastTextDemo() {
 ContrastTextDemo.displayName = 'ContrastTextDemo';
 
 const meta = {
-	title: 'Utility/ContrastText',
+	tags: ['autodocs'],
+	title: 'Effects/Contrast Text',
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'The contrast-text utility selects a readable text treatment for a changing background. Inspect the sample while changing its background color.',
+			},
+		},
 		layout: 'centered',
 		chromatic: { disableSnapshot: true },
 	},
@@ -67,5 +74,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Compare text contrast as the surface color changes.' } } },
 	render: () => <ContrastTextDemo />,
 };

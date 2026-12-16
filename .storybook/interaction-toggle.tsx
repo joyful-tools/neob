@@ -1,4 +1,4 @@
-import { PlayIcon, StopIcon } from '@storybook/icons';
+import { Play, Stop } from '@phosphor-icons/react';
 import React from 'react';
 import { IconButton } from 'storybook/internal/components';
 
@@ -11,7 +11,6 @@ function getInitialDisableInteractions() {
 	const storedPreference = globalThis.window.localStorage.getItem(INTERACTION_STORAGE_KEY);
 	if (storedPreference !== null) return storedPreference === 'true';
 
-	// Default is disabled for human users
 	return true;
 }
 
@@ -27,13 +26,13 @@ export function InteractionToggle() {
 
 	return (
 		<IconButton
-			aria-label="Disable Interactions"
+			aria-label={disableInteractions ? 'Enable interactions' : 'Disable interactions'}
 			onClick={toggleInteractions}
-			defaultChecked={disableInteractions}
-			aria-pressed={disableInteractions}
+			aria-pressed={!disableInteractions}
 		>
-			{disableInteractions ? <PlayIcon /> : <StopIcon />}
+			{disableInteractions ? <Play /> : <Stop />}
 			Interactions
 		</IconButton>
 	);
 }
+InteractionToggle.displayName = 'InteractionToggle';

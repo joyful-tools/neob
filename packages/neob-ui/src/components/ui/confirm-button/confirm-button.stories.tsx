@@ -9,23 +9,18 @@ import { ConfirmButton } from './confirm-button';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * ConfirmButton is a button that requires double clicking / secondary confirmation before execution.
- *
- * ### Usage
- * ```tsx
- * import { ConfirmButton } from '@joyful-tools/neob';
- *
- * <ConfirmButton action={handleDelete} variant="danger">
- *   Delete Resource
- * </ConfirmButton>
- * ```
- */
 const meta = {
-	title: 'Inputs/ConfirmButton',
+	title: 'Actions/Confirm Button',
 	component: ConfirmButton,
 	tags: ['autodocs'],
 	parameters: {
+		docs: {
+			story: { inline: false, height: '480px' },
+			description: {
+				component:
+					'ConfirmButton asks for confirmation next to its trigger before running an action. Supply a title and specific confirmLabel; return a promise to show pending feedback.',
+			},
+		},
 		layout: 'centered',
 	},
 	args: {
@@ -37,13 +32,14 @@ const meta = {
 } satisfies Meta<typeof ConfirmButton>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<Omit<ComponentProps<typeof ConfirmButton>, 'action'>>;
 
 const colors = ['cyan', 'gold', 'zinc', 'coral', 'blue', 'purple', 'pink', 'yellow', 'red', 'green'] satisfies NonNullable<
 	ComponentProps<typeof ConfirmButton>['color']
 >[];
 
 export const Default: Story = {
+	parameters: { docs: { description: { story: 'Confirm a destructive action without opening a full dialog.' } } },
 	render: (args) => (
 		<ConfirmButton {...args} action={() => action('confirm-button-default-confirm')()}>
 			{args.children}
@@ -52,7 +48,6 @@ export const Default: Story = {
 	args: {
 		children: 'Delete Item',
 		confirmLabel: 'Confirm Delete',
-		action: () => {},
 	},
 	play: guardPlay(async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
@@ -146,9 +141,9 @@ export const Default: Story = {
 };
 
 export const Colors: Story = {
+	parameters: { controls: { disable: true }, docs: { description: { story: 'Compare confirmation triggers across the palette.' } } },
 	args: {
 		children: 'Confirm',
-		action: () => {},
 	},
 	render: () => (
 		<div className="flex max-w-2xl flex-wrap gap-3">
@@ -169,15 +164,15 @@ export const Colors: Story = {
 };
 
 export const AsyncDelete: Story = {
+	parameters: { docs: { description: { story: 'Keep the confirmation pending until an asynchronous delete finishes.' } } },
 	args: {
 		children: 'Delete Item Asynchronously',
-		action: () => {},
 	},
 	render: (args) => (
 		<ConfirmButton
 			{...args}
 			title="Are you sure you want to delete this resource?"
-			description="This is an asynchronous operation and will display a loading state for 2 seconds."
+			description="The resource will be removed from your workspace. This may take a moment."
 			confirmLabel="Delete Item"
 			action={() => {
 				action('confirm-button-async-delete-confirm')();
@@ -205,14 +200,14 @@ export const AsyncDelete: Story = {
 };
 
 export const LongContent: Story = {
+	parameters: { docs: { description: { story: 'Review a change affecting several environments with longer explanatory copy.' } } },
 	args: {
 		children: 'Review long confirmation',
 		title: 'Confirm applying these changes to every selected production environment?',
 		description:
-			'This confirmation contains intentionally long copy and an uninterrupted identifier-that-must-wrap-within-the-overlay-without-making-it-wider.',
+			'Apply deployment-workspace-production-europe-west-2026-12-15-release-candidate-configuration to every selected environment. Existing settings will be replaced.',
 		cancelLabel: 'Go back without applying changes',
 		confirmLabel: 'Apply changes to every environment',
-		action: () => {},
 	},
 	render: (args) => (
 		<ConfirmButton {...args} action={() => action('confirm-button-long-content-confirm')()}>
@@ -250,11 +245,12 @@ const viewportEdgeCases: readonly ViewportEdgeCase[] = [
 
 export const ViewportEdges: Story = {
 	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Open confirmations from actions at each corner of the viewport.' } },
 		layout: 'fullscreen',
 	},
 	args: {
 		children: 'Confirm',
-		action: () => {},
 	},
 	render: () => (
 		<div className="grid h-screen grid-cols-2 grid-rows-2">
@@ -314,16 +310,18 @@ export const ViewportEdges: Story = {
 };
 
 export const ClippingContainers: Story = {
+	parameters: {
+		docs: { description: { story: 'Use a confirmation inside a clipped, scrollable row; the popup is portaled outside the container.' } },
+	},
 	args: {
-		children: 'Delete clipped item',
-		action: () => {},
+		children: 'Delete file',
 	},
 	render: (args) => (
 		<div data-testid="clipping-container" className="h-24 w-32 overflow-hidden rounded-xl border-2 border-edge bg-white dark:bg-zinc">
 			<div className="h-full overflow-auto">
 				<div className="flex min-h-48 items-start justify-center pt-2">
-					<ConfirmButton {...args} title="Delete the clipped item?" confirmLabel="Delete" action={() => action('confirm-clipped-item')()}>
-						Delete clipped item
+					<ConfirmButton {...args} title="Delete release.zip?" confirmLabel="Delete" action={() => action('confirm-clipped-item')()}>
+						Delete file
 					</ConfirmButton>
 				</div>
 			</div>
@@ -334,8 +332,8 @@ export const ClippingContainers: Story = {
 		const body = within(canvasElement.ownerDocument.body);
 		const clippingContainer = canvas.getByTestId('clipping-container');
 
-		await userEvent.click(canvas.getByRole('button', { name: 'Delete clipped item' }));
-		const dialog = await body.findByRole('dialog', { name: 'Delete the clipped item?' });
+		await userEvent.click(canvas.getByRole('button', { name: 'Delete file' }));
+		const dialog = await body.findByRole('dialog', { name: 'Delete release.zip?' });
 
 		await waitFor(() => {
 			expect(clippingContainer.contains(dialog)).toBe(false);
@@ -347,22 +345,26 @@ export const ClippingContainers: Story = {
 
 export const ScrollTracking: Story = {
 	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Keep a confirmation attached to its action while scrolling a longer page.' } },
 		layout: 'fullscreen',
 	},
 	args: {
-		children: 'Confirm while scrolling',
-		action: () => {},
+		children: 'Remove deployment',
 	},
 	render: () => (
-		<div className="relative h-[200vh]">
-			<div className="absolute top-[50vh] left-1/2 -translate-x-1/2">
+		<div className="relative h-[200vh] bg-background p-6 text-foreground">
+			<h2 className="font-display text-xl font-bold">Deployment history</h2>
+			<p className="mt-2 text-sm text-muted-foreground">Review earlier deployments and remove those you no longer need.</p>
+			<div className="absolute top-[50vh] left-1/2 flex -translate-x-1/2 items-center gap-4 rounded-xl border-2 border-edge bg-card p-4">
+				<span className="text-sm">Production · Previous release</span>
 				<ConfirmButton
-					title="Keep scrolling?"
-					description="The portaled overlay tracks its trigger while the page scrolls."
+					title="Remove this deployment?"
+					description="This removes the previous deployment from the history. Running services are not affected."
 					confirmLabel="Confirm"
 					action={() => action('confirm-button-scroll-tracking')()}
 				>
-					Confirm while scrolling
+					Remove deployment
 				</ConfirmButton>
 			</div>
 		</div>
@@ -374,13 +376,13 @@ export const ScrollTracking: Story = {
 		if (!storyWindow) throw new Error('Story window is unavailable.');
 
 		storyWindow.scrollTo(0, 0);
-		const trigger = canvas.getByRole('button', { name: 'Confirm while scrolling' });
+		const trigger = canvas.getByRole('button', { name: 'Remove deployment' });
 		const anchor = trigger.parentElement;
 		if (!anchor) throw new Error('ConfirmButton anchor is unavailable.');
 		const closedAnchorBounds = anchor.getBoundingClientRect();
 		const closedTriggerBounds = trigger.getBoundingClientRect();
 		await userEvent.click(trigger);
-		const dialog = await body.findByRole('dialog', { name: 'Keep scrolling?' });
+		const dialog = await body.findByRole('dialog', { name: 'Remove this deployment?' });
 		await waitFor(() => {
 			expect(dialog).not.toHaveAttribute('data-opening');
 		});

@@ -8,22 +8,16 @@ import { Checkbox } from './checkbox';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Checkbox is a stateful toggle control for boolean values, supporting group contexts.
- *
- * ### Usage
- * ```tsx
- * import { Checkbox } from '@joyful-tools/neob';
- *
- * <Checkbox checked={checked} onChange={setChecked}>
- *   Accept Terms
- * </Checkbox>
- * ```
- */
 const meta = {
 	title: 'Inputs/Checkbox',
 	component: Checkbox,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Checkbox handles independent yes/no choices. Add label, description, or error for a complete field; use Checkbox.Group and Item for a related set.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
@@ -45,6 +39,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Standalone: Story = {
+	parameters: { docs: { description: { story: 'Use an accessible name when the checkbox has no visible label.' } } },
 	args: {
 		'aria-label': 'Standalone checkbox',
 	},
@@ -57,6 +52,7 @@ export const Standalone: Story = {
 };
 
 export const WithLabel: Story = {
+	parameters: { docs: { description: { story: 'Pair a consent option with a description.' } } },
 	args: {
 		label: 'Accept Terms and Conditions',
 		description: 'You must agree to the Terms of Service to proceed.',
@@ -70,6 +66,7 @@ export const WithLabel: Story = {
 };
 
 export const Indeterminate: Story = {
+	parameters: { docs: { description: { story: 'Show a parent selection when only some child options are checked.' } } },
 	args: {
 		indeterminate: true,
 		label: 'Parent Category Selection',
@@ -82,6 +79,7 @@ export const Indeterminate: Story = {
 };
 
 export const Disabled: Story = {
+	parameters: { docs: { description: { story: 'Display a selected preference that the user cannot edit.' } } },
 	args: {
 		label: 'Notifications (Disabled)',
 		description: 'This preference cannot be edited currently.',
@@ -91,6 +89,7 @@ export const Disabled: Story = {
 };
 
 export const ValidationError: Story = {
+	parameters: { docs: { description: { story: 'Resolve a required choice by checking the field.' } } },
 	args: {
 		label: 'Subscribe to newsletter',
 		description: 'Required option.',
@@ -136,6 +135,7 @@ export const ValidationError: Story = {
 };
 
 export const LabelOnLeft: Story = {
+	parameters: { docs: { description: { story: 'Place the control after the label for settings rows.' } } },
 	args: {
 		label: 'Enable Dark Mode Toggle',
 		description: 'Show standard dark mode switch in header.',
@@ -150,6 +150,7 @@ export const LabelOnLeft: Story = {
 };
 
 export const Group: StoryObj<{ initialValues: string[] }> = {
+	parameters: { docs: { description: { story: 'Manage several communication preferences as an array of selected values.' } } },
 	args: {
 		initialValues: ['email'],
 	},

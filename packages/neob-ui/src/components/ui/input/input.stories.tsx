@@ -1,7 +1,5 @@
-import { ReactNode } from 'react';
 import { expect, userEvent, within } from 'storybook/test';
 
-import { InputArea } from '@/components/ui/input-area';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { guardPlay } from '@/lib/storybook-interactions';
 
@@ -10,30 +8,26 @@ import { Input } from './input';
 import type { InputProperties, FieldsetProperties } from './input';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-/**
- * Input provides standard form input elements and wrapper styling.
- *
- * ### Usage
- * ```tsx
- * import { Input } from '@joyful-tools/neob';
- *
- * <Input placeholder="Enter username..." />
- * ```
- */
 const meta = {
 	title: 'Inputs/Input',
 	component: Input,
 	parameters: {
+		docs: {
+			description: {
+				component:
+					'Input is a text field with opt-in labeling and validation. Supply label, description, or error for a complete field, or compose Input.Wrapper and Input.Fieldset around other controls.',
+			},
+		},
 		layout: 'centered',
 	},
 	tags: ['autodocs'],
 } satisfies Meta<typeof Input>;
 
 export default meta;
-type StoryProps = Omit<InputProperties, 'children'> & { children?: ReactNode };
-type Story = StoryObj<StoryProps>;
+type Story = StoryObj<InputProperties>;
 
-export const DefaultInput: Story = {
+export const Default: Story = {
+	parameters: { docs: { description: { story: 'Connect a plain input to an external label and description.' } } },
 	args: {
 		id: 'username-input',
 		'aria-describedby': 'username-input-description',
@@ -60,7 +54,8 @@ export const DefaultInput: Story = {
 	}),
 };
 
-export const RequiredInput: Story = {
+export const Required: Story = {
+	parameters: { docs: { description: { story: 'Mark an email field as required.' } } },
 	args: {
 		label: 'Email Address',
 		required: true,
@@ -80,7 +75,8 @@ export const RequiredInput: Story = {
 	}),
 };
 
-export const OptionalInput: Story = {
+export const Optional: Story = {
+	parameters: { docs: { description: { story: 'Explicitly mark a phone field as optional.' } } },
 	args: {
 		label: 'Phone Number',
 		required: false,
@@ -101,6 +97,7 @@ export const OptionalInput: Story = {
 };
 
 export const ValidationError: Story = {
+	parameters: { docs: { description: { story: 'Explain why a password is invalid.' } } },
 	args: {
 		id: 'password-validation',
 		'aria-describedby': 'password-validation-error',
@@ -125,6 +122,7 @@ export const ValidationError: Story = {
 };
 
 export const WithLabelTooltip: Story = {
+	parameters: { docs: { description: { story: 'Provide extra guidance beside a field label.' } } },
 	args: {
 		label: 'Personal Identification Number',
 		labelTooltip: 'This is your unique government-issued identity identifier, used for tax purposes.',
@@ -144,7 +142,8 @@ export const WithLabelTooltip: Story = {
 	}),
 };
 
-export const DisabledInput: Story = {
+export const Disabled: Story = {
+	parameters: { docs: { description: { story: 'Display a value that the user cannot change.' } } },
 	args: {
 		id: 'api-token-disabled',
 		'aria-describedby': 'api-token-disabled-description',
@@ -166,35 +165,8 @@ export const DisabledInput: Story = {
 	),
 };
 
-export const WithInputArea: StoryObj<{ id: string; 'aria-describedby': string; placeholder: string; rows: number }> = {
-	args: {
-		id: 'issue-details',
-		'aria-describedby': 'issue-details-description',
-		placeholder: 'Type details here...',
-		rows: 4,
-	},
-	render: (args) => (
-		<div className="w-96">
-			<div className="flex flex-col gap-2">
-				<label htmlFor="issue-details" className="text-sm font-bold text-black dark:text-white">
-					Issue Details
-				</label>
-				<InputArea {...args} />
-				<p id="issue-details-description" className="text-xs/normal text-muted-foreground">
-					Please describe the issue you encountered in detail.
-				</p>
-			</div>
-		</div>
-	),
-	play: guardPlay(async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		const textarea = canvas.getByRole('textbox', { name: 'Issue Details' });
-		await userEvent.type(textarea, 'Example issue details');
-		await expect(textarea).toHaveValue('Example issue details');
-	}),
-};
-
 export const GroupedControls: StoryObj<Omit<FieldsetProperties, 'children'> & { initialValue: string }> = {
+	parameters: { docs: { description: { story: 'Group related controls under one legend and description.' } } },
 	args: {
 		legend: 'Choose Notification Delivery',
 		description: 'Select where you want your notifications to show up.',
@@ -230,16 +202,27 @@ export const GroupedControls: StoryObj<Omit<FieldsetProperties, 'children'> & { 
 };
 
 export const CustomComposition: Story = {
+	parameters: { docs: { description: { story: 'Use the shared field wrapper with a custom control.' } } },
 	args: {
-		label: 'Custom Selection Wrapper',
-		description: 'Use Input directly to wrap custom controls.',
+		label: 'Workspace visibility',
+		description: 'Choose who can discover this workspace.',
 	},
 	render: (args) => (
 		<div className="w-80">
-			<Input.Wrapper label={args.label} description={args.description}>
-				<div className="rounded-lg border-2 border-dashed border-edge/20 p-4 text-center text-sm font-bold text-muted-foreground">
-					[Custom Component Here]
-				</div>
+			<Input.Wrapper
+				label={args.label}
+				description={args.description}
+				controlId="workspace-visibility"
+				descriptionId="workspace-visibility-help"
+			>
+				<select
+					id="workspace-visibility"
+					aria-describedby="workspace-visibility-help"
+					className="neo-focus-ring w-full rounded-lg border-2 border-edge bg-field p-2 text-field-foreground"
+				>
+					<option value="private">Private workspace</option>
+					<option value="team">Visible to the team</option>
+				</select>
 			</Input.Wrapper>
 		</div>
 	),
