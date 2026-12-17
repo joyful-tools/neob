@@ -441,6 +441,7 @@ export default defineConfig({
 			'.tmp',
 			'node_modules',
 			'package-lock.json',
+			'packages/neob-ui/COMPONENTS.md',
 			'bun.lockb',
 			'bun.lock',
 			'**/dist/**',

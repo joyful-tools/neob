@@ -1,6 +1,8 @@
 /* oxlint-disable better-tailwindcss/no-unknown-classes */
 import { cn } from '@/lib/utilities';
 
+import { BorderBeam } from './border-beam';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';
 
@@ -24,7 +26,7 @@ const meta: Meta<BorderBeamStoryProps> = {
 		docs: {
 			description: {
 				component:
-					'An SVG border effect driven by the border-beam CSS utilities. Place the SVG around a positioned container and tune its registered CSS properties.',
+					'BorderBeam adds a repeating animated outline to a positioned container; duration sets its speed in seconds. For SVG traces that run once or a fixed number of times, use the border-beam CSS utilities shown in the additional examples.',
 			},
 		},
 		layout: 'centered',
@@ -45,6 +47,16 @@ type Story = StoryObj<BorderBeamStoryProps>;
 const getStrokeColor = (colorName: string) => {
 	if (colorName.startsWith('var(')) return colorName;
 	return `var(--color-${colorName}, ${colorName})`;
+};
+
+export const Component: Story = {
+	parameters: { docs: { description: { story: 'Add the public BorderBeam component to a highlighted project surface.' } } },
+	render: () => (
+		<div className="relative rounded-xl bg-card p-8 text-card-foreground">
+			<BorderBeam duration={3} />
+			<p>Featured project</p>
+		</div>
+	),
 };
 
 export const Infinite: Story = {

@@ -131,6 +131,28 @@ bun run storybook:test      # Run the Storybook browser test project
 bun run check               # Run Vite Plus checks, unit and browser tests with coverage, and build
 ```
 
+## Consumer and agent guidance
+
+- Keep consumer setup and composition rules in `packages/neob-ui/USAGE.md`.
+  The root `USAGE.md` is a pointer, not a second rulebook.
+- `packages/neob-ui/COMPONENTS.md` is generated. Update canonical
+  `parameters.docs.description.component` and story descriptions beside the
+  implementation, then run `bun run docs:generate`. Review descriptions when
+  component behavior or setup changes.
+- Every public component entry needs a canonical `<entry>.stories.tsx` with a
+  component selection description and useful examples. Keep `public-api.ts`,
+  granular exports, and root exports aligned. `bun run docs:check` rejects missing
+  coverage and stale generated guidance; CI and package builds run it.
+- README and USAGE examples are checked for current imports, compound parts,
+  prop names, and string prop values. Keep behavior and setup descriptions under
+  review; these checks do not fully typecheck illustrative app placeholders.
+- Stories ship as canonical source examples. Keep API details and component
+  inventories out of the reusable skill and consumer instruction template; those
+  route to the installed package's docs and declarations.
+- When changing setup or selection guidance, update the evaluation prompts in
+  `packages/neob-ui/AGENT_SETUP.md` when relevant. Deterministic checks cover API
+  structure and packaging; semantic descriptions and agent choices need review.
+
 ## CHANGESETS
 
 - Create changesets with `bun changeset`; never manually create or name files in `.changeset/`.

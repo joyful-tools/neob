@@ -38,6 +38,21 @@
 	}
 }
 
+@utility neo-select-motion {
+	&[data-side='none'] {
+		opacity: 1;
+		transform: none;
+		transition: none;
+
+		&[data-select-morph] {
+			overflow: visible;
+			border-color: transparent;
+			background: transparent;
+			box-shadow: none;
+		}
+	}
+}
+
 @utility neo-tooltip-arrow {
 	width: 16px;
 	height: 8px;

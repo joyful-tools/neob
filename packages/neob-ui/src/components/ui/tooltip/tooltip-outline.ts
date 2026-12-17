@@ -99,6 +99,36 @@ function roundedBody(width: number, height: number, cornerRadii: readonly string
 		.filter((point, index, points) => index === 0 || Math.hypot(point.x - points[index - 1].x, point.y - points[index - 1].y) > EPSILON);
 }
 
+function createOutlinePath(outline: readonly TooltipPoint[], body: readonly TooltipPoint[]): string {
+	const vertices = outline.slice(0, -1);
+	const corners = vertices.map((point, index) => {
+		const previous = vertices[(index + vertices.length - 1) % vertices.length];
+		const next = vertices[(index + 1) % vertices.length];
+		const incomingLength = Math.hypot(previous.x - point.x, previous.y - point.y);
+		const outgoingLength = Math.hypot(next.x - point.x, next.y - point.y);
+		// Preserve consumer corner radii and soften only the arrow tip and its joins.
+		const onBody = body.some((vertex) => Math.hypot(vertex.x - point.x, vertex.y - point.y) < EPSILON);
+		const trim = onBody ? 0 : Math.min(2, incomingLength / 2, outgoingLength / 2);
+		return {
+			point,
+			start: interpolate(point, previous, trim / Math.max(EPSILON, incomingLength)),
+			end: interpolate(point, next, trim / Math.max(EPSILON, outgoingLength)),
+			rounded: trim > EPSILON,
+		};
+	});
+	const start = corners.at(-1)?.end;
+	if (!start) return '';
+	const coordinates = (point: TooltipPoint) =>
+		`${Number((point.x + TOOLTIP_ARROW_LENGTH).toFixed(4))} ${Number((point.y + TOOLTIP_ARROW_LENGTH).toFixed(4))}`;
+	return (
+		`M${coordinates(start)} ` +
+		corners
+			.map((corner) => `L${coordinates(corner.start)}${corner.rounded ? ` Q${coordinates(corner.point)} ${coordinates(corner.end)}` : ''}`)
+			.join(' ') +
+		' Z'
+	);
+}
+
 export function createTooltipOutline(width: number, height: number, cornerRadii: readonly string[], side: TooltipSide, center: number) {
 	const body = roundedBody(width, height, cornerRadii);
 	const vertical = side === 'top' || side === 'bottom';
@@ -136,8 +166,8 @@ export function createTooltipOutline(width: number, height: number, cornerRadii:
 				: side === 'left'
 					? [tip, { x: baseAxis, y: last }, { x: baseAxis, y: first }]
 					: [tip, { x: baseAxis, y: first }, { x: baseAxis, y: last }];
-	const points = unite(body, arrow).map((point) => ({ x: point.x + TOOLTIP_ARROW_LENGTH, y: point.y + TOOLTIP_ARROW_LENGTH }));
-	const path =
-		points.map((point, index) => `${index === 0 ? 'M' : 'L'}${Number(point.x.toFixed(4))} ${Number(point.y.toFixed(4))}`).join(' ') + ' Z';
+	const outline = unite(body, arrow);
+	const path = createOutlinePath(outline, body);
+	const points = outline.map((point) => ({ x: point.x + TOOLTIP_ARROW_LENGTH, y: point.y + TOOLTIP_ARROW_LENGTH }));
 	return { path, points, tip: { x: tip.x + TOOLTIP_ARROW_LENGTH, y: tip.y + TOOLTIP_ARROW_LENGTH } };
 }

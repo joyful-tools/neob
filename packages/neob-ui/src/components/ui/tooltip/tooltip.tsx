@@ -80,7 +80,7 @@ function TooltipRoot({
 	delayDuration,
 	className,
 	forceOpen = false,
-	showArrow = false,
+	showArrow = true,
 }: TooltipProperties) {
 	const { open, onOpenChange, onTriggerTouchStart, cancelLongPress } = useTouchGatedTooltip();
 	const overlayMotion = useOverlayMotion(0.85);

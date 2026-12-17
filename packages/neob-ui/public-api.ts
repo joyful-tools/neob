@@ -46,6 +46,7 @@ export const publicComponentEntries = [
 	'select',
 	'sensitive-input',
 	'skeleton',
+	'slider',
 	'smart-sticky',
 	'spinner',
 	'stack-header',

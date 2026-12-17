@@ -17,7 +17,7 @@ const meta = {
 			story: { inline: false, height: '480px' },
 			description: {
 				component:
-					'Tooltip provides short supporting text on hover or focus. Wrap related triggers in Tooltip.Provider, supply content, and use a deliberate long press for touch-only details.',
+					'Tooltip provides short supporting text on hover or focus, with a subtly rounded arrow by default. Set showArrow={false} to hide it. Wrap related triggers in Tooltip.Provider and use a deliberate long press for touch-only details.',
 			},
 		},
 		layout: 'centered',
@@ -36,7 +36,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-	parameters: { docs: { description: { story: 'Explain a button on hover or keyboard focus.' } } },
+	parameters: { docs: { description: { story: 'Explain a button on hover or keyboard focus with the default rounded arrow.' } } },
 	args: {
 		content: 'This is a high-contrast tooltip!',
 		side: 'top',
@@ -47,7 +47,24 @@ export const Default: Story = {
 		await userEvent.hover(canvas.getByRole('button', { name: 'Hover Me' }));
 		const tooltip = await within(document.body).findByRole('tooltip');
 		await expect(tooltip).toHaveTextContent('This is a high-contrast tooltip!');
+		await expect(tooltip.querySelector('[data-slot="tooltip-arrow"]')).toBeInTheDocument();
+		await expect(tooltip.querySelector('[data-slot="tooltip-fill"]')).toBeInTheDocument();
+	}),
+};
+
+export const WithoutArrow: Story = {
+	parameters: { docs: { description: { story: 'Hide the default arrow for a compact, pill-shaped tooltip.' } } },
+	args: {
+		content: 'A compact tooltip without an arrow',
+		showArrow: false,
+		children: <Button variant="subtle">Without arrow</Button>,
+	},
+	play: guardPlay(async ({ canvasElement }) => {
+		await userEvent.hover(within(canvasElement).getByRole('button', { name: 'Without arrow' }));
+		const tooltip = await within(document.body).findByRole('tooltip');
+		await expect(tooltip).toHaveTextContent('A compact tooltip without an arrow');
 		await expect(tooltip.querySelector('[data-slot="tooltip-arrow"]')).not.toBeInTheDocument();
+		await expect(tooltip.querySelector('[data-slot="tooltip-fill"]')).not.toBeInTheDocument();
 	}),
 };
 
@@ -64,7 +81,7 @@ export const ButtonAction: Story = {
 				<Tooltip content="Action remains available">
 					<Button action={() => setCount((current) => current + 1)}>Count {count}</Button>
 				</Tooltip>
-				<Tooltip content="Save your changes" showArrow>
+				<Tooltip content="Save your changes">
 					<Button
 						action={async () => {
 							await new Promise<void>((resolve) => setTimeout(resolve, 600));
@@ -147,13 +164,16 @@ const cornerOptions = [
 	{ label: 'Thick border', className: 'rounded-3xl border-4' },
 ];
 
-export const WithArrow: Story = {
+export const PlacementAndShape: Story = {
 	parameters: {
-		docs: { description: { story: 'Compare placements and corner shapes on a themed tooltip, including near a viewport edge.' } },
+		docs: {
+			description: {
+				story: 'Try the default rounded arrow with different placements, corner shapes, and border widths, including near a viewport edge.',
+			},
+		},
 	},
 	args: {
 		content: 'One continuous tooltip surface',
-		showArrow: true,
 		forceOpen: true,
 		className: 'border-primary bg-primary-container text-primary-container-foreground',
 	},
@@ -198,18 +218,31 @@ export const WithArrow: Story = {
 					await userEvent.click(canvas.getByRole('button', { name: side }));
 					await waitFor(() => {
 						const fill = tooltip.querySelector('[data-slot="tooltip-fill"]');
-						const outline = tooltip.querySelector('[data-slot="tooltip-outline"] path[stroke]');
+						const outline = tooltip.querySelector<SVGPathElement>('[data-slot="tooltip-outline"] path[stroke]');
 						const source = tooltip.querySelector('[data-slot="tooltip-style-source"]');
 						const arrow = tooltip.querySelector('[data-slot="tooltip-arrow"]');
-						if (!fill || !source) throw new Error('Tooltip surface is missing');
+						if (!fill || !source || !outline) throw new Error('Tooltip surface is missing');
 						expect(getComputedStyle(fill).backgroundImage).toBe(getComputedStyle(source).backgroundImage);
 						expect(getComputedStyle(fill).backgroundColor).toBe(getComputedStyle(source).backgroundColor);
 						expect(outline).toHaveAttribute('stroke', getComputedStyle(source).borderTopColor);
 						expect(outline).toHaveAttribute('stroke-width', String(Number.parseFloat(getComputedStyle(tooltip).borderTopWidth) * 2));
-						expect(outline?.getAttribute('d')?.match(/M/g)).toHaveLength(1);
+						expect(outline.getAttribute('d')?.match(/M/g)).toHaveLength(1);
 						expect(getComputedStyle(tooltip).backgroundImage).toBe('none');
 						expect(getComputedStyle(fill).clipPath).toContain('path(');
 						expect(arrow).toHaveAttribute('data-side', tooltip.dataset.side);
+						const bounds = outline.getBBox();
+						const width = Number.parseFloat(getComputedStyle(tooltip).width);
+						const height = Number.parseFloat(getComputedStyle(tooltip).height);
+						const extension =
+							tooltip.dataset.side === 'top'
+								? bounds.y + bounds.height - height - 8
+								: tooltip.dataset.side === 'bottom'
+									? 8 - bounds.y
+									: tooltip.dataset.side === 'left'
+										? bounds.x + bounds.width - width - 8
+										: 8 - bounds.x;
+						expect(extension, 'The tip stays close to its full length with a subtle rounding').toBeGreaterThan(6);
+						expect(extension, 'The outline rounds off the sharp tip').toBeLessThan(8);
 					});
 				}
 			});

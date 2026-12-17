@@ -107,7 +107,7 @@ function DropdownMenuContent({
 				<Menu.Popup
 					ref={ref}
 					className={cn(
-						`neo-popup-motion z-50 flex max-h-(--available-height) min-h-[min(8rem,var(--available-height))] min-w-40 flex-col overflow-hidden rounded-xl border border-edge bg-popover p-1.5 text-popover-foreground shadow-md outline-hidden select-none`,
+						`neo-popup-motion z-50 flex max-h-(--available-height) min-h-[min(8rem,var(--available-height))] min-w-40 flex-col overflow-hidden rounded-lg border border-edge bg-popover p-1.5 text-popover-foreground shadow-md outline-hidden select-none`,
 						className,
 					)}
 					{...properties}

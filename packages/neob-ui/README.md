@@ -4,6 +4,23 @@ A React 19 component library with high-contrast styling and expressive motion.
 
 neob provides accessible, design-system-compliant UI components built on [Base UI](https://base-ui.com/). It handles keyboard navigation, focus management, and ARIA attributes with high-contrast layouts, spring animations, and built-in dark/light mode support.
 
+Use the [component catalog](./COMPONENTS.md) to choose a component by use case and
+[USAGE.md](./USAGE.md) for setup and composition. Both ship with the installed
+package, together with the canonical Storybook examples and public declarations.
+
+### Coding agents
+
+After installation, run this in your application to add neob project instructions
+and the reusable `build-ui-with-neob` skill:
+
+```bash
+bun run neob-agent-setup
+```
+
+The skill reads guidance from the installed dependency after upgrades. See
+[agent setup](./AGENT_SETUP.md) for manual installation, verification, and
+component-selection evaluation prompts.
+
 ## Installation
 
 Install `neob` from npm using your favorite package manager:

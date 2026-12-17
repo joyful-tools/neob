@@ -185,7 +185,7 @@ function Content({
 	ref,
 	...properties
 }: ComboboxContentProps) {
-	const { multiple, anchorElement } = useContext(ComboboxContext);
+	const { size, multiple, anchorElement } = useContext(ComboboxContext);
 
 	const resolvedSideOffset = useMemo(() => {
 		const extraOffset = multiple ? 6 : 0;
@@ -210,7 +210,8 @@ function Content({
 					ref={ref}
 					aria-label={ariaLabel}
 					className={cn(
-						`neo-popup-motion flex max-h-[min(var(--available-height),24rem)] w-[max(var(--anchor-width),150px)] min-w-0 flex-col overflow-hidden rounded-xl border border-edge bg-popover px-0 py-1.5 text-popover-foreground shadow-sm outline-hidden select-none`,
+						`neo-popup-motion flex max-h-[min(var(--available-height),24rem)] w-[max(var(--anchor-width),150px)] min-w-0 flex-col overflow-hidden border border-edge bg-popover px-0 py-1.5 text-popover-foreground shadow-sm outline-hidden select-none`,
+						size === 'xs' || size === 'sm' ? 'rounded-md' : 'rounded-lg',
 						className,
 					)}
 					{...properties}

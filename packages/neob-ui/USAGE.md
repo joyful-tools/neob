@@ -4,6 +4,18 @@ Consumer guidance for installing, configuring, and composing the public
 `@joyful.tools/neob` component API. Repository maintenance and component-authoring
 rules belong in the repository's `AGENTS.md`.
 
+## Choose an existing component first
+
+Before implementing a control or interaction, check [COMPONENTS.md](./COMPONENTS.md)
+for the most specific suitable component. The catalog is generated from the public
+exports and canonical Storybook descriptions, and links to the same typechecked
+examples shipped in this package. Check the installed declarations for exact props.
+
+Compose existing components before adding custom behavior. When the library
+doesn't cover a requirement, explain the capability gap rather than forcing an
+unrelated component into the design. For persistent coding-agent guidance, follow
+[AGENT_SETUP.md](./AGENT_SETUP.md).
+
 ## §1 — Configure Tailwind CSS
 
 Point Tailwind v4 at the shipped bundle so it emits classes used by compiled
@@ -245,16 +257,18 @@ and keeps closing content mounted until the exit finishes. CSS timings use
 `--ease-overlay-out`. Dialogs, tooltips, and hover previews use matching Motion
 timings. These transitions respect `prefers-reduced-motion`.
 
-Tooltips stay open when their trigger runs an action. Pass `showArrow` to add an
-arrow that shares one continuous gradient and outline with the tooltip. The
+Tooltips stay open when their trigger runs an action. They include a subtly
+rounded arrow that shares one continuous gradient and outline with the tooltip. The
 outline follows its corner radii, including pill and elliptical shapes, and
 updates when the tooltip resizes, flips, or shifts near an edge:
 
 ```tsx
-<Tooltip content="Save your changes" showArrow>
+<Tooltip content="Save your changes">
   <Button action={saveChanges}>Save</Button>
 </Tooltip>
 ```
+
+Pass `showArrow={false}` to hide the arrow.
 
 Accordion, Collapsible, and HoverInfo use the same opening and closing timings.
 Their height and content transitions stay in sync, and an interrupted close

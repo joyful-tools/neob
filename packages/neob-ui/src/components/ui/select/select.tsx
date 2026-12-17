@@ -1,6 +1,6 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { CaretUpDownIcon, CheckIcon } from '@phosphor-icons/react';
-import { ReactNode, Ref, RefObject, useId } from 'react';
+import { Children, isValidElement, ReactNode, Ref, RefObject, useId } from 'react';
 
 import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useEdgeFade } from '@/hooks/use-edge-fade';
 import { useOptimisticAction } from '@/hooks/use-optimistic-action';
 import { cn } from '@/lib/utilities';
+
+import { SelectPopupMotion } from './select-popup-motion';
 
 import type { Action } from '@/lib/actions';
 
@@ -107,6 +109,18 @@ function renderOptionsFromItems<T>(items: Record<string, SelectItemValue> | Read
 		});
 }
 
+function collectOptionItems<T>(children: ReactNode): { label: ReactNode; value: T }[] {
+	const items: { label: ReactNode; value: T }[] = [];
+	Children.forEach(children, (child) => {
+		if (isValidElement<SelectOptionProps<T>>(child) && child.type === Option) {
+			items.push({ label: child.props.children, value: child.props.value });
+			return;
+		}
+		if (isValidElement<{ children?: ReactNode }>(child)) items.push(...collectOptionItems<T>(child.props.children));
+	});
+	return items;
+}
+
 function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 	children,
 	className,
@@ -130,7 +144,7 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 	...props
 }: SelectProps<T, Multiple>) {
 	const edgeFadeRef = useEdgeFade<HTMLDivElement>({ enabled: edgeFade });
-	const normalizedItems = props.items ? normalizeItems(props.items) : undefined;
+	const normalizedItems = props.items ? normalizeItems(props.items) : collectOptionItems<T>(children);
 	const renderedChildren = children || (props.items ? renderOptionsFromItems(props.items) : null);
 
 	const valueChildrenFn = renderValue
@@ -190,7 +204,11 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 				{loading ? (
 					<Skeleton className="h-4 w-24" />
 				) : (
-					<BaseSelect.Value placeholder={placeholder} className="min-w-0 truncate data-placeholder:text-muted-foreground">
+					<BaseSelect.Value
+						data-select-value=""
+						placeholder={placeholder}
+						className="min-w-0 truncate data-placeholder:text-muted-foreground"
+					>
 						{valueChildrenFn}
 					</BaseSelect.Value>
 				)}
@@ -201,9 +219,16 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 			<BaseSelect.Portal container={container}>
 				<BaseSelect.Positioner side="bottom" align="start" sideOffset={6} className="z-50">
 					<BaseSelect.Popup
+						render={(properties, state) => (
+							<div {...properties}>
+								<SelectPopupMotion triggerId={triggerId} open={state.open} side={state.side} value={optimisticValue} />
+								{properties.children}
+							</div>
+						)}
 						className={cn(
-							'neo-popup-motion flex flex-col overflow-hidden rounded-xl border border-edge bg-popover p-2 text-popover-foreground shadow-sm',
+							'neo-popup-motion relative isolate flex neo-select-motion flex-col overflow-hidden border border-edge bg-popover p-2 text-popover-foreground shadow-sm',
 							'max-h-[min(300px,var(--available-height))] min-w-[calc(var(--anchor-width)+4px)]',
+							size === 'sm' ? 'rounded-md' : 'rounded-lg',
 							popupClassName,
 						)}
 					>
@@ -261,7 +286,9 @@ function Option<T>({ children, value, disabled, className }: SelectOptionProps<T
 				className,
 			)}
 		>
-			<BaseSelect.ItemText className="truncate">{children}</BaseSelect.ItemText>
+			<BaseSelect.ItemText data-select-item-text="" className="truncate">
+				{children}
+			</BaseSelect.ItemText>
 			<BaseSelect.ItemIndicator className="ml-2 shrink-0">
 				<CheckIcon className="size-4" weight="bold" />
 			</BaseSelect.ItemIndicator>

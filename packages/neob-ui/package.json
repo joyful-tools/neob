@@ -17,6 +17,9 @@
 	"main": "./dist/index.cjs",
 	"module": "./dist/index.js",
 	"types": "./dist/index.d.ts",
+	"bin": {
+		"neob-agent-setup": "./bin/setup-agent.mjs"
+	},
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
@@ -34,6 +37,12 @@
 		"dist",
 		"README.md",
 		"USAGE.md",
+		"COMPONENTS.md",
+		"AGENT_SETUP.md",
+		"agents/project-instructions.md",
+		"skills/build-ui-with-neob/SKILL.md",
+		"bin/setup-agent.mjs",
+		"src/components/ui/**/*.stories.tsx",
 		"CHANGELOG.md",
 		"LICENSE"
 	],
@@ -41,7 +50,10 @@
 		"build": "bun run typecheck && vp build && bun run package:verify",
 		"package:verify": "bun scripts/verify-package.ts",
 		"test:unit": "vp test run --config vitest.unit.config.ts",
-		"typecheck": "vp check --no-fmt --no-lint"
+		"typecheck": "bun run docs:check && vp check --no-fmt --no-lint",
+		"docs:generate": "bun scripts/generate-agent-docs.ts",
+		"docs:check": "bun scripts/generate-agent-docs.ts --check",
+		"prepack": "bun run docs:check"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",

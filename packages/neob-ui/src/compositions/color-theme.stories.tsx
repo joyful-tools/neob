@@ -483,7 +483,7 @@ export const FullThemeOverride: Story = {
 		expect(getComputedStyle(popup).getPropertyValue('--neob-accent').trim()).toBe(args.accent);
 		expect(getComputedStyle(popupSurface).backgroundImage).toBe(getComputedStyle(select).backgroundImage);
 		expect(getComputedStyle(select).borderTopLeftRadius).toBe('12px');
-		expect(getComputedStyle(popupSurface).borderTopLeftRadius).toBe('24px');
+		expect(getComputedStyle(popupSurface).borderTopLeftRadius).toBe(getComputedStyle(select).borderTopLeftRadius);
 		await userEvent.click(within(popup).getByRole('option', { name: 'Public' }));
 		await expect(select).toHaveTextContent('Public');
 	}),

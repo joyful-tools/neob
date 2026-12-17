@@ -1,5 +1,11 @@
 # neob
 
+For consumers, start with the [package README](./packages/neob-ui/README.md),
+[component catalog](./packages/neob-ui/COMPONENTS.md), and
+[usage guide](./packages/neob-ui/USAGE.md). The
+[agent setup guide](./packages/neob-ui/AGENT_SETUP.md) configures component selection
+in consuming projects using guidance from their installed release.
+
 A React 19 component library with high-contrast styling and expressive motion.
 
 neob provides accessible, design-system-compliant UI components built on [Base UI](https://base-ui.com/). It handles keyboard navigation, focus management, and ARIA attributes with high-contrast layouts, spring animations, and built-in dark/light mode support.
