@@ -1,5 +1,27 @@
 # @joyful.tools/neob
 
+## 2.8.0
+
+### Minor Changes
+
+- [`3c262ed`](https://github.com/joyful-tools/neob/commit/3c262eda4f8059300179a360467c3546072e4abc) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Add neob-agent-setup to install project instructions and a reusable UI skill that reads the installed release's guidance. Ship a generated component catalog and canonical Storybook examples, validate usage examples against the public API, and check documentation freshness during builds. Include the missing Slider granular import.
+
+### Patch Changes
+
+- [`1fd2d0b`](https://github.com/joyful-tools/neob/commit/1fd2d0b6d823f31890bb29fd2689bc5944048131) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Fade the segmented tab highlight and its selected text in and out together over 120 ms when choosing or clearing a selection. Preserve the moving text mask between selected tabs, align the next selection before it appears, and respect reduced motion.
+
+- [`3c262ed`](https://github.com/joyful-tools/neob/commit/3c262eda4f8059300179a360467c3546072e4abc) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Match Select and Combobox popup corners to their control size, and use the standard input radius for dropdown menus and popovers so attached surfaces look consistent.
+
+- [`3c262ed`](https://github.com/joyful-tools/neob/commit/3c262eda4f8059300179a360467c3546072e4abc) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Animate overlapping Select menus from the control bounds, with a smooth transition in the selected label's size and position. Preserve readable text, reversible closing, reduced-motion support, and viewport-aware fallback placement. Resolve labels from composed options so the closed control and menu show the same label.
+
+- [`869a853`](https://github.com/joyful-tools/neob/commit/869a853dc444e1213f4a8c141b6ebc5f247b3ab4) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Use consistent 1px component borders to match the switch while preserving the existing cel shadows. Update joined controls, tab label alignment, and Storybook examples for the thinner outlines.
+
+- [`869a853`](https://github.com/joyful-tools/neob/commit/869a853dc444e1213f4a8c141b6ebc5f247b3ab4) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Restore the previous near-black focus rings in light mode while preserving accent-colored focus rings in dark mode.
+
+  Align focus rings with 1px component borders so adjacent button segments no longer show through at the focused edge.
+
+- [`3c262ed`](https://github.com/joyful-tools/neob/commit/3c262eda4f8059300179a360467c3546072e4abc) Thanks [@TimoWilhelm](https://github.com/TimoWilhelm)! - Show tooltip arrows by default and subtly round their tips and joins while preserving a continuous fill and border. Pass `showArrow={false}` to keep the arrow hidden.
+
 ## 2.7.1
 
 ### Patch Changes
