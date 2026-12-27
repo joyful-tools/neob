@@ -624,12 +624,12 @@ import { Select } from '@joyful.tools/neob/select';
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/select.d.ts).
 
 - [Default](./src/components/ui/select/select.stories.tsx#L39): Choose a fruit from a controlled select.
-- [Disabled](./src/components/ui/select/select.stories.tsx#L188): Display a selected value in an unavailable field.
-- [ViewportEdges](./src/components/ui/select/select.stories.tsx#L208): The middle control expands into its menu. Controls near the viewport edges open a separate menu to preserve room.
-- [ScrollingOptions](./src/components/ui/select/select.stories.tsx#L290): Browse a long option list within a bounded popup.
-- [ItemsProp](./src/components/ui/select/select.stories.tsx#L316): Build options from data, including an unavailable option.
-- [Labeled](./src/components/ui/select/select.stories.tsx#L356): Add a visible label and explanation to a choice.
-- [Groups](./src/components/ui/select/select.stories.tsx#L396): Separate system and custom theme choices with labeled groups.
+- [Disabled](./src/components/ui/select/select.stories.tsx#L200): Display a selected value in an unavailable field.
+- [ViewportEdges](./src/components/ui/select/select.stories.tsx#L220): The middle control expands into its menu. Controls near the viewport edges open a separate menu to preserve room.
+- [ScrollingOptions](./src/components/ui/select/select.stories.tsx#L302): Browse a long option list within a bounded popup.
+- [ItemsProp](./src/components/ui/select/select.stories.tsx#L328): Build options from data, including an unavailable option.
+- [Labeled](./src/components/ui/select/select.stories.tsx#L368): Add a visible label and explanation to a choice.
+- [Groups](./src/components/ui/select/select.stories.tsx#L408): Separate system and custom theme choices with labeled groups.
 
 ## sensitive-input
 

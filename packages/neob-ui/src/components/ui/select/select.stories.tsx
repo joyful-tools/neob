@@ -132,18 +132,30 @@ export const Default: Story = {
 
 				fireEvent.keyDown(list, { key: 'Escape' });
 				expect(popup).toHaveAttribute('data-ending-style');
+				animations = popup.getAnimations({ subtree: true });
 				for (const animation of animations) {
 					animation.pause();
 					animation.currentTime = 150;
 				}
 				const closingHeight = surface.getBoundingClientRect().height;
 				expect(getComputedStyle(list).opacity).toBe('1');
-				fireEvent.click(select);
-				await waitFor(() => expect(popup).toHaveAttribute('data-open'));
-				animations = popup.getAnimations({ subtree: true });
-				for (const animation of animations) animation.pause();
-				expect(surface.getBoundingClientRect().height).toBeCloseTo(closingHeight, 0);
-				for (const animation of animations) animation.finish();
+				// Freeze resumed morph animations in the commit microtask before a frame advances height.
+				const reopenObserver = new MutationObserver(() => {
+					if (!Object.hasOwn(popup.dataset, 'open')) return;
+					for (const animation of popup.getAnimations({ subtree: true })) animation.pause();
+					reopenObserver.disconnect();
+				});
+				reopenObserver.observe(popup, { attributes: true, attributeFilter: ['data-open'] });
+				try {
+					fireEvent.click(select);
+					await waitFor(() => expect(popup).toHaveAttribute('data-open'));
+					animations = popup.getAnimations({ subtree: true });
+					for (const animation of animations) animation.pause();
+					expect(surface.getBoundingClientRect().height).toBeCloseTo(closingHeight, 0);
+					for (const animation of animations) animation.finish();
+				} finally {
+					reopenObserver.disconnect();
+				}
 				await waitFor(() => expect(popup).not.toHaveAttribute('data-select-morph'));
 				const closingObserver = new MutationObserver(() => {
 					if (!Object.hasOwn(popup.dataset, 'endingStyle')) return;
