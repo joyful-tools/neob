@@ -1,6 +1,6 @@
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { CaretUpDownIcon, CheckIcon } from '@phosphor-icons/react';
-import { Children, isValidElement, ReactNode, Ref, RefObject, useId } from 'react';
+import { Children, isValidElement, ReactNode, Ref, RefObject, useId, useState } from 'react';
 
 import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -166,8 +166,20 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 			}
 		: undefined;
 
-	const { items: _items, value, defaultValue, action, ...baseProps } = props;
+	const { items: _items, value, defaultValue, action, onOpenChange, ...baseProps } = props;
 	const { optimisticValue, runAction, isPending } = useOptimisticAction({ value, defaultValue, action });
+	const [animateEntry, setAnimateEntry] = useState(() => !(baseProps.open ?? baseProps.defaultOpen));
+
+	if (baseProps.open === false && !animateEntry) {
+		setAnimateEntry(true);
+	}
+
+	const handleOpenChange: NonNullable<BaseSelect.Root.Props<T, Multiple>['onOpenChange']> = (nextOpen, eventDetails) => {
+		if (!nextOpen && !animateEntry) {
+			setAnimateEntry(true);
+		}
+		onOpenChange?.(nextOpen, eventDetails);
+	};
 
 	const triggerId = useId();
 	const descriptionId = useId();
@@ -184,6 +196,7 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 			items={normalizedItems}
 			value={optimisticValue}
 			onValueChange={runAction}
+			onOpenChange={handleOpenChange}
 			disabled={loading || props.disabled}
 		>
 			<BaseSelect.Trigger
@@ -225,7 +238,7 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 									triggerId={triggerId}
 									open={state.open}
 									side={state.side}
-									transitionStatus={state.transitionStatus}
+									animateEntry={animateEntry}
 									value={optimisticValue}
 								/>
 								{properties.children}

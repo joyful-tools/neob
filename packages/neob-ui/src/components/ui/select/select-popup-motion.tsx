@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 
@@ -8,7 +8,7 @@ interface SelectPopupMotionProperties {
 	readonly triggerId: string;
 	readonly open: boolean;
 	readonly side: BaseSelect.Popup.State['side'];
-	readonly transitionStatus: BaseSelect.Popup.State['transitionStatus'];
+	readonly animateEntry: boolean;
 	readonly value: unknown;
 }
 
@@ -64,12 +64,11 @@ function animateContent(list: HTMLElement, trigger: HTMLElement, timing: Keyfram
 	return animations;
 }
 
-export function SelectPopupMotion({ triggerId, open, side, transitionStatus, value }: SelectPopupMotionProperties) {
+export function SelectPopupMotion({ triggerId, open, side, animateEntry, value }: SelectPopupMotionProperties) {
 	const surfaceRef = useRef<HTMLSpanElement>(null);
 	const animationsRef = useRef<Animation[]>([]);
 	const updateContentRef = useRef<(() => void) | null>(null);
 	const openRef = useRef(open);
-	const [animateEntry] = useState(() => transitionStatus === 'starting');
 	const prefersReducedMotion = usePrefersReducedMotion();
 
 	useLayoutEffect(() => {
