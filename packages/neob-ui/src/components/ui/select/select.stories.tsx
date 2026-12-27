@@ -1,4 +1,6 @@
 import { ComponentProps, ReactNode, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { action } from 'storybook/actions';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
@@ -192,6 +194,35 @@ export const Default: Story = {
 			} finally {
 				observer.disconnect();
 				globalThis.matchMedia = originalMatchMedia;
+			}
+		});
+		await step('Show an initially open select immediately without an intro morph animation', async () => {
+			const host = document.createElement('div');
+			canvasElement.append(host);
+			const root = createRoot(host);
+			try {
+				flushSync(() => {
+					root.render(
+						<Select defaultOpen defaultValue="apple" aria-label="Initially open fruit selection">
+							<Select.Option value="apple">Apple</Select.Option>
+							<Select.Option value="banana">Banana</Select.Option>
+						</Select>,
+					);
+				});
+				const list = await body.findByRole('listbox', { name: /initially open fruit selection/i });
+				const popup = list.parentElement;
+				const surface = popup?.firstElementChild;
+				if (!popup || !(surface instanceof HTMLElement)) throw new Error('Expected Select popup.');
+				await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+				expect(popup).not.toHaveAttribute('data-select-morph');
+				expect(popup).not.toHaveAttribute('data-starting-style');
+				expect(popup.getAnimations()).toHaveLength(0);
+				expect(surface.getAnimations()).toHaveLength(0);
+				expect(list.getAnimations()).toHaveLength(0);
+				expect(getComputedStyle(popup).opacity).toBe('1');
+			} finally {
+				root.unmount();
+				host.remove();
 			}
 		});
 	}),

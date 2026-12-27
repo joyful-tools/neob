@@ -133,4 +133,21 @@ describe('createDialogStackStore', () => {
 		unregisterProtected();
 		unregisterLower();
 	});
+
+	it('skips backdrop animation for an initially open dialog and restores it after closing', () => {
+		const store = createDialogStackStore();
+		expect(store.shouldAnimateBackdrop()).toBe(true);
+
+		const unregister = store.register(1, vi.fn(), { instant: true });
+		expect(store.shouldAnimateBackdrop()).toBe(false);
+
+		store.setOpen(1, false);
+		expect(store.shouldAnimateBackdrop()).toBe(true);
+
+		unregister();
+
+		const unregisterReopened = store.register(2, vi.fn());
+		expect(store.shouldAnimateBackdrop()).toBe(true);
+		unregisterReopened();
+	});
 });

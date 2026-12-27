@@ -1,6 +1,6 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { AnimatePresence, motion } from 'motion/react';
-import { ComponentPropsWithoutRef, createContext, Ref, useContext, useId } from 'react';
+import { ComponentPropsWithoutRef, createContext, Ref, useContext, useId, useState } from 'react';
 
 import { useOptimisticAction } from '@/hooks/use-optimistic-action';
 import { cn } from '@/lib/utilities';
@@ -13,6 +13,7 @@ export type TabsVariant = 'segmented' | 'subtle';
 
 const TabsVariantContext = createContext<TabsVariant>('segmented');
 const TabsIdContext = createContext<string>('');
+const TabsAnimateEntryContext = createContext<boolean>(false);
 
 /**
  * Root Tabs container.
@@ -35,18 +36,25 @@ function TabsRoot<Value extends string | number = string>({
 }: TabsRootProperties<Value>) {
 	const id = useId();
 	const { optimisticValue, runAction, isPending } = useOptimisticAction({ value, defaultValue, action });
+	const [animateEntry, setAnimateEntry] = useState(optimisticValue === null);
+
+	if (optimisticValue === null && !animateEntry) {
+		setAnimateEntry(true);
+	}
 
 	return (
 		<TabsIdContext.Provider value={id}>
-			<BaseTabs.Root
-				{...properties}
-				value={optimisticValue}
-				onValueChange={runAction}
-				aria-busy={isPending || undefined}
-				data-pending={isPending ? '' : undefined}
-			>
-				{children}
-			</BaseTabs.Root>
+			<TabsAnimateEntryContext.Provider value={animateEntry}>
+				<BaseTabs.Root
+					{...properties}
+					value={optimisticValue}
+					onValueChange={runAction}
+					aria-busy={isPending || undefined}
+					data-pending={isPending ? '' : undefined}
+				>
+					{children}
+				</BaseTabs.Root>
+			</TabsAnimateEntryContext.Provider>
 		</TabsIdContext.Provider>
 	);
 }
@@ -95,6 +103,7 @@ function TabsTrigger({
 }) {
 	const variant = useContext(TabsVariantContext);
 	const rootId = useContext(TabsIdContext);
+	const animateEntry = useContext(TabsAnimateEntryContext);
 
 	return (
 		<BaseTabs.Tab
@@ -123,7 +132,7 @@ function TabsTrigger({
 									<motion.div
 										layoutId={`${rootId}-active-indicator`}
 										layout="x"
-										initial={{ opacity: 0, scale: 0.9 }}
+										initial={animateEntry ? { opacity: 0, scale: 0.9 } : false}
 										animate={{ opacity: 1, scale: 1 }}
 										exit={{ opacity: 0, scale: 0.9 }}
 										transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}

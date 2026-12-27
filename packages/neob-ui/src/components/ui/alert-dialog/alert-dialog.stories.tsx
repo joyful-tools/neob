@@ -1,7 +1,12 @@
+import { MotionGlobalConfig } from 'motion/react';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { expect, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
-import { GlobalDialogBackdrop } from '@/components/ui/dialog';
+import { DialogStackProvider, GlobalDialogBackdrop } from '@/components/ui/dialog';
+import { guardPlay } from '@/lib/storybook-interactions';
 
 import { AlertDialog } from './alert-dialog';
 
@@ -49,4 +54,44 @@ export const ArchiveProject: Story = {
 			</>
 		);
 	},
+	play: guardPlay(async ({ canvasElement, step }) => {
+		const body = within(document.body);
+		await step('Show an initially open alert dialog immediately without an intro animation', () => {
+			const previousSkipAnimations = MotionGlobalConfig.skipAnimations;
+			const originalMatchMedia = globalThis.matchMedia;
+			const host = document.createElement('div');
+			canvasElement.append(host);
+			const root = createRoot(host);
+			try {
+				MotionGlobalConfig.skipAnimations = false;
+				globalThis.matchMedia = (query: string) => {
+					const result = originalMatchMedia.call(globalThis, query);
+					if (query === '(prefers-reduced-motion: reduce)') Object.defineProperty(result, 'matches', { value: false, configurable: true });
+					return result;
+				};
+				flushSync(() => {
+					root.render(
+						<DialogStackProvider>
+							<GlobalDialogBackdrop />
+							<AlertDialog defaultOpen>
+								<AlertDialog.Content>
+									<AlertDialog.Header>
+										<AlertDialog.Title>Initially open alert</AlertDialog.Title>
+									</AlertDialog.Header>
+								</AlertDialog.Content>
+							</AlertDialog>
+						</DialogStackProvider>,
+					);
+				});
+				const popup = body.getByRole('alertdialog', { name: 'Initially open alert' });
+				expect(getComputedStyle(popup).opacity).toBe('1');
+				expect(getComputedStyle(popup).transform).toBe('none');
+			} finally {
+				root.unmount();
+				host.remove();
+				MotionGlobalConfig.skipAnimations = previousSkipAnimations;
+				globalThis.matchMedia = originalMatchMedia;
+			}
+		});
+	}),
 };

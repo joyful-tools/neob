@@ -294,7 +294,7 @@ export function DropZone({
 	}, [fullscreenElement]);
 
 	const overlay = (
-		<AnimatePresence>
+		<AnimatePresence initial={false}>
 			{dragging && (
 				<motion.div
 					initial={{ opacity: 0 }}

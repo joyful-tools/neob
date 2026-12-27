@@ -92,7 +92,7 @@ import { AlertDialog } from '@joyful.tools/neob/alert-dialog';
 
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/alert-dialog.d.ts).
 
-- [ArchiveProject](./src/components/ui/alert-dialog/alert-dialog.stories.tsx#L27): Require a deliberate decision before archiving a project.
+- [ArchiveProject](./src/components/ui/alert-dialog/alert-dialog.stories.tsx#L32): Require a deliberate decision before archiving a project.
 
 ## animated-number
 
@@ -291,8 +291,8 @@ import { Dialog, GlobalDialogBackdrop, DialogStackProvider, createDialogStackSto
 
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/dialog.d.ts).
 
-- [Default](./src/components/ui/dialog/dialog.stories.tsx#L38): Review a workspace change, then confirm or cancel it.
-- [Layered](./src/components/ui/dialog/dialog.stories.tsx#L114): Open a second decision above the first and return to the first when it closes.
+- [Default](./src/components/ui/dialog/dialog.stories.tsx#L42): Review a workspace change, then confirm or cancel it.
+- [Layered](./src/components/ui/dialog/dialog.stories.tsx#L160): Open a second decision above the first and return to the first when it closes.
 
 ## drop-menu
 
@@ -393,8 +393,8 @@ import { HoverPreview } from '@joyful.tools/neob/hover-preview';
 
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/hover-preview.d.ts).
 
-- [Default](./src/components/ui/hover-preview/hover-preview.stories.tsx#L48): Reveal a content preview on hover.
-- [ForceOpen](./src/components/ui/hover-preview/hover-preview.stories.tsx#L87): Keep a preview visible while reviewing its layout or presenting persistent details.
+- [Default](./src/components/ui/hover-preview/hover-preview.stories.tsx#L51): Reveal a content preview on hover.
+- [ForceOpen](./src/components/ui/hover-preview/hover-preview.stories.tsx#L90): Keep a preview visible while reviewing its layout or presenting persistent details.
 
 ## humanized-time
 
@@ -455,11 +455,11 @@ import { InputArea } from '@joyful.tools/neob/input-area';
 
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/input-area.d.ts).
 
-- [Default](./src/components/ui/input-area/input-area.stories.tsx#L44): Collect a multiline note in a fixed-height field.
-- [AutoResize](./src/components/ui/input-area/input-area.stories.tsx#L57): Grow a biography field as its content gets longer; tune the behavior with controls.
-- [Validation](./src/components/ui/input-area/input-area.stories.tsx#L130): Combine a label, required state, help text, and validation message.
-- [AutoResizeMaxRows](./src/components/ui/input-area/input-area.stories.tsx#L164): Keep deployment notes compact by limiting growth to two rows.
-- [AutoResizeWithFooter](./src/components/ui/input-area/input-area.stories.tsx#L224): Compose a growing message field with a footer without covering the text.
+- [Default](./src/components/ui/input-area/input-area.stories.tsx#L46): Collect a multiline note in a fixed-height field.
+- [AutoResize](./src/components/ui/input-area/input-area.stories.tsx#L59): Grow a biography field as its content gets longer; tune the behavior with controls.
+- [Validation](./src/components/ui/input-area/input-area.stories.tsx#L160): Combine a label, required state, help text, and validation message.
+- [AutoResizeMaxRows](./src/components/ui/input-area/input-area.stories.tsx#L194): Keep deployment notes compact by limiting growth to two rows.
+- [AutoResizeWithFooter](./src/components/ui/input-area/input-area.stories.tsx#L254): Compose a growing message field with a footer without covering the text.
 
 ## input-group
 
@@ -623,13 +623,13 @@ import { Select } from '@joyful.tools/neob/select';
 
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/select.d.ts).
 
-- [Default](./src/components/ui/select/select.stories.tsx#L39): Choose a fruit from a controlled select.
-- [Disabled](./src/components/ui/select/select.stories.tsx#L200): Display a selected value in an unavailable field.
-- [ViewportEdges](./src/components/ui/select/select.stories.tsx#L220): The middle control expands into its menu. Controls near the viewport edges open a separate menu to preserve room.
-- [ScrollingOptions](./src/components/ui/select/select.stories.tsx#L302): Browse a long option list within a bounded popup.
-- [ItemsProp](./src/components/ui/select/select.stories.tsx#L328): Build options from data, including an unavailable option.
-- [Labeled](./src/components/ui/select/select.stories.tsx#L368): Add a visible label and explanation to a choice.
-- [Groups](./src/components/ui/select/select.stories.tsx#L408): Separate system and custom theme choices with labeled groups.
+- [Default](./src/components/ui/select/select.stories.tsx#L41): Choose a fruit from a controlled select.
+- [Disabled](./src/components/ui/select/select.stories.tsx#L231): Display a selected value in an unavailable field.
+- [ViewportEdges](./src/components/ui/select/select.stories.tsx#L251): The middle control expands into its menu. Controls near the viewport edges open a separate menu to preserve room.
+- [ScrollingOptions](./src/components/ui/select/select.stories.tsx#L333): Browse a long option list within a bounded popup.
+- [ItemsProp](./src/components/ui/select/select.stories.tsx#L359): Build options from data, including an unavailable option.
+- [Labeled](./src/components/ui/select/select.stories.tsx#L399): Add a visible label and explanation to a choice.
+- [Groups](./src/components/ui/select/select.stories.tsx#L439): Separate system and custom theme choices with labeled groups.
 
 ## sensitive-input
 
@@ -748,8 +748,8 @@ import { Tabs } from '@joyful.tools/neob/tabs';
 
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/tabs.d.ts).
 
-- [Segmented](./src/components/ui/tabs/tabs.stories.tsx#L90): Switch account panels with a raised sliding indicator. Reset fades out the highlight and selected text together; the next choice fades both back in. Later choices reveal the selected text color as the highlight moves. Try the dark theme to see the contrast.
-- [Subtle](./src/components/ui/tabs/tabs.stories.tsx#L329): Use a quieter tab strip for settings content.
+- [Segmented](./src/components/ui/tabs/tabs.stories.tsx#L93): Switch account panels with a raised sliding indicator. Reset fades out the highlight and selected text together; the next choice fades both back in. Later choices reveal the selected text color as the highlight moves. Try the dark theme to see the contrast.
+- [Subtle](./src/components/ui/tabs/tabs.stories.tsx#L392): Use a quieter tab strip for settings content.
 
 ## text-animations
 
@@ -812,11 +812,11 @@ import { Tooltip } from '@joyful.tools/neob/tooltip';
 
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/tooltip.d.ts).
 
-- [Default](./src/components/ui/tooltip/tooltip.stories.tsx#L38): Explain a button on hover or keyboard focus with the default rounded arrow.
-- [WithoutArrow](./src/components/ui/tooltip/tooltip.stories.tsx#L55): Hide the default arrow for a compact, pill-shaped tooltip.
-- [ButtonAction](./src/components/ui/tooltip/tooltip.stories.tsx#L71): Keep synchronous and asynchronous button actions available through tooltip triggers.
-- [PlacementAndShape](./src/components/ui/tooltip/tooltip.stories.tsx#L167): Try the default rounded arrow with different placements, corner shapes, and border widths, including near a viewport edge.
-- [GatedTouch](./src/components/ui/tooltip/tooltip.stories.tsx#L267): Long-press on touch devices to open supporting text without interfering with scrolling.
+- [Default](./src/components/ui/tooltip/tooltip.stories.tsx#L41): Explain a button on hover or keyboard focus with the default rounded arrow.
+- [WithoutArrow](./src/components/ui/tooltip/tooltip.stories.tsx#L58): Hide the default arrow for a compact, pill-shaped tooltip.
+- [ButtonAction](./src/components/ui/tooltip/tooltip.stories.tsx#L74): Keep synchronous and asynchronous button actions available through tooltip triggers.
+- [PlacementAndShape](./src/components/ui/tooltip/tooltip.stories.tsx#L170): Try the default rounded arrow with different placements, corner shapes, and border widths, including near a viewport edge.
+- [GatedTouch](./src/components/ui/tooltip/tooltip.stories.tsx#L304): Long-press on touch devices to open supporting text without interfering with scrolling.
 
 ## type-words
 

@@ -36,6 +36,7 @@ const AlertDialogContext = createContext<{
 	isPending: boolean;
 	isTop: boolean;
 	dialogOpen: boolean;
+	animateEntry: boolean;
 	onExitComplete: () => void;
 } | null>(null);
 
@@ -94,7 +95,13 @@ function AlertDialogRoot({ children, open: controlledOpen, defaultOpen, onOpenCh
 
 	const isControlled = controlledOpen !== undefined;
 	const open = isControlled ? controlledOpen : uncontrolledOpen;
-	const { isTop, onExitComplete: unregisterFromStack } = useDialogStackPresence(open);
+	const [animateEntry, setAnimateEntry] = useState(!open);
+
+	if (!open && !animateEntry) {
+		setAnimateEntry(true);
+	}
+
+	const { isTop, onExitComplete: unregisterFromStack } = useDialogStackPresence(open, undefined, { instant: !animateEntry });
 	const { dialogOpen, show, onExitComplete } = useDeferredOpen(open && isTop);
 
 	const handleOpenChange = useCallback(
@@ -116,6 +123,7 @@ function AlertDialogRoot({ children, open: controlledOpen, defaultOpen, onOpenCh
 				isPending,
 				isTop,
 				dialogOpen,
+				animateEntry,
 				onExitComplete: () => {
 					onExitComplete();
 					unregisterFromStack();
@@ -146,7 +154,7 @@ function AlertDialogContent({ className, children, ref, onAnimationEnd, ...prope
 	const context = useContext(AlertDialogContext);
 	const overlayMotion = useOverlayMotion();
 	if (!context) return null;
-	const { open, isPending, isTop, dialogOpen, onExitComplete } = context;
+	const { open, isPending, isTop, dialogOpen, animateEntry, onExitComplete } = context;
 
 	return (
 		<>
@@ -171,6 +179,7 @@ function AlertDialogContent({ className, children, ref, onAnimationEnd, ...prope
 										<motion.div
 											className={cn(CONTENT_CLASS_NAME, 'pointer-events-auto', className)}
 											{...overlayMotion}
+											initial={animateEntry ? overlayMotion.initial : false}
 											aria-busy={isPending || undefined}
 											data-pending={isPending ? '' : undefined}
 										/>

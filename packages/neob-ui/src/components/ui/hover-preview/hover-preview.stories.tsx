@@ -1,3 +1,6 @@
+import { MotionGlobalConfig } from 'motion/react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import { Skeleton } from '@/components/ui/skeleton';
@@ -102,9 +105,46 @@ export const ForceOpen: Story = {
 		const canvas = within(canvasElement);
 		const bodyCanvas = within(canvasElement.ownerDocument.body);
 		const card = bodyCanvas.getByTestId('preview-skeleton');
+		const popup = card.parentElement;
 		const trigger = canvas.getByText('Pinned Open');
 		await expect(card).toBeInTheDocument();
+		if (!popup) throw new Error('Expected HoverPreview popup container.');
+		expect(getComputedStyle(popup).opacity).toBe('1');
+		expect(getComputedStyle(popup).transform).toBe('none');
 		await expect(trigger).toHaveStyle({ cursor: 'default' });
+
+		await step('Show an initially open preview immediately without an intro animation', () => {
+			const previousSkipAnimations = MotionGlobalConfig.skipAnimations;
+			const originalMatchMedia = globalThis.matchMedia;
+			const host = document.createElement('div');
+			canvasElement.append(host);
+			const root = createRoot(host);
+			try {
+				MotionGlobalConfig.skipAnimations = false;
+				globalThis.matchMedia = (query: string) => {
+					const result = originalMatchMedia.call(globalThis, query);
+					if (query === '(prefers-reduced-motion: reduce)') Object.defineProperty(result, 'matches', { value: false, configurable: true });
+					return result;
+				};
+				flushSync(() => {
+					root.render(
+						<HoverPreview forceOpen preview={<div data-testid="initial-preview-content">Ready</div>}>
+							<span>Trigger</span>
+						</HoverPreview>,
+					);
+				});
+				const content = bodyCanvas.getByTestId('initial-preview-content');
+				const initialPopup = content.parentElement;
+				if (!initialPopup) throw new Error('Expected HoverPreview popup container.');
+				expect(getComputedStyle(initialPopup).opacity).toBe('1');
+				expect(getComputedStyle(initialPopup).transform).toBe('none');
+			} finally {
+				root.unmount();
+				host.remove();
+				MotionGlobalConfig.skipAnimations = previousSkipAnimations;
+				globalThis.matchMedia = originalMatchMedia;
+			}
+		});
 
 		await step('Returns to the trigger after the pointer leaves', async () => {
 			const triggerBounds = trigger.getBoundingClientRect();

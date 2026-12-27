@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 import { usePrefersReducedMotion } from '@/hooks/use-prefers-reduced-motion';
 
@@ -8,6 +8,7 @@ interface SelectPopupMotionProperties {
 	readonly triggerId: string;
 	readonly open: boolean;
 	readonly side: BaseSelect.Popup.State['side'];
+	readonly transitionStatus: BaseSelect.Popup.State['transitionStatus'];
 	readonly value: unknown;
 }
 
@@ -63,11 +64,12 @@ function animateContent(list: HTMLElement, trigger: HTMLElement, timing: Keyfram
 	return animations;
 }
 
-export function SelectPopupMotion({ triggerId, open, side, value }: SelectPopupMotionProperties) {
+export function SelectPopupMotion({ triggerId, open, side, transitionStatus, value }: SelectPopupMotionProperties) {
 	const surfaceRef = useRef<HTMLSpanElement>(null);
 	const animationsRef = useRef<Animation[]>([]);
 	const updateContentRef = useRef<(() => void) | null>(null);
 	const openRef = useRef(open);
+	const [animateEntry] = useState(() => transitionStatus === 'starting');
 	const prefersReducedMotion = usePrefersReducedMotion();
 
 	useLayoutEffect(() => {
@@ -96,7 +98,7 @@ export function SelectPopupMotion({ triggerId, open, side, value }: SelectPopupM
 		if (side !== 'none' || !surface || !popup || !trigger || !list || !ownerWindow) return;
 
 		const triggerVisibility = trigger.style.visibility;
-		if (prefersReducedMotion) {
+		if (prefersReducedMotion || !animateEntry) {
 			trigger.style.setProperty('visibility', 'hidden');
 			return () => {
 				trigger.style.setProperty('visibility', triggerVisibility);
@@ -173,7 +175,7 @@ export function SelectPopupMotion({ triggerId, open, side, value }: SelectPopupM
 			trigger.style.setProperty('visibility', triggerVisibility);
 			surface.hidden = true;
 		};
-	}, [prefersReducedMotion, side, triggerId]);
+	}, [animateEntry, prefersReducedMotion, side, triggerId]);
 
 	return <span ref={surfaceRef} hidden aria-hidden="true" className="pointer-events-none absolute -z-1 box-border" />;
 }

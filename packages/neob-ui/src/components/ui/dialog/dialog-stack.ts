@@ -14,11 +14,16 @@ import {
 
 type DialogStackListener = () => void;
 
+export interface DialogStackRegisterOptions {
+	readonly instant?: boolean;
+}
+
 export interface DialogStackStore {
 	readonly subscribe: (listener: DialogStackListener) => () => void;
 	readonly getSnapshot: () => number;
 	readonly getTopDialogId: () => number | undefined;
-	readonly register: (dialogId: number, onClose: () => void) => () => void;
+	readonly shouldAnimateBackdrop: () => boolean;
+	readonly register: (dialogId: number, onClose: () => void, options?: DialogStackRegisterOptions) => () => void;
 	readonly setOpen: (dialogId: number, open: boolean) => void;
 	readonly closeTop: () => void;
 }
@@ -28,6 +33,7 @@ export function createDialogStackStore(): DialogStackStore {
 	const presentDialogIds: number[] = [];
 	const openDialogIds = new Set<number>();
 	const closeCallbacks = new Map<number, () => void>();
+	let animateBackdrop = true;
 
 	const emit = () => {
 		for (const listener of listeners) {
@@ -42,7 +48,9 @@ export function createDialogStackStore(): DialogStackStore {
 		},
 		getSnapshot: () => openDialogIds.size,
 		getTopDialogId: () => presentDialogIds.at(-1),
-		register: (dialogId, onClose) => {
+		shouldAnimateBackdrop: () => animateBackdrop,
+		register: (dialogId, onClose, options) => {
+			const wasEmpty = openDialogIds.size === 0;
 			const existingIndex = presentDialogIds.indexOf(dialogId);
 			if (existingIndex !== -1) {
 				presentDialogIds.splice(existingIndex, 1);
@@ -50,6 +58,9 @@ export function createDialogStackStore(): DialogStackStore {
 			presentDialogIds.push(dialogId);
 			openDialogIds.add(dialogId);
 			closeCallbacks.set(dialogId, onClose);
+			if (wasEmpty) {
+				animateBackdrop = !options?.instant;
+			}
 			emit();
 			return () => {
 				const index = presentDialogIds.indexOf(dialogId);
@@ -57,6 +68,9 @@ export function createDialogStackStore(): DialogStackStore {
 					presentDialogIds.splice(index, 1);
 					openDialogIds.delete(dialogId);
 					closeCallbacks.delete(dialogId);
+					if (openDialogIds.size === 0) {
+						animateBackdrop = true;
+					}
 					emit();
 				}
 			};
@@ -64,6 +78,7 @@ export function createDialogStackStore(): DialogStackStore {
 		setOpen: (dialogId, open) => {
 			if (!presentDialogIds.includes(dialogId) || openDialogIds.has(dialogId) === open) return;
 
+			animateBackdrop = true;
 			if (open) {
 				openDialogIds.add(dialogId);
 			} else {
@@ -123,7 +138,11 @@ export function closeTopDialog(): void {
  * It stops counting as open immediately so the backdrop can exit alongside the
  * last dialog rather than waiting for the panel animation to finish.
  */
-export function useDialogStackPresence(open: boolean, onClose?: () => void): { isTop: boolean; onExitComplete: () => void } {
+export function useDialogStackPresence(
+	open: boolean,
+	onClose?: () => void,
+	options?: DialogStackRegisterOptions,
+): { isTop: boolean; onExitComplete: () => void } {
 	const store = useDialogStackStore();
 	const [dialogId] = useState(() => {
 		const resolvedDialogId = nextDialogId;
@@ -134,6 +153,7 @@ export function useDialogStackPresence(open: boolean, onClose?: () => void): { i
 	const registeredReference = useRef(false);
 	const topDialogId = useSyncExternalStore(store.subscribe, store.getTopDialogId, store.getTopDialogId);
 	const isTop = topDialogId === dialogId;
+	const instant = options?.instant ?? false;
 
 	// Keep the callback ref current without re-running the effect on every render.
 	const onCloseReference = useRef(onClose);
@@ -149,7 +169,7 @@ export function useDialogStackPresence(open: boolean, onClose?: () => void): { i
 
 	useLayoutEffect(() => {
 		if (open && !registeredReference.current) {
-			unregisterReference.current = store.register(dialogId, () => onCloseReference.current?.());
+			unregisterReference.current = store.register(dialogId, () => onCloseReference.current?.(), { instant });
 			registeredReference.current = true;
 			return;
 		}
@@ -162,7 +182,7 @@ export function useDialogStackPresence(open: boolean, onClose?: () => void): { i
 		if (registeredReference.current) {
 			store.setOpen(dialogId, open);
 		}
-	}, [dialogId, isTop, open, store, unregister]);
+	}, [dialogId, instant, isTop, open, store, unregister]);
 
 	useLayoutEffect(() => unregister, [unregister]);
 

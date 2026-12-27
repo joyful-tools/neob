@@ -221,7 +221,13 @@ function SelectRoot<T = unknown, Multiple extends boolean | undefined = false>({
 					<BaseSelect.Popup
 						render={(properties, state) => (
 							<div {...properties}>
-								<SelectPopupMotion triggerId={triggerId} open={state.open} side={state.side} value={optimisticValue} />
+								<SelectPopupMotion
+									triggerId={triggerId}
+									open={state.open}
+									side={state.side}
+									transitionStatus={state.transitionStatus}
+									value={optimisticValue}
+								/>
 								{properties.children}
 							</div>
 						)}

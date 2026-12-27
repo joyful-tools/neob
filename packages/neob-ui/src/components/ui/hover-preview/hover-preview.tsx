@@ -122,7 +122,7 @@ export function HoverPreview({ children, preview, className, delayDuration = 200
 				ref={setTriggerElement}
 				render={children}
 			/>
-			<AnimatePresence>
+			<AnimatePresence initial={false}>
 				{isOpen && (
 					<BaseTooltip.Portal keepMounted>
 						<BaseTooltip.Positioner

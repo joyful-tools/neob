@@ -121,7 +121,7 @@ function TooltipRoot({
 				onTouchMove={cancelLongPress}
 				render={children}
 			/>
-			<AnimatePresence>
+			<AnimatePresence initial={false}>
 				{isOpen && (
 					<BaseTooltip.Portal keepMounted>
 						<BaseTooltip.Positioner side={side} sideOffset={showArrow ? 12 : 6} arrowPadding={12} className="z-100">

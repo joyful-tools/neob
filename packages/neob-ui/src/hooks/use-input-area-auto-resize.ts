@@ -136,11 +136,15 @@ export interface UseInputAreaAutoResizeOptions {
  */
 export function useInputAreaAutoResize(options: UseInputAreaAutoResizeOptions = {}) {
 	const { maxRows = Infinity, animate = false } = options;
+	const animateEnabled = Boolean(animate);
+	const animateDuration = typeof animate === 'object' ? (animate.duration ?? 75) : 75;
+	const animateEasing = typeof animate === 'object' ? (animate.easing ?? 'ease-out') : 'ease-out';
 
 	const containerRef = useRef<HTMLElement | null>(null);
 	const hiddenTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 	const rafIdRef = useRef<number>(0);
 	const isScrollingRef = useRef<boolean>(false);
+	const hasSizedRef = useRef<boolean>(false);
 
 	const resize = useCallback(() => {
 		const container = containerRef.current;
@@ -195,6 +199,8 @@ export function useInputAreaAutoResize(options: UseInputAreaAutoResizeOptions = 
 		const targetHeight = maxHeight === Infinity ? contentHeight : Math.min(contentHeight, maxHeight);
 		const isScrolling = contentHeight > maxHeight;
 		isScrollingRef.current = isScrolling;
+		const isInitialResize = !hasSizedRef.current;
+		hasSizedRef.current = true;
 
 		// Immediately lock scroll to top if not scrolling to prevent jumping during transitions
 		if (!isScrolling) {
@@ -206,17 +212,15 @@ export function useInputAreaAutoResize(options: UseInputAreaAutoResizeOptions = 
 			return;
 		}
 
-		if (!animate) {
+		if (!animateEnabled || isInitialResize) {
 			container.style.transition = '';
 			container.style.setProperty('height', `${targetHeight}px`);
 			node.style.overflowY = isScrolling ? 'auto' : 'hidden';
 			return;
 		}
 
-		const { duration = 75, easing = 'ease-out' } = typeof animate === 'object' ? animate : {};
-
 		node.style.overflowY = 'hidden';
-		container.style.transition = `height ${duration}ms ${easing}`;
+		container.style.transition = `height ${animateDuration}ms ${animateEasing}`;
 		container.style.setProperty('height', `${targetHeight}px`);
 
 		if ((container as any)._cleanupTransition) {
@@ -241,10 +245,13 @@ export function useInputAreaAutoResize(options: UseInputAreaAutoResizeOptions = 
 
 		(container as any)._cleanupTransition = cleanupTransition;
 		container.addEventListener('transitionend', handleTransitionEnd);
-	}, [maxRows, animate]);
+	}, [maxRows, animateEnabled, animateDuration, animateEasing]);
 
 	const callbackRef = useCallback(
 		(node: HTMLElement | null) => {
+			if (containerRef.current !== node) {
+				hasSizedRef.current = false;
+			}
 			containerRef.current = node;
 			if (node) {
 				// Initial resize deferred

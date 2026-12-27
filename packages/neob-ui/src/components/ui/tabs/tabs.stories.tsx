@@ -1,5 +1,8 @@
 import { UserCircleIcon } from '@phosphor-icons/react';
+import { MotionGlobalConfig } from 'motion/react';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { action } from 'storybook/actions';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -137,6 +140,17 @@ export const Segmented: Story = {
 	},
 	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
+		await step('Show the initial selection immediately without an intro animation', async () => {
+			const list = canvas.getByRole('tablist');
+			const indicator = within(list).getByRole('presentation', { hidden: true });
+			expect(indicator, 'Initial segmented indicator should be active').toHaveAttribute('data-active');
+			expect(getComputedStyle(indicator).opacity, 'Initial segmented indicator should already be opaque').toBe('1');
+			expect(getComputedStyle(indicator).visibility).toBe('visible');
+			expect(indicator.getAnimations({ subtree: true }), 'Initial segmented indicator should have no running animations').toHaveLength(0);
+			expectSegmentedHighlight(list);
+			expectAnchoredFinish(list);
+			expectSegmentedLabels(list);
+		});
 		await userEvent.click(canvas.getByRole('tab', { name: 'Password' }));
 		await expect(canvas.getByText('Change your password details here.')).toBeInTheDocument();
 		await step('Move the highlight without moving or scaling its finish', async () => {
@@ -323,6 +337,55 @@ export const Segmented: Story = {
 				expectSegmentedLabels(list);
 			});
 		});
+		await step('Skip intro animation for implicit initial tab and fade in when starting unselected', async () => {
+			const host = document.createElement('div');
+			canvasElement.append(host);
+			const root = createRoot(host);
+			try {
+				flushSync(() => {
+					root.render(
+						<Tabs>
+							<Tabs.List variant="segmented">
+								<Tabs.Trigger value="first">First</Tabs.Trigger>
+								<Tabs.Trigger value="second">Second</Tabs.Trigger>
+							</Tabs.List>
+						</Tabs>,
+					);
+				});
+				const implicitList = within(host).getByRole('tablist');
+				const implicitIndicator = within(implicitList).getByRole('presentation', { hidden: true });
+				expect(implicitIndicator, 'Implicit segmented indicator should be active').toHaveAttribute('data-active');
+				expect(getComputedStyle(implicitIndicator).opacity, 'Implicit segmented indicator should already be opaque').toBe('1');
+				expect(implicitIndicator.getAnimations({ subtree: true })).toHaveLength(0);
+
+				flushSync(() => {
+					root.render(
+						<Tabs key="unselected" defaultValue={null}>
+							<Tabs.List variant="segmented">
+								<Tabs.Trigger value="first">First</Tabs.Trigger>
+								<Tabs.Trigger value="second">Second</Tabs.Trigger>
+							</Tabs.List>
+						</Tabs>,
+					);
+				});
+				await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+				const unselectedList = within(host).getByRole('tablist');
+				const unselectedIndicator = within(unselectedList).getByRole('presentation', { hidden: true });
+				expect(unselectedIndicator).not.toHaveAttribute('data-active');
+				expect(getComputedStyle(unselectedIndicator).opacity).toBe('0');
+				await userEvent.click(within(unselectedList).getByRole('tab', { name: 'Second' }));
+				const fade = unselectedIndicator
+					.getAnimations()
+					.find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity');
+				if (!fade) throw new Error('Expected unselected-to-selected transition to fade in');
+				expect(fade.effect?.getTiming().duration).toBe(120);
+				fade.finish();
+				expect(getComputedStyle(unselectedIndicator).opacity).toBe('1');
+			} finally {
+				root.unmount();
+				host.remove();
+			}
+		});
 	}),
 };
 
@@ -362,8 +425,43 @@ export const Subtle: Story = {
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
+		await step('Show the initial subtle indicator immediately without an intro animation', async () => {
+			const selectedTab = canvas.getByRole('tab', { selected: true });
+			const indicator = selectedTab.querySelector<HTMLElement>('.bg-primary');
+			if (!indicator) throw new Error('Expected subtle active indicator');
+			expect(getComputedStyle(indicator).opacity, 'Initial subtle indicator should already be opaque').toBe('1');
+			expect(getComputedStyle(indicator).transform).toBe('none');
+		});
+		await step('Skip intro animation for implicit initial tab in subtle variant', async () => {
+			const previousSkipAnimations = MotionGlobalConfig.skipAnimations;
+			const host = document.createElement('div');
+			canvasElement.append(host);
+			const root = createRoot(host);
+			try {
+				MotionGlobalConfig.skipAnimations = false;
+				flushSync(() => {
+					root.render(
+						<Tabs>
+							<Tabs.List variant="subtle">
+								<Tabs.Trigger value="first">First</Tabs.Trigger>
+								<Tabs.Trigger value="second">Second</Tabs.Trigger>
+							</Tabs.List>
+						</Tabs>,
+					);
+				});
+				const selectedTab = within(host).getByRole('tab', { selected: true });
+				const indicator = selectedTab.querySelector<HTMLElement>('.bg-primary');
+				if (!indicator) throw new Error('Expected subtle active indicator');
+				expect(getComputedStyle(indicator).opacity, 'Implicit subtle indicator should already be opaque').toBe('1');
+				expect(getComputedStyle(indicator).transform).toBe('none');
+			} finally {
+				root.unmount();
+				host.remove();
+				MotionGlobalConfig.skipAnimations = previousSkipAnimations;
+			}
+		});
 		await userEvent.click(canvas.getByRole('tab', { name: 'A very long option' }));
 		await expect(canvas.getByText('Manage your system preferences here.')).toBeInTheDocument();
 	}),

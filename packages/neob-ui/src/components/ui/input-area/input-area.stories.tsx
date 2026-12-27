@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
@@ -109,7 +111,7 @@ export const AutoResize: Story = {
 			</div>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
 		const textarea = canvas.getByRole('textbox', { name: 'Biography' });
 		const resizeContainer = textarea.parentElement;
@@ -123,6 +125,34 @@ export const AutoResize: Story = {
 		await waitFor(() => {
 			const resizedHeight = Number.parseFloat(resizeContainer?.getAttribute('style')?.match(/height:\s*([\d.]+)px/)?.[1] ?? '0');
 			expect(resizedHeight).toBeGreaterThan(initialHeight);
+		});
+
+		await step('Size initial multiline content without an intro height animation', async () => {
+			const host = document.createElement('div');
+			host.className = 'w-96';
+			canvasElement.append(host);
+			const root = createRoot(host);
+			try {
+				flushSync(() => {
+					root.render(
+						<InputArea
+							aria-label="Prefilled biography"
+							rows={1}
+							defaultValue={'Line 1\nLine 2\nLine 3\nLine 4'}
+							autoResize={{ maxRows: 5, animate: true }}
+						/>,
+					);
+				});
+				const prefilled = within(host).getByRole('textbox', { name: 'Prefilled biography' });
+				const container = prefilled.parentElement;
+				if (!container) throw new Error('Expected autoResize container.');
+				await waitFor(() => expect(container.style.height).not.toBe(''));
+				expect(container.style.transition).toBe('');
+				expect(container.getAnimations()).toHaveLength(0);
+			} finally {
+				root.unmount();
+				host.remove();
+			}
 		});
 	}),
 };

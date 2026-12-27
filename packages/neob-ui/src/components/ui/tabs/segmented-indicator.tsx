@@ -1,60 +1,106 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import { useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { SegmentedLabels } from './segmented-labels';
 
-import type { RefObject } from 'react';
-
 interface SegmentedPositionProperties extends BaseTabs.Indicator.State {
-	readonly indicatorRef: RefObject<HTMLSpanElement | null>;
+	readonly onMount: () => void;
+	readonly onPositionChange: (
+		activeTabPosition: BaseTabs.Indicator.State['activeTabPosition'],
+		activeTabSize: BaseTabs.Indicator.State['activeTabSize'],
+	) => void;
+	readonly onUnmount: () => void;
 }
 
-function SegmentedPosition({ indicatorRef, activeTabPosition, activeTabSize }: SegmentedPositionProperties) {
+function SegmentedPosition({ onMount, onPositionChange, onUnmount, activeTabPosition, activeTabSize }: SegmentedPositionProperties) {
 	useLayoutEffect(() => {
-		const indicator = indicatorRef.current;
-		if (!indicator) return;
-		if (!activeTabPosition || !activeTabSize || activeTabSize.width <= 0 || activeTabSize.height <= 0) {
-			indicator.toggleAttribute('data-active', false);
-			return;
-		}
-		const entering = indicator.dataset.active === undefined;
-		if (entering) {
-			indicator.style.setProperty('opacity', getComputedStyle(indicator).opacity);
-			indicator.style.setProperty('transition-property', 'none');
-			indicator.style.setProperty('transition-duration', '0s');
-		}
-		for (const [name, value] of Object.entries({
-			'--active-tab-left': activeTabPosition.left,
-			'--active-tab-top': activeTabPosition.top,
-			'--active-tab-right': activeTabPosition.right,
-			'--active-tab-bottom': activeTabPosition.bottom,
-			'--active-tab-width': activeTabSize.width,
-			'--active-tab-height': activeTabSize.height,
-		})) {
-			indicator.style.setProperty(name, `${value}px`);
-		}
-		if (entering) {
-			// Place a new selection before fading it in, including interrupted exits.
-			indicator.getBoundingClientRect();
-			indicator.style.removeProperty('transition-property');
-			indicator.style.removeProperty('transition-duration');
-		}
-		indicator.toggleAttribute('data-active', true);
-		indicator.style.removeProperty('opacity');
-	}, [indicatorRef, activeTabPosition, activeTabSize]);
+		onMount();
+		return onUnmount;
+	}, [onMount, onUnmount]);
 
 	useLayoutEffect(() => {
-		const indicator = indicatorRef.current;
-		return () => {
-			indicator?.toggleAttribute('data-active', false);
-		};
-	}, [indicatorRef]);
+		onPositionChange(activeTabPosition, activeTabSize);
+	}, [onPositionChange, activeTabPosition, activeTabSize]);
+
 	return null;
 }
 SegmentedPosition.displayName = 'SegmentedPosition';
 
 function SegmentedIndicator() {
 	const indicatorRef = useRef<HTMLSpanElement | null>(null);
+	const hasMountedRef = useRef(false);
+	const positionMountedRef = useRef(false);
+	const allowEntryAnimationRef = useRef(false);
+
+	useEffect(() => {
+		hasMountedRef.current = true;
+		if (!positionMountedRef.current) {
+			allowEntryAnimationRef.current = true;
+		}
+		return () => {
+			hasMountedRef.current = false;
+			positionMountedRef.current = false;
+			allowEntryAnimationRef.current = false;
+		};
+	}, []);
+
+	const handleMount = useCallback(() => {
+		positionMountedRef.current = true;
+	}, []);
+
+	const handlePositionChange = useCallback(
+		(activeTabPosition: BaseTabs.Indicator.State['activeTabPosition'], activeTabSize: BaseTabs.Indicator.State['activeTabSize']) => {
+			const indicator = indicatorRef.current;
+			if (!indicator) return;
+			if (!activeTabPosition || !activeTabSize || activeTabSize.width <= 0 || activeTabSize.height <= 0) {
+				indicator.toggleAttribute('data-active', false);
+				return;
+			}
+			const entering = indicator.dataset.active === undefined;
+			const animateEntry = entering && allowEntryAnimationRef.current;
+			if (entering) {
+				if (animateEntry) {
+					indicator.style.setProperty('opacity', getComputedStyle(indicator).opacity);
+				}
+				indicator.style.setProperty('transition-property', 'none');
+				indicator.style.setProperty('transition-duration', '0s');
+			}
+			for (const [name, value] of Object.entries({
+				'--active-tab-left': activeTabPosition.left,
+				'--active-tab-top': activeTabPosition.top,
+				'--active-tab-right': activeTabPosition.right,
+				'--active-tab-bottom': activeTabPosition.bottom,
+				'--active-tab-width': activeTabSize.width,
+				'--active-tab-height': activeTabSize.height,
+			})) {
+				indicator.style.setProperty(name, `${value}px`);
+			}
+			if (entering && !animateEntry) {
+				indicator.toggleAttribute('data-active', true);
+			}
+			if (entering) {
+				// Commit layout and opacity before restoring transitions so initial selections do not fade in.
+				indicator.getBoundingClientRect();
+				getComputedStyle(indicator).getPropertyValue('opacity');
+				indicator.style.removeProperty('transition-property');
+				indicator.style.removeProperty('transition-duration');
+			}
+			if (animateEntry) {
+				indicator.toggleAttribute('data-active', true);
+				indicator.style.removeProperty('opacity');
+			}
+		},
+		[],
+	);
+
+	const handleUnmount = useCallback(() => {
+		indicatorRef.current?.toggleAttribute('data-active', false);
+		positionMountedRef.current = false;
+		if (hasMountedRef.current) {
+			allowEntryAnimationRef.current = true;
+		}
+	}, []);
+
 	return (
 		<>
 			<span
@@ -67,7 +113,11 @@ function SegmentedIndicator() {
 				<SegmentedLabels />
 			</span>
 			{/* Base UI unmounts its indicator at value=null; retain the surface while it fades out. */}
-			<BaseTabs.Indicator render={(_properties, state) => <SegmentedPosition indicatorRef={indicatorRef} {...state} />} />
+			<BaseTabs.Indicator
+				render={(_properties, state) => (
+					<SegmentedPosition onMount={handleMount} onPositionChange={handlePositionChange} onUnmount={handleUnmount} {...state} />
+				)}
+			/>
 		</>
 	);
 }

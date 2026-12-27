@@ -1,4 +1,7 @@
+import { MotionGlobalConfig } from 'motion/react';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@/components/ui/button';
@@ -211,6 +214,40 @@ export const PlacementAndShape: Story = {
 	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
 		const tooltip = await within(document.body).findByRole('tooltip');
+		await step('Show an initially open tooltip immediately without an intro animation', () => {
+			expect(getComputedStyle(tooltip).opacity).toBe('1');
+			expect(getComputedStyle(tooltip).transform).toBe('none');
+			const previousSkipAnimations = MotionGlobalConfig.skipAnimations;
+			const originalMatchMedia = globalThis.matchMedia;
+			const host = document.createElement('div');
+			canvasElement.append(host);
+			const root = createRoot(host);
+			try {
+				MotionGlobalConfig.skipAnimations = false;
+				globalThis.matchMedia = (query: string) => {
+					const result = originalMatchMedia.call(globalThis, query);
+					if (query === '(prefers-reduced-motion: reduce)') Object.defineProperty(result, 'matches', { value: false, configurable: true });
+					return result;
+				};
+				flushSync(() => {
+					root.render(
+						<Tooltip.Provider>
+							<Tooltip forceOpen content="Initially open tooltip">
+								<Button variant="subtle">Pinned</Button>
+							</Tooltip>
+						</Tooltip.Provider>,
+					);
+				});
+				const pinnedTooltip = within(document.body).getByRole('tooltip', { name: 'Initially open tooltip' });
+				expect(getComputedStyle(pinnedTooltip).opacity).toBe('1');
+				expect(getComputedStyle(pinnedTooltip).transform).toBe('none');
+			} finally {
+				root.unmount();
+				host.remove();
+				MotionGlobalConfig.skipAnimations = previousSkipAnimations;
+				globalThis.matchMedia = originalMatchMedia;
+			}
+		});
 		for (const option of cornerOptions) {
 			await step(option.label + ' corners preserve the fill and outline in every placement', async () => {
 				await userEvent.click(canvas.getByRole('button', { name: option.label }));

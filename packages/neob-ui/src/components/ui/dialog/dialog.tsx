@@ -24,8 +24,9 @@ const DialogContext = createContext<{
 	isComposed?: boolean;
 	isTop: boolean;
 	dialogOpen: boolean;
+	animateEntry: boolean;
 	onExitComplete: () => void;
-}>({ open: false, preventClose: false, isTop: false, dialogOpen: false, onExitComplete: () => {} });
+}>({ open: false, preventClose: false, isTop: false, dialogOpen: false, animateEntry: true, onExitComplete: () => {} });
 
 interface DialogProperties extends Omit<DialogPrimitive.Root.Props, 'children' | 'open' | 'defaultOpen' | 'onOpenChange'> {
 	readonly children?: ReactNode;
@@ -63,6 +64,11 @@ function DialogRoot({ children, open: controlledOpen, defaultOpen, onOpenChange,
 
 	const isControlled = controlledOpen !== undefined;
 	const open = isControlled ? controlledOpen : uncontrolledOpen;
+	const [animateEntry, setAnimateEntry] = useState(!open);
+
+	if (!open && !animateEntry) {
+		setAnimateEntry(true);
+	}
 
 	const handleOpenChange = useCallback(
 		(nextOpen: boolean) => {
@@ -76,6 +82,7 @@ function DialogRoot({ children, open: controlledOpen, defaultOpen, onOpenChange,
 	const { isTop, onExitComplete: unregisterFromStack } = useDialogStackPresence(
 		open,
 		preventClose ? undefined : () => handleOpenChange(false),
+		{ instant: !animateEntry },
 	);
 	const { dialogOpen, show, onExitComplete } = useDeferredOpen(open && isTop);
 
@@ -87,6 +94,7 @@ function DialogRoot({ children, open: controlledOpen, defaultOpen, onOpenChange,
 				isComposed: false,
 				isTop,
 				dialogOpen,
+				animateEntry,
 				onExitComplete: () => {
 					onExitComplete();
 					unregisterFromStack();
@@ -111,7 +119,7 @@ const DialogTrigger = DialogPrimitive.Trigger;
 
 /** Dialog content with animated overlay and panel. */
 function DialogContent({ className, children, ref, onAnimationEnd, ...properties }: DialogContentProperties) {
-	const { open, isTop, dialogOpen, onExitComplete } = useContext(DialogContext);
+	const { open, isTop, dialogOpen, animateEntry, onExitComplete } = useContext(DialogContext);
 	const overlayMotion = useOverlayMotion(1.08, 1.04);
 
 	return (
@@ -133,7 +141,13 @@ function DialogContent({ className, children, ref, onAnimationEnd, ...properties
 							{open && (
 								<DialogPrimitive.Popup
 									ref={ref}
-									render={<motion.div className={cn(CONTENT_CLASS_NAME, 'pointer-events-auto', className)} {...overlayMotion} />}
+									render={
+										<motion.div
+											className={cn(CONTENT_CLASS_NAME, 'pointer-events-auto', className)}
+											{...overlayMotion}
+											initial={animateEntry ? overlayMotion.initial : false}
+										/>
+									}
 									{...properties}
 								>
 									{children}

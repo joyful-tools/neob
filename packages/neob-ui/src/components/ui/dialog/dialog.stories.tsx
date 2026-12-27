@@ -1,4 +1,7 @@
+import { MotionGlobalConfig } from 'motion/react';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { action } from 'storybook/actions';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -6,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { guardPlay } from '@/lib/storybook-interactions';
 
 import { Dialog } from './dialog';
+import { DialogStackProvider } from './dialog-stack';
 import { GlobalDialogBackdrop } from './global-dialog-backdrop';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -98,7 +102,7 @@ export const Default: Story = {
 			</>
 		);
 	},
-	play: guardPlay(async ({ canvasElement }) => {
+	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
 		const body = within(document.body);
 		await userEvent.click(canvas.getByRole('button', { name: 'Open Dialog' }));
@@ -108,6 +112,48 @@ export const Default: Story = {
 		await waitFor(() => expect(backdrop).toHaveStyle({ opacity: '1' }));
 		await userEvent.click(body.getByRole('button', { name: 'Confirm' }));
 		await waitFor(() => expect(backdrop).toHaveStyle({ pointerEvents: 'none' }));
+
+		await step('Show an initially open dialog and backdrop immediately without an intro animation', () => {
+			const previousSkipAnimations = MotionGlobalConfig.skipAnimations;
+			const originalMatchMedia = globalThis.matchMedia;
+			const host = document.createElement('div');
+			canvasElement.append(host);
+			const root = createRoot(host);
+			try {
+				MotionGlobalConfig.skipAnimations = false;
+				globalThis.matchMedia = (query: string) => {
+					const result = originalMatchMedia.call(globalThis, query);
+					if (query === '(prefers-reduced-motion: reduce)') Object.defineProperty(result, 'matches', { value: false, configurable: true });
+					return result;
+				};
+				flushSync(() => {
+					root.render(
+						<DialogStackProvider>
+							<GlobalDialogBackdrop />
+							<Dialog defaultOpen>
+								<Dialog.Content>
+									<Dialog.Header>
+										<Dialog.Title>Initially open dialog</Dialog.Title>
+									</Dialog.Header>
+								</Dialog.Content>
+							</Dialog>
+						</DialogStackProvider>,
+					);
+				});
+				const popup = body.getByRole('dialog', { name: 'Initially open dialog' });
+				const backdrops = body.getAllByTestId('modal-backdrop');
+				const scopedBackdrop = backdrops.at(-1);
+				if (!scopedBackdrop) throw new Error('Expected scoped modal backdrop.');
+				expect(getComputedStyle(popup).opacity).toBe('1');
+				expect(getComputedStyle(popup).transform).toBe('none');
+				expect(getComputedStyle(scopedBackdrop).opacity).toBe('1');
+			} finally {
+				root.unmount();
+				host.remove();
+				MotionGlobalConfig.skipAnimations = previousSkipAnimations;
+				globalThis.matchMedia = originalMatchMedia;
+			}
+		});
 	}),
 };
 
