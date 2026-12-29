@@ -30,12 +30,12 @@ const onCopyClick = fn<(event: MouseEvent<HTMLButtonElement>) => void>();
 export const Default = {
 	parameters: { docs: { description: { story: 'Copy an installation command and see temporary confirmation.' } } },
 	args: {
-		text: 'bun add @joyful.tools/neob',
+		text: 'pnpm add @joyful.tools/neob',
 		onClick: onCopyClick,
 	},
 	render: (args) => (
 		<div className="flex items-center gap-2 rounded-lg border border-edge bg-card p-3">
-			<code className="text-sm">bun add @joyful.tools/neob</code>
+			<code className="text-sm">pnpm add @joyful.tools/neob</code>
 			<CopyButton {...args} />
 		</div>
 	),

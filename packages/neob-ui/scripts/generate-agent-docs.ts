@@ -11,7 +11,7 @@ const catalog = renderComponentCatalog(packageRoot);
 
 if (process.argv.includes('--check')) {
 	if (!existsSync(output) || readFileSync(output, 'utf8') !== catalog)
-		throw new Error('Component guidance is stale. Run bun run docs:generate and commit COMPONENTS.md.');
+		throw new Error('Component guidance is stale. Run vp run docs:generate and commit COMPONENTS.md.');
 } else {
 	writeFileSync(output, catalog);
 }

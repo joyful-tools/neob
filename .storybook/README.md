@@ -30,4 +30,4 @@ Put regression checks in the relevant useful story’s `guardPlay` callback. Use
 
 Prefer accessible queries and observable outcomes. Wait for the actual state with `waitFor` rather than a fixed delay. Restore changed viewport sizes, theme classes, media queries, and global state so another example starts cleanly.
 
-Before reorganizing or consolidating tests, record `bun run storybook:test:coverage`. Run it again afterward and compare statements, branches, functions, and lines, including the affected files. Keep existing checks when merging stories; a smaller story count must not reduce component coverage. Run `bun run lint`, `bun run typecheck`, and `bun run storybook:build` before finishing.
+Before reorganizing or consolidating tests, record `vp run storybook:test:coverage`. Run it again afterward and compare statements, branches, functions, and lines, including the affected files. Keep existing checks when merging stories; a smaller story count must not reduce component coverage. Run `vp run lint`, `vp run typecheck`, and `vp run storybook:build` before finishing.

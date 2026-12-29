@@ -2,7 +2,7 @@ import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
 	staged: {
-		'*.{ts,tsx}': () => ['bun run typecheck'],
+		'*.{ts,tsx}': () => ['vp run typecheck'],
 		'*.{js,mjs,cjs,jsx,ts,tsx}': ['vp fmt --check', 'vp lint'],
 		'*.{json,jsonc,css,html,md,yml,yaml}': 'vp fmt --check',
 	},
@@ -442,8 +442,7 @@ export default defineConfig({
 			'node_modules',
 			'package-lock.json',
 			'packages/neob-ui/COMPONENTS.md',
-			'bun.lockb',
-			'bun.lock',
+			'pnpm-lock.yaml',
 			'**/dist/**',
 			'**/.cloudflare/**',
 			'**/.wrangler/**',

@@ -3,7 +3,7 @@
 Run this from the consuming application after installing neob:
 
 ```bash
-bun run neob-agent-setup
+pnpm exec neob-agent-setup
 ```
 
 The command adds a short, marked block to `AGENTS.md` and a
@@ -16,7 +16,7 @@ marked instructions without duplicating them.
 You can also invoke the installed script directly:
 
 ```bash
-bun node_modules/@joyful.tools/neob/bin/setup-agent.mjs
+node node_modules/@joyful.tools/neob/bin/setup-agent.mjs
 ```
 
 For the GitHub Packages build, replace `@joyful.tools` with `@joyful-tools`.
@@ -50,7 +50,7 @@ support that syntax. Start a new agent session after changing project guidance.
 To detect a missing or outdated project installation without writing files:
 
 ```bash
-bun run neob-agent-setup --check
+pnpm exec neob-agent-setup --check
 ```
 
 You can add that command to the consuming project's checks. Semantic descriptions

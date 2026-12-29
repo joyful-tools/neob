@@ -59,7 +59,7 @@ If the dependency is missing, report that before applying this workflow.
 	);
 	if (check) {
 		if (instructions !== currentInstructions || skill !== currentSkill)
-			throw new Error('neob agent setup is missing or stale. Run bun run neob-agent-setup.');
+			throw new Error('neob agent setup is missing or stale. Run pnpm exec neob-agent-setup.');
 		return;
 	}
 	mkdirSync(projectRoot, { recursive: true });

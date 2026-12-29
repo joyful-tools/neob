@@ -4,7 +4,7 @@ Repository guidance for agents and contributors authoring, reviewing, testing, a
 
 ## OVERVIEW
 
-High-contrast React 19 component library (`neob`). Form-focused inputs with opt-in wrappers, touch-gated tooltips, sliding indicator segmented tabs, animated overlays, and performant virtualized viewports. Built on React 19, Base UI, Tailwind CSS v4, Motion, and Storybook. Bun manages packages; Vite Plus handles builds, tests, linting, formatting, type checking, and staged checks.
+High-contrast React 19 component library (`neob`). Form-focused inputs with opt-in wrappers, touch-gated tooltips, sliding indicator segmented tabs, animated overlays, and performant virtualized viewports. Built on React 19, Base UI, Tailwind CSS v4, Motion, and Storybook. Vite+ (`vp`) manages Node.js, pnpm, builds, tests, linting, formatting, type checking, and staged checks.
 
 ## STRUCTURE
 
@@ -115,20 +115,20 @@ Prefer these utilities when the corresponding treatment is required:
 
 ## COMMANDS
 
-Execute all commands using `bun`:
+Execute all commands using Vite+ (`vp`):
 
 ```bash
-bun run storybook           # Launch Storybook dev server (localhost:6006)
-bun run storybook:build     # Build Storybook assets and the cf Build Output
-bun run storybook:deploy:dry-run  # Build and validate production without uploading
-bun run storybook:preview:dry-run # Build and validate a version upload without uploading
-bun run build               # Build and verify the library bundle via Vite Plus
-bun run lint                # Vite Plus format, lint, and type checks
-bun run format              # Format and autofix using Vite Plus
-bun run typecheck           # Vite Plus TypeScript checks
-bun run test:unit           # Run the unit test project
-bun run storybook:test      # Run the Storybook browser test project
-bun run check               # Run Vite Plus checks, unit and browser tests with coverage, and build
+vp run storybook                  # Launch Storybook dev server (localhost:6006)
+vp run storybook:build            # Build Storybook assets and the cf Build Output
+vp run storybook:deploy:dry-run   # Build and validate production without uploading
+vp run storybook:preview:dry-run  # Build and validate a version upload without uploading
+vp run build                      # Build and verify the library bundle via Vite Plus
+vp run lint                       # Vite Plus format and lint checks
+vp run format                     # Format and autofix using Vite Plus
+vp run typecheck                  # Docs check and Vite Plus TypeScript checks
+vp run test:unit                  # Run the unit test project
+vp run storybook:test             # Run the Storybook browser test project
+vp run check                      # Run docs check, Vite Plus checks, unit and browser tests with coverage, and build
 ```
 
 ## Consumer and agent guidance
@@ -137,11 +137,11 @@ bun run check               # Run Vite Plus checks, unit and browser tests with 
   The root `USAGE.md` is a pointer, not a second rulebook.
 - `packages/neob-ui/COMPONENTS.md` is generated. Update canonical
   `parameters.docs.description.component` and story descriptions beside the
-  implementation, then run `bun run docs:generate`. Review descriptions when
+  implementation, then run `vp run docs:generate`. Review descriptions when
   component behavior or setup changes.
 - Every public component entry needs a canonical `<entry>.stories.tsx` with a
   component selection description and useful examples. Keep `public-api.ts`,
-  granular exports, and root exports aligned. `bun run docs:check` rejects missing
+  granular exports, and root exports aligned. `vp run docs:check` rejects missing
   coverage and stale generated guidance; CI and package builds run it.
 - README and USAGE examples are checked for current imports, compound parts,
   prop names, and string prop values. Keep behavior and setup descriptions under
@@ -155,35 +155,35 @@ bun run check               # Run Vite Plus checks, unit and browser tests with 
 
 ## CHANGESETS
 
-- Create changesets with `bun changeset`; never manually create or name files in `.changeset/`.
+- Create changesets with `vp exec changeset`; never manually create or name files in `.changeset/`.
 - Select every affected published package, choose its semantic version bump, and enter the consumer-facing changelog summary through the CLI prompts.
 - Review all package changes since the latest version commit before choosing the affected package, bump type, and release summary.
 - Use `patch` for backward-compatible fixes and refinements, `minor` for backward-compatible features, and `major` for breaking changes.
 - Explain what changed and why. Include migration guidance when consumers must update their code.
 - Commit the CLI-generated changeset with the relevant implementation. Multiple independent consumer-facing changes may use separate changesets.
 - Repository-only maintenance that does not affect a published package does not need a changeset.
-- Validate the pending release plan with `bun changeset status`.
+- Validate the pending release plan with `vp exec changeset status`.
 - Leave package versioning, changelog generation, changeset consumption, and publishing to the automated release process; do not perform those operations manually during normal feature work.
 
 ---
 
 ## TOOLCHAIN
 
-| Tool                   | Version                           | Notes                                               |
-| :--------------------- | :-------------------------------- | :-------------------------------------------------- |
-| Node                   | 22.22.1+, 24.11+, or 26+ (CI: 24) | Required by Vite Plus and cf; used alongside Bun    |
-| Bun                    | ^1.x                              | Package manager and runner (driven by `bun.lock`)   |
-| React                  | ^19.3.1                           | Core framework                                      |
-| Vite Plus              | 1.11.0                            | Vite 8, Vitest 5, Oxlint, Oxfmt, and type checking  |
-| Tailwind CSS           | ^4.3.5                            | Utility styling framework via `@tailwindcss/vite`   |
-| Storybook              | ^10.6.9                           | UI component playground and testing environment     |
-| cf                     | 1.0.0-rc.7                        | Storybook Worker deployment CLI (private workspace) |
-| Cloudflare Vite plugin | 2.1.0                             | Packages Storybook static assets as cf Build Output |
+| Tool                   | Version    | Notes                                                      |
+| :--------------------- | :--------- | :--------------------------------------------------------- |
+| Node                   | 24.24.0    | Managed by Vite+ (`devEngines.runtime` in `package.json`)  |
+| pnpm                   | 12.31.0    | Managed by Vite+ (`pnpm-lock.yaml`, `pnpm-workspace.yaml`) |
+| React                  | ^19.3.1    | Core framework                                             |
+| Vite Plus              | 1.11.0     | Vite 8, Vitest 5, Oxlint, Oxfmt, and type checking         |
+| Tailwind CSS           | ^4.3.5     | Utility styling framework via `@tailwindcss/vite`          |
+| Storybook              | ^10.6.9    | UI component playground and testing environment            |
+| cf                     | 1.0.0-rc.7 | Storybook Worker deployment CLI (private workspace)        |
+| Cloudflare Vite plugin | 2.1.0      | Packages Storybook static assets as cf Build Output        |
 
 ## STORYBOOK DEPLOYMENT
 
-- Keep deployment configuration in `packages/neob-storybook/`, not the Bun workspace root or the published UI package. `cf build` runs from the Worker's package; the root remains the library and Storybook orchestrator.
-- `bun run storybook:build` builds `storybook-static/` before packaging it through the Cloudflare Vite plugin v2. The private workspace declares its pinned `cf` and plugin dependencies and uses the shared Vite Plus catalog.
+- Keep deployment configuration in `packages/neob-storybook/`, not the pnpm workspace root or the published UI package. `cf build` runs from the Worker's package; the root remains the library and Storybook orchestrator.
+- `vp run storybook:build` builds `storybook-static/` before packaging it through the Cloudflare Vite plugin v2. The private workspace declares its pinned `cf` and plugin dependencies and uses the shared Vite Plus catalog.
 - Worker settings live in `packages/neob-storybook/cloudflare.config.ts`; asset packaging lives alongside it in `vite.config.ts`. Do not reintroduce Wrangler configuration files or direct Wrangler dependencies.
 - CI must build before using `--prebuilt`. PR previews use `cf workers versions create --prebuilt --preview-alias`, not `cf deploy`, so they do not move production traffic. Preserve CI-success, same-repository, checked-SHA, main-branch, and GitHub environment gates.
 - Scope `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the upload/deploy step only; never expose credentials to the static-site build.

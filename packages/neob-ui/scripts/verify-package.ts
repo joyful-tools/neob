@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,6 +8,17 @@ import { pathToFileURL } from 'node:url';
 import packageJson from '../package.json' with { type: 'json' };
 import { publicComponentEntries } from '../public-api';
 import { componentDocumentation } from './agent-docs';
+
+// @phosphor-icons/react declares "type": "module" while mapping "require" to a .js CJS file, which Node.js rejects.
+// Resolve its ESM entry instead so Node.js 24 can load it synchronously via require(esm) during CJS export verification.
+registerHooks({
+	resolve(specifier, context, nextResolve) {
+		if (specifier === '@phosphor-icons/react' && context.conditions.includes('require')) {
+			return nextResolve(specifier, { ...context, conditions: ['import', 'node', 'default'] });
+		}
+		return nextResolve(specifier, context);
+	},
+});
 
 const cjsRequire = createRequire(import.meta.url);
 const packageRoot = path.resolve(import.meta.dirname, '..');
@@ -18,7 +29,7 @@ function verifyPackedGuidance(requiredFiles: string[]): void {
 	const directory = mkdtempSync(path.join(tmpdir(), 'neob-package-'));
 	try {
 		const archive = path.join(directory, 'neob.tgz');
-		execFileSync(process.execPath, ['pm', 'pack', '--ignore-scripts', '--filename', archive, '--quiet'], { cwd: packageRoot });
+		execFileSync('pnpm', ['pack', '--out', archive], { cwd: packageRoot });
 		const consumer = path.join(directory, 'consumer');
 		const installed = path.join(consumer, 'node_modules', packageJson.name);
 		const binDirectory = path.join(consumer, 'node_modules/.bin');
@@ -30,9 +41,10 @@ function verifyPackedGuidance(requiredFiles: string[]): void {
 		}
 		writeFileSync(path.join(consumer, 'package.json'), '{"private":true}\n');
 		writeFileSync(path.join(consumer, 'AGENTS.md'), '# Consumer rules\n');
-		symlinkSync(path.relative(binDirectory, path.join(installed, 'bin/setup-agent.mjs')), path.join(binDirectory, 'neob-agent-setup'));
-		execFileSync(process.execPath, ['run', 'neob-agent-setup'], { cwd: consumer });
-		execFileSync(process.execPath, ['run', 'neob-agent-setup', '--check'], { cwd: consumer });
+		const binLink = path.join(binDirectory, 'neob-agent-setup');
+		symlinkSync(path.relative(binDirectory, path.join(installed, 'bin/setup-agent.mjs')), binLink);
+		execFileSync(process.execPath, [binLink], { cwd: consumer });
+		execFileSync(process.execPath, [binLink, '--check'], { cwd: consumer });
 		const guidance = readFileSync(path.join(consumer, 'AGENTS.md'), 'utf8');
 		const skill = readFileSync(path.join(consumer, '.agents/skills/build-ui-with-neob/SKILL.md'), 'utf8');
 		if (!guidance.startsWith('# Consumer rules\n') || !skill.includes("that installed package's skills/build-ui-with-neob/SKILL.md")) {

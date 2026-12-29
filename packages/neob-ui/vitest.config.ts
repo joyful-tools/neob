@@ -14,7 +14,7 @@ export default mergeConfig(
 		plugins: [
 			storybookTest({
 				configDir: path.resolve(rootDirectory, '../../.storybook'),
-				storybookScript: 'bun run storybook --ci',
+				storybookScript: 'vp run storybook --ci',
 			}),
 		],
 		test: {

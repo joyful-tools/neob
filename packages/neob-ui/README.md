@@ -14,7 +14,7 @@ After installation, run this in your application to add neob project instruction
 and the reusable `build-ui-with-neob` skill:
 
 ```bash
-bun run neob-agent-setup
+pnpm exec neob-agent-setup
 ```
 
 The skill reads guidance from the installed dependency after upgrades. See
@@ -26,14 +26,14 @@ component-selection evaluation prompts.
 Install `neob` from npm using your favorite package manager:
 
 ```bash
-# Using bun (recommended)
-bun add @joyful.tools/neob
+# Using pnpm (recommended)
+pnpm add @joyful.tools/neob
 
 # Using npm
 npm install @joyful.tools/neob
 
-# Using pnpm
-pnpm add @joyful.tools/neob
+# Using Vite+
+vp add @joyful.tools/neob
 ```
 
 The same release is also published to GitHub Packages as `@joyful-tools/neob`. Add the registry and a GitHub token with `read:packages` permission to your project or user `.npmrc`:
@@ -46,7 +46,7 @@ The same release is also published to GitHub Packages as `@joyful-tools/neob`. A
 Then install the GitHub Packages build:
 
 ```bash
-bun add @joyful-tools/neob
+pnpm add @joyful-tools/neob
 ```
 
 ### Peer Dependencies
@@ -54,8 +54,8 @@ bun add @joyful-tools/neob
 Ensure the React peer dependencies are installed:
 
 ```bash
-# Using bun
-bun add react react-dom
+# Using pnpm
+pnpm add react react-dom
 
 # Using npm
 npm install react react-dom
@@ -161,12 +161,12 @@ The default pairs a restrained ink-blue accent with light neutral surfaces, char
 To run the Storybook server locally for interactive documentation, testing, and component previews:
 
 ```bash
-bun run storybook
+vp run storybook
 ```
 
 Refer to the available package scripts for testing and linting:
 
 ```bash
-bun run check        # Run linting, typechecking, and storybook tests
-bun run build        # Build the library bundle
+vp run check        # Run linting, typechecking, and storybook tests
+vp run build        # Build the library bundle
 ```

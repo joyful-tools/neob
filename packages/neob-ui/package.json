@@ -47,13 +47,13 @@
 		"LICENSE"
 	],
 	"scripts": {
-		"build": "bun run typecheck && vp build && bun run package:verify",
-		"package:verify": "bun scripts/verify-package.ts",
+		"build": "vp run typecheck && vp build && vp run package:verify",
+		"package:verify": "vpx scripts/verify-package.ts",
 		"test:unit": "vp test run --config vitest.unit.config.ts",
-		"typecheck": "bun run docs:check && vp check --no-fmt --no-lint",
-		"docs:generate": "bun scripts/generate-agent-docs.ts",
-		"docs:check": "bun scripts/generate-agent-docs.ts --check",
-		"prepack": "bun run docs:check"
+		"typecheck": "vp run docs:check && vp check --no-fmt --no-lint",
+		"docs:generate": "vpx scripts/generate-agent-docs.ts",
+		"docs:check": "vpx scripts/generate-agent-docs.ts --check",
+		"prepack": "vp run docs:check"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",

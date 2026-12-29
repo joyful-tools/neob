@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import process from 'node:process';
 
 import { afterEach, describe, expect, it } from 'vite-plus/test';
 
@@ -71,7 +72,7 @@ describe('consumer agent setup', () => {
 		const directory = project();
 		const bin = path.join(directory, 'neob-agent-setup');
 		symlinkSync(path.resolve(import.meta.dirname, '../bin/setup-agent.mjs'), bin);
-		execFileSync('bun', [bin], { cwd: directory });
+		execFileSync(process.execPath, [bin], { cwd: directory });
 		expect(existsSync(path.join(directory, 'AGENTS.md'))).toBe(true);
 	});
 });

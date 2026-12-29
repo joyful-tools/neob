@@ -2,9 +2,6 @@
 	"name": "neob-workspace",
 	"private": true,
 	"type": "module",
-	"workspaces": [
-		"packages/*"
-	],
 	"devDependencies": {
 		"@base-ui/react": "^1.9.0",
 		"@changesets/changelog-github": "0.7.0",
@@ -46,37 +43,37 @@
 		"vite-plus": "catalog:"
 	},
 	"scripts": {
-		"build": "bun --filter @joyful.tools/neob build",
+		"build": "vp run @joyful.tools/neob#build",
 		"format": "vp fmt && vp lint --fix",
-		"typecheck": "bun run docs:check && vp check --no-fmt --no-lint",
+		"typecheck": "vp run docs:check && vp check --no-fmt --no-lint",
 		"lint": "vp fmt --check && vp lint",
 		"storybook": "storybook dev -p 6006",
-		"storybook:build": "storybook build && bun run --cwd packages/neob-storybook build",
-		"test:unit": "bun --filter @joyful.tools/neob test:unit",
+		"storybook:build": "storybook build && vp run neob-storybook#build",
+		"test:unit": "vp run @joyful.tools/neob#test:unit",
 		"storybook:test": "vp test run --project storybook",
 		"storybook:test:coverage": "vp test run --project storybook --coverage",
 		"storybook:test:watch": "vp test --project storybook",
-		"check": "bun run docs:check && vp check && bun run test:unit && bun run storybook:test:coverage && bun run build",
-		"docs:generate": "bun --filter @joyful.tools/neob docs:generate",
-		"docs:check": "bun --filter @joyful.tools/neob docs:check",
-		"storybook:deploy": "bun run storybook:build && bun run --cwd packages/neob-storybook deploy",
-		"storybook:deploy:dry-run": "bun run storybook:build && bun run --cwd packages/neob-storybook deploy:dry-run",
-		"storybook:preview:dry-run": "bun run storybook:build && bun run --cwd packages/neob-storybook preview:dry-run",
+		"check": "vp run docs:check && vp check && vp run test:unit && vp run storybook:test:coverage && vp run build",
+		"docs:generate": "vp run @joyful.tools/neob#docs:generate",
+		"docs:check": "vp run @joyful.tools/neob#docs:check",
+		"storybook:deploy": "vp run storybook:build && vp run neob-storybook#deploy",
+		"storybook:deploy:dry-run": "vp run storybook:build && vp run neob-storybook#deploy:dry-run",
+		"storybook:preview:dry-run": "vp run storybook:build && vp run neob-storybook#preview:dry-run",
 		"prepare": "vp config --no-agent",
 		"changeset:version": "changeset version",
-		"changeset:publish": "bun run build && changeset publish",
+		"changeset:publish": "vp run build && changeset publish",
 		"test": "vp test run"
 	},
-	"catalog": {
-		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.4000",
-		"vitest": "5.1.2",
-		"vite-plus": "1.11.0",
-		"@vitest/browser": "5.1.2",
-		"@vitest/browser-playwright": "5.1.2",
-		"@vitest/coverage-v8": "5.1.2"
-	},
-	"overrides": {
-		"vite": "catalog:",
-		"vitest": "catalog:"
+	"devEngines": {
+		"runtime": {
+			"name": "node",
+			"version": "24.24.0",
+			"onFail": "download"
+		},
+		"packageManager": {
+			"name": "pnpm",
+			"version": "12.31.0",
+			"onFail": "download"
+		}
 	}
 }

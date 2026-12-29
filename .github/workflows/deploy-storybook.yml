@@ -27,19 +27,13 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2.2.0
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
         with:
-          node-version: '24'
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+          cache: true
 
       - name: Build Storybook
-        run: bun run storybook:build
+        run: vp run storybook:build
 
       - name: Deploy preview
         id: deploy_preview
@@ -52,7 +46,7 @@ jobs:
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/storybook-preview.ndjson
         run: |
           : > "$WRANGLER_OUTPUT_FILE_PATH"
-          bun run cf workers versions create --prebuilt --preview-alias "$PREVIEW_ALIAS"
+          vp exec cf workers versions create --prebuilt --preview-alias "$PREVIEW_ALIAS"
           deployment_url=$(jq -ser '
             map(select(.type == "version-upload" and .worker_name == "neob-storybook" and .version_id != null))
             | last
@@ -86,19 +80,13 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2.2.0
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
         with:
-          node-version: '24'
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+          cache: true
 
       - name: Build Storybook
-        run: bun run storybook:build
+        run: vp run storybook:build
 
       - name: Deploy
         id: deploy_production
@@ -110,7 +98,7 @@ jobs:
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/storybook-production.ndjson
         run: |
           : > "$WRANGLER_OUTPUT_FILE_PATH"
-          bun run deploy
+          vp run deploy
           deployment_url=$(jq -ser '
             map(select(.type == "deploy" and .worker_name == "neob-storybook" and .version_id != null))
             | last

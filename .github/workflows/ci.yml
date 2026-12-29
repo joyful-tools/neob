@@ -21,22 +21,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2.2.0
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.3
         with:
-          node-version: '24'
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
+          cache: true
 
       - name: Install Playwright Chromium
-        run: bunx playwright install --with-deps chromium
+        run: vp exec playwright install --with-deps chromium
 
       - name: Validate source, unit tests, Storybook, and distributable package
-        run: bun run check
+        run: vp run check
 
       - name: Report Storybook coverage
         if: always()
