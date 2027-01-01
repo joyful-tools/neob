@@ -42,10 +42,8 @@ export const Default: Story = {
 			try {
 				for (const direction of ['ltr', 'rtl']) {
 					meter.dir = direction;
-					const marker = getComputedStyle(fill, '::after');
 					expect(fill.clientHeight).toBe(track.clientHeight);
-					expect(marker.insetInlineEnd).toBe('0px');
-					expect(marker.height).toBe(`${track.clientHeight}px`);
+					expect(getComputedStyle(fill, '::after').content).toBe('none');
 				}
 			} finally {
 				meter.dir = initialDirection;
@@ -87,7 +85,7 @@ export const StorageUsage: Story = {
 	),
 	play: guardPlay(async ({ canvasElement, step }) => {
 		const canvas = within(canvasElement);
-		await step('Keep fractional fills proportional and omit the marker at either limit', () => {
+		await step('Keep fractional fills proportional across empty, low, and full values', () => {
 			for (const used of [0, 4, 1024]) {
 				const meter = canvas.getByRole('meter', { name: `${used} of 1024 MB used` });
 				const track = meter.firstElementChild;
@@ -95,9 +93,7 @@ export const StorageUsage: Story = {
 				if (!track || !fill) throw new Error('Meter track or fill is missing');
 				const width = fill.getBoundingClientRect().width;
 				expect(width).toBeCloseTo((track.clientWidth * used) / 1024, 1);
-				const marker = getComputedStyle(fill, '::after');
-				if (used === 4) expect(Number.parseFloat(marker.width)).toBeCloseTo(width / 2, 1);
-				else expect(marker.content).toBe('none');
+				expect(getComputedStyle(fill, '::after').content).toBe('none');
 			}
 		});
 	}),

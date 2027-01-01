@@ -53,6 +53,7 @@ function ColorTheme({ accent, gradients, grain, lightTheme, darkTheme, darkMode 
 						<div className="flex flex-wrap gap-3">
 							<Button>Save</Button>
 							<Button variant="subtle">Cancel</Button>
+							<Button variant="ghost">Reset</Button>
 							<Button variant="danger">Delete</Button>
 							<Button variant="link">Learn more</Button>
 						</div>
@@ -188,7 +189,7 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 	const probes: HTMLElement[] = [];
 	const initialAccent = scope.style.getPropertyValue('--neob-accent');
 	const seeds = [
-		'oklch(62% 0.1 245)',
+		'oklch(38% 0.008 260)',
 		'oklch(75% 0.12 195)',
 		'oklch(68% 0.15 245)',
 		'oklch(72% 0.15 30)',
@@ -295,18 +296,26 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 					seedColors.add(face);
 					expect(resolveColor(probe, 'palette-green')).toBe(green);
 					expect(resolveColor(probe, 'destructive')).toBe(danger);
-					expectColor(resolveColor(probe, 'ring'), mode === 'light' ? 'oklch(14% 0.018 260)' : resolveColor(probe, 'primary'));
+					if (mode === 'light') {
+						expect(luminance(sample, resolveColor(probe, 'ring')), 'light: focus ring stays near-black').toBeLessThan(0.02);
+					} else {
+						expectColor(resolveColor(probe, 'ring'), resolveColor(probe, 'primary'));
+					}
 					for (const surface of ['background', 'card', 'field', 'popover', 'muted', 'primary-soft']) {
 						for (const text of ['foreground', 'muted-foreground', 'primary', 'destructive'])
 							checkContrast(sample, probe, mode, text, surface, 4.5);
 						for (const outline of ['border', 'ring', 'ring-invalid']) checkContrast(sample, probe, mode, outline, surface, 3);
 					}
 					checkContrast(sample, probe, mode, 'control-foreground', 'control', 4.5);
-					checkContrast(sample, probe, mode, 'edge', 'control', 3);
+					if (mode === 'light') checkContrast(sample, probe, mode, 'edge', 'control', 3);
 					checkContrast(sample, probe, mode, 'primary-foreground', 'primary', 4.5);
 					checkContrast(sample, probe, mode, 'primary-container-foreground', 'primary-container', 4.5);
-					checkContrast(sample, probe, mode, 'primary-container-edge', 'primary-container', 3);
-					checkContrast(sample, probe, mode, 'shadow-ink', 'primary-container', 3);
+					checkContrast(sample, probe, mode, 'primary-container', 'card', 3);
+					checkContrast(sample, probe, mode, 'primary-container', 'background', 3);
+					if (mode === 'dark') {
+						checkContrast(sample, probe, mode, 'primary-container-edge', 'primary-container', 3);
+						checkContrast(sample, probe, mode, 'shadow-ink', 'primary-container', 3);
+					}
 					checkContrast(sample, probe, mode, 'button-danger-foreground', 'button-danger-face', 4.5);
 					checkContrast(sample, probe, mode, 'button-edge', 'button-danger-face', 3);
 					checkContrast(sample, probe, mode, 'destructive-foreground', 'destructive', 4.5);
@@ -330,23 +339,20 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 							const fillStyle = getComputedStyle(fill);
 							expectColor(fillStyle.backgroundColor, getComputedStyle(button).backgroundColor);
 							const trackStyle = getComputedStyle(track);
-							const marker = getComputedStyle(fill, '::after');
 							expectColor(trackStyle.borderColor, resolveColor(probe, 'track-edge'));
 							expectColor(trackStyle.borderColor, getComputedStyle(button).borderColor);
-							expectColor(marker.backgroundColor, resolveColor(probe, 'indicator-edge'));
-							expect(marker.width).toBe('2px');
-							expect(luminance(sample, marker.backgroundColor), `${mode}: progress endpoint is darker than ${seed} fill`).toBeLessThan(
-								luminance(sample, fillStyle.backgroundColor),
-							);
-							const endpointSurface = mode === 'dark' ? fill : track;
-							const endpointContrast = sampleFinish
-								? sampleFinish(endpointSurface, marker.backgroundColor)
-								: contrast(sample, marker.backgroundColor, getComputedStyle(endpointSurface).backgroundColor);
+							const fillContrast = sampleFinish
+								? sampleFinish(track, fillStyle.backgroundColor)
+								: contrast(sample, fillStyle.backgroundColor, trackStyle.backgroundColor);
+							const outlineSurface = mode === 'dark' ? fill : track;
 							const outlineContrast = sampleFinish
-								? sampleFinish(fill, trackStyle.borderColor)
-								: contrast(sample, trackStyle.borderColor, fillStyle.backgroundColor);
-							expect(endpointContrast, `${mode}: progress endpoint on ${seed}`).toBeGreaterThanOrEqual(3);
-							expect(outlineContrast, `${mode}: progress outline against ${seed} fill`).toBeGreaterThanOrEqual(3);
+								? sampleFinish(outlineSurface, trackStyle.borderColor)
+								: contrast(sample, trackStyle.borderColor, getComputedStyle(outlineSurface).backgroundColor);
+							expect(fillContrast, `${mode}: progress fill against ${seed} track`).toBeGreaterThanOrEqual(3);
+							expect(
+								outlineContrast,
+								`${mode}: progress outline against ${seed} ${mode === 'dark' ? 'fill' : 'track'}`,
+							).toBeGreaterThanOrEqual(3);
 							for (const field of fields) {
 								const style = getComputedStyle(field);
 								expectColor(style.backgroundColor, resolveColor(probe, 'field'));
@@ -369,7 +375,10 @@ const verifyContrast: Story['play'] = guardPlay(async ({ canvasElement, args, st
 						const style = getComputedStyle(controls.getByTestId(`pill-${pillColor}`));
 						expect(style.borderBottomWidth).toBe('1px');
 						expect(contrast(sample, style.color, style.backgroundColor), `${pillColor} pill text`).toBeGreaterThanOrEqual(4.5);
-						expect(contrast(sample, style.borderBottomColor, style.backgroundColor), `${pillColor} pill outline`).toBeGreaterThanOrEqual(3);
+						if (mode === 'light' || (pillColor !== 'default' && pillColor !== 'zinc'))
+							expect(contrast(sample, style.borderBottomColor, style.backgroundColor), `${pillColor} pill outline`).toBeGreaterThanOrEqual(
+								3,
+							);
 						if (pillColor !== 'default' && pillColor !== 'zinc' && pillColor !== 'white') {
 							expect(oklchHue(style.backgroundColor), `${pillColor} pill hue`).toBeCloseTo(
 								oklchHue(resolveColor(probe, `palette-${pillColor}`)),

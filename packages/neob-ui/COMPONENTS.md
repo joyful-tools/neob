@@ -521,8 +521,8 @@ import { Meter } from '@joyful.tools/neob/meter';
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/meter.d.ts).
 
 - [Default](./src/components/ui/meter/meter.stories.tsx#L28): Display a named percentage value.
-- [StorageUsage](./src/components/ui/meter/meter.stories.tsx#L71): Compare empty, low, and full storage use on a shared scale.
-- [Animated](./src/components/ui/meter/meter.stories.tsx#L106): Update an upload indicator as a simulated upload progresses.
+- [StorageUsage](./src/components/ui/meter/meter.stories.tsx#L69): Compare empty, low, and full storage use on a shared scale.
+- [Animated](./src/components/ui/meter/meter.stories.tsx#L102): Update an upload indicator as a simulated upload progresses.
 
 ## numeric-slider
 
