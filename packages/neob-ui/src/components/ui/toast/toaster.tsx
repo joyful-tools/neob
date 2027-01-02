@@ -54,7 +54,6 @@ export function Toaster({ className, offset, mobileOffset, style, ...properties 
 						'group-[.toaster]:!bg-green-light group-[.toaster]:!text-green-dark dark:group-[.toaster]:!bg-green-dark dark:group-[.toaster]:!text-green-light',
 					warning:
 						'group-[.toaster]:!bg-yellow-light group-[.toaster]:!text-yellow-dark dark:group-[.toaster]:!bg-yellow-dark dark:group-[.toaster]:!text-yellow-light',
-					info: 'group-[.toaster]:!bg-blue-light group-[.toaster]:!text-blue-dark dark:group-[.toaster]:!bg-blue-dark dark:group-[.toaster]:!text-blue-light',
 				},
 			}}
 			{...properties}

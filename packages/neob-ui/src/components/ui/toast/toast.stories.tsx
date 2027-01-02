@@ -1,4 +1,3 @@
-import { toast as sonnerToast } from 'sonner';
 import { action } from 'storybook/actions';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -16,7 +15,7 @@ type ToastButtonConfiguration = {
 	label: string;
 	variant: ComponentProps<typeof Button>['variant'];
 	color?: ComponentProps<typeof Button>['color'];
-	kind: 'custom' | 'success' | 'error' | 'info' | 'warning';
+	kind: 'default' | 'success' | 'error' | 'warning';
 	title: string;
 	description?: string;
 	actionLabel?: string;
@@ -37,7 +36,7 @@ const meta = {
 		docs: {
 			description: {
 				component:
-					'Mount one Toaster for the page and call toast, toast.success, toast.error, toast.info, or toast.warning for transient feedback. Add an action for a useful next step and configure placement on Toaster.',
+					'Mount one Toaster for the page and call toast, toast.success, toast.error, or toast.warning for transient feedback. Add an action for a useful next step, dismiss programmatically with toast.dismiss, and configure placement on Toaster.',
 			},
 			story: { inline: false, height: '360px' },
 		},
@@ -57,7 +56,7 @@ export default meta;
 type Story = StoryObj<ToastStoryProperties>;
 
 function dismissAllToasts() {
-	sonnerToast.dismiss();
+	toast.dismiss();
 }
 
 const showToast = (button: ToastButtonConfiguration) => {
@@ -80,16 +79,12 @@ const showToast = (button: ToastButtonConfiguration) => {
 			toast.error(button.title, options);
 			return;
 		}
-		case 'info': {
-			toast.info(button.title, options);
-			return;
-		}
 		case 'warning': {
 			toast.warning(button.title, options);
 			return;
 		}
 		default: {
-			toast.custom(button.title, options);
+			toast(button.title, options);
 		}
 	}
 };
@@ -151,11 +146,11 @@ async function expectToastLayout(toastElement: HTMLElement) {
 
 export const AllVariants: Story = {
 	parameters: {
-		docs: { description: { story: 'Choose a notification tone for neutral updates, success, errors, information, and warnings.' } },
+		docs: { description: { story: 'Choose a notification tone for neutral updates, success, errors, and warnings.' } },
 	},
 	args: {
 		buttons: [
-			{ label: 'Default', variant: 'default', kind: 'custom', title: 'Default Toast', description: 'This is a standard notification.' },
+			{ label: 'Default', variant: 'default', kind: 'default', title: 'Default Toast', description: 'This is a standard notification.' },
 			{
 				label: 'Success',
 				variant: 'default',
@@ -165,7 +160,6 @@ export const AllVariants: Story = {
 				description: 'Your changes have been saved.',
 			},
 			{ label: 'Error', variant: 'danger', kind: 'error', title: 'Something went wrong', description: 'Please try again later.' },
-			{ label: 'Info', variant: 'subtle', kind: 'info', title: 'Did you know?', description: 'You can drag toasts to dismiss them.' },
 			{ label: 'Warning', variant: 'default', kind: 'warning', title: 'Careful!', description: 'This action may have side effects.' },
 		],
 	},
@@ -201,7 +195,7 @@ export const WithActions: Story = {
 			{
 				label: 'Default + Action',
 				variant: 'default',
-				kind: 'custom',
+				kind: 'default',
 				title: 'File uploaded',
 				description: 'document.pdf has been uploaded successfully.',
 				actionLabel: 'Open File',
@@ -262,10 +256,9 @@ export const InlineWithActions: Story = {
 	},
 	args: {
 		buttons: [
-			{ label: 'Default + Action', variant: 'default', kind: 'custom', title: 'Archived', actionLabel: 'Undo' },
+			{ label: 'Default + Action', variant: 'default', kind: 'default', title: 'Archived', actionLabel: 'Undo' },
 			{ label: 'Success + Action', variant: 'default', color: 'green', kind: 'success', title: 'Saved', actionLabel: 'View' },
 			{ label: 'Error + Action', variant: 'danger', kind: 'error', title: 'Connection lost', actionLabel: 'Retry' },
-			{ label: 'Info + Action', variant: 'subtle', kind: 'info', title: 'Update ready', actionLabel: 'Install' },
 			{ label: 'Warning + Action', variant: 'default', kind: 'warning', title: 'Unsaved changes', actionLabel: 'Save' },
 		],
 	},
@@ -319,7 +312,7 @@ export const LongTitleWithActions: Story = {
 			{
 				label: 'Long Action Label',
 				variant: 'subtle',
-				kind: 'info',
+				kind: 'default',
 				title: 'Connection restored',
 				actionLabel: 'Reconnect to the messaging service',
 			},
@@ -331,10 +324,9 @@ export const Minimal: Story = {
 	parameters: { docs: { description: { story: 'Use a title-only message for short acknowledgements.' } } },
 	args: {
 		buttons: [
-			{ label: 'Title Only', variant: 'default', kind: 'custom', title: 'Copied to clipboard' },
+			{ label: 'Title Only', variant: 'default', kind: 'default', title: 'Copied to clipboard' },
 			{ label: 'Success Title Only', variant: 'default', color: 'green', kind: 'success', title: 'Saved' },
 			{ label: 'Error Title Only', variant: 'danger', kind: 'error', title: 'Failed' },
-			{ label: 'Info Title Only', variant: 'subtle', kind: 'info', title: 'Updated' },
 			{ label: 'Warning Title Only', variant: 'default', kind: 'warning', title: 'Unsaved changes' },
 		],
 	},
@@ -379,7 +371,7 @@ export const LongContent: Story = {
 			{
 				label: 'Long notification',
 				variant: 'default',
-				kind: 'custom',
+				kind: 'default',
 				title: 'Your workspace changes have been saved and are ready to share with your team',
 				description: 'Uploaded workspace-backup-with-a-very-long-unbroken-filename-2026-10-01-final.json successfully.',
 				actionLabel: 'View workspace',
@@ -446,7 +438,7 @@ async function expectPlacement(
 
 const mobileButtons: ToastButtonConfiguration[] = [
 	{ label: 'Compact action', variant: 'default', kind: 'success', title: 'Saved', actionLabel: 'View' },
-	{ label: 'Title only', variant: 'default', kind: 'custom', title: 'Copied to clipboard' },
+	{ label: 'Title only', variant: 'default', kind: 'default', title: 'Copied to clipboard' },
 	{
 		label: 'Localized action',
 		variant: 'danger',
@@ -464,7 +456,7 @@ const mobileButtons: ToastButtonConfiguration[] = [
 	{
 		label: 'Long content',
 		variant: 'subtle',
-		kind: 'info',
+		kind: 'default',
 		title: 'Your workspace changes have been saved and are ready to share with your team',
 		description: 'Uploaded workspace-backup-with-a-very-long-unbroken-filename-2026-10-01-final.json successfully.',
 		actionLabel: 'View workspace',
@@ -730,7 +722,7 @@ export const MobileForm: Story = {
 			<Input
 				label="Message"
 				placeholder="Write a message"
-				onFocus={() => toast.info('Editing draft', { description: 'Your work is saved automatically.' })}
+				onFocus={() => toast('Editing draft', { description: 'Your work is saved automatically.' })}
 			/>
 		</div>
 	),

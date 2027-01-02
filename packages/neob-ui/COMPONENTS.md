@@ -67,7 +67,7 @@ Examples below link to the same typechecked stories used by Storybook and browse
 | [Tabs](#tabs) | Tabs switches between related panels. Compose List, Trigger, and Content with matching values; use value and action when the selected panel is controlled. |
 | [TextScramble, TextShake, TextSkew, TextWave](#text-animations) | Experimental text effects for brief decorative emphasis. Choose an effect that suits the content and keep essential information readable. |
 | [TextError](#text-error) | TextError adds a decorative error treatment to inline text. Keep the surrounding sentence readable and use a separate message for actionable validation. |
-| [Toaster](#toast) | Mount one Toaster for the page and call toast, toast.success, toast.error, toast.info, or toast.warning for transient feedback. Add an action for a useful next step and configure placement on Toaster. |
+| [Toaster](#toast) | Mount one Toaster for the page and call toast, toast.success, toast.error, or toast.warning for transient feedback. Add an action for a useful next step, dismiss programmatically with toast.dismiss, and configure placement on Toaster. |
 | [Toggle](#toggle) | Toggle is a button with a persistent pressed state, useful for formatting and toolbar options. Use pressed and action when controlled. Prefer Switch for an immediately applied setting, and ButtonGroup for connected choices. |
 | [Tooltip](#tooltip) | Tooltip provides short supporting text on hover or focus, with a subtly rounded arrow by default. Set showArrow={false} to hide it. Wrap related triggers in Tooltip.Provider and use a deliberate long press for touch-only details. |
 | [TypeWords](#type-words) | TypeWords reveals text progressively and calls onstart, onglyph, and onfinish. Append incoming text to simulate a streamed response. |
@@ -782,17 +782,17 @@ import { toast, Toaster } from '@joyful.tools/neob/toast';
 
 These exports are also available from `@joyful.tools/neob`. [Public prop types](./dist/toast.d.ts).
 
-- [AllVariants](./src/components/ui/toast/toast.stories.tsx#L152): Choose a notification tone for neutral updates, success, errors, information, and warnings.
-- [WithActions](./src/components/ui/toast/toast.stories.tsx#L197): Offer a next step alongside a message and description.
-- [InlineWithActions](./src/components/ui/toast/toast.stories.tsx#L256): Keep a short action beside a title-only message.
-- [LongTitleWithActions](./src/components/ui/toast/toast.stories.tsx#L294): Let longer and localized titles wrap without crowding the action or dismiss button.
-- [Minimal](./src/components/ui/toast/toast.stories.tsx#L330): Use a title-only message for short acknowledgements.
-- [LongContent](./src/components/ui/toast/toast.stories.tsx#L375): Wrap long copy and an uninterrupted filename inside the notification.
-- [Responsive](./src/components/ui/toast/toast.stories.tsx#L500): Resize the canvas to compare compact actions, title-only messages, localized content, and stacked notifications.
-- [AboveNavigation](./src/components/ui/toast/toast.stories.tsx#L577): Reserve room above a mobile navigation bar; notifications rise above the native keyboard.
-- [TopRightToLeft](./src/components/ui/toast/toast.stories.tsx#L654): Use a top-aligned notification with right-to-left content and room for a mobile header.
-- [EdgeToEdge](./src/components/ui/toast/toast.stories.tsx#L676): Set mobileOffset to zero when a notification should meet the viewport edges on phones.
-- [MobileForm](./src/components/ui/toast/toast.stories.tsx#L719): Focus a message field on a phone to see feedback above the native keyboard while keeping focus.
+- [AllVariants](./src/components/ui/toast/toast.stories.tsx#L147): Choose a notification tone for neutral updates, success, errors, and warnings.
+- [WithActions](./src/components/ui/toast/toast.stories.tsx#L191): Offer a next step alongside a message and description.
+- [InlineWithActions](./src/components/ui/toast/toast.stories.tsx#L250): Keep a short action beside a title-only message.
+- [LongTitleWithActions](./src/components/ui/toast/toast.stories.tsx#L287): Let longer and localized titles wrap without crowding the action or dismiss button.
+- [Minimal](./src/components/ui/toast/toast.stories.tsx#L323): Use a title-only message for short acknowledgements.
+- [LongContent](./src/components/ui/toast/toast.stories.tsx#L367): Wrap long copy and an uninterrupted filename inside the notification.
+- [Responsive](./src/components/ui/toast/toast.stories.tsx#L492): Resize the canvas to compare compact actions, title-only messages, localized content, and stacked notifications.
+- [AboveNavigation](./src/components/ui/toast/toast.stories.tsx#L569): Reserve room above a mobile navigation bar; notifications rise above the native keyboard.
+- [TopRightToLeft](./src/components/ui/toast/toast.stories.tsx#L646): Use a top-aligned notification with right-to-left content and room for a mobile header.
+- [EdgeToEdge](./src/components/ui/toast/toast.stories.tsx#L668): Set mobileOffset to zero when a notification should meet the viewport edges on phones.
+- [MobileForm](./src/components/ui/toast/toast.stories.tsx#L711): Focus a message field on a phone to see feedback above the native keyboard while keeping focus.
 
 ## toggle
 

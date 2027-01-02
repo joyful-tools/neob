@@ -12,10 +12,10 @@ interface ToastOptions {
 	action?: { label: string; action: Action };
 }
 
-type ToastVariant = 'custom' | 'success' | 'error' | 'info' | 'warning';
+type ToastVariant = 'default' | 'success' | 'error' | 'warning';
 
 const toastStyles: Record<ToastVariant, { background: string; description: string }> = {
-	custom: { background: 'bg-popover text-popover-foreground', description: 'text-muted-foreground' },
+	default: { background: 'bg-popover text-popover-foreground', description: 'text-muted-foreground' },
 	success: {
 		background: 'bg-green-light text-green-darkest dark:bg-green-dark dark:text-green-lightest',
 		description: 'text-green-darkest dark:text-green-lightest',
@@ -23,10 +23,6 @@ const toastStyles: Record<ToastVariant, { background: string; description: strin
 	error: {
 		background: 'bg-red-light text-red-darkest dark:bg-red-dark dark:text-red-lightest',
 		description: 'text-red-darkest dark:text-red-lightest',
-	},
-	info: {
-		background: 'bg-blue-light text-blue-darkest dark:bg-blue-dark dark:text-blue-lightest',
-		description: 'text-blue-darkest dark:text-blue-lightest',
 	},
 	warning: {
 		background: 'bg-yellow-light text-yellow-darkest dark:bg-yellow-dark dark:text-yellow-lightest',
@@ -150,15 +146,13 @@ function ToastContent({ id, title, variant, options }: ToastContentProperties) {
 ToastContent.displayName = 'ToastContent';
 
 function createToast(variant: ToastVariant) {
-	return (title: string, options?: ToastOptions) => {
+	return (title: string, options?: ToastOptions) =>
 		sonnerToast.custom((id) => <ToastContent id={id} title={title} variant={variant} options={options} />);
-	};
 }
 
-export const toast = {
-	custom: createToast('custom'),
+export const toast = Object.assign(createToast('default'), {
 	success: createToast('success'),
 	error: createToast('error'),
-	info: createToast('info'),
 	warning: createToast('warning'),
-};
+	dismiss: (id?: number | string) => sonnerToast.dismiss(id),
+});
