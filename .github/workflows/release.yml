@@ -73,6 +73,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+          # @changesets/cli invokes `npm info` from the repo root, where devEngines.packageManager pins pnpm.
+          NPM_CONFIG_FORCE: true
 
       - name: Setup GitHub Packages
         if: steps.changesets.outputs.published == 'true'
