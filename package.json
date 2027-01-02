@@ -60,7 +60,7 @@
 		"storybook:deploy:dry-run": "vp run storybook:build && vp run neob-storybook#deploy:dry-run",
 		"storybook:preview:dry-run": "vp run storybook:build && vp run neob-storybook#preview:dry-run",
 		"prepare": "vp config --no-agent",
-		"changeset:version": "changeset version",
+		"changeset:version": "changeset version && vp fmt",
 		"changeset:publish": "vp run build && changeset publish",
 		"test": "vp test run"
 	},
