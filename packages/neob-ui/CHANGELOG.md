@@ -1,5 +1,23 @@
 # @joyful.tools/neob
 
+## 2.9.0
+
+### Minor Changes
+
+- [`424661c`](https://github.com/joyful-tools/neob/commit/424661cb0e69a6f617da8f69948095b0be5a0782) Thanks [@web-flow](https://github.com/web-flow)! - Replace the default ink-blue accent with a neutral gunmetal and brushed titanium theme across light and dark modes.
+
+  - Switch `--neob-accent` to a neutral gunmetal (`oklch(38% 0.008 260)`) with inverted high-contrast primary polarity (`38%` gunmetal with crisp white text and `10%` ink border/cel shadow in light mode; `88%` brushed titanium with dark ink in dark mode).
+  - Tone down `--neob-action-gradient` for a subtler modern sheen and ground dark-mode secondary controls (`--control`) at `oklch(31% 0 0)` with light ink so Primary, Secondary (`subtle`), and Ghost maintain a clear visual hierarchy.
+  - Unify `--muted` with `--control` so segmented tabs, button group inactive segments, and meter/slider/switch tracks share one secondary surface.
+  - Remove the 2px vertical end-line marker (`--indicator-edge`) from `Meter` now that the indicator fill contrasts directly against the track.
+
+### Patch Changes
+
+- [`1d7043c`](https://github.com/joyful-tools/neob/commit/1d7043c3f844aa180ea120dcfc3a98833a4adbf3) Thanks [@web-flow](https://github.com/web-flow)! - Skip intro animations when components mount with an initial active, open, or prefilled state.
+
+  - Tabs (segmented and subtle variants) now render their initial selection immediately and only animate entry when transitioning from an unselected state to a selected state.
+  - Dialog, AlertDialog, ConfirmDialog, GlobalDialogBackdrop, Tooltip, HoverPreview, Select, and auto-resizing InputArea now render initial open or prefilled states without entrance animations.
+
 ## 2.8.0
 
 ### Minor Changes
