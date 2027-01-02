@@ -73,8 +73,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
-          # @changesets/cli invokes `npm info` from the repo root, where devEngines.packageManager pins pnpm.
-          NPM_CONFIG_FORCE: true
 
       - name: Setup GitHub Packages
         if: steps.changesets.outputs.published == 'true'
@@ -89,8 +87,13 @@ jobs:
         if: steps.changesets.outputs.published == 'true'
         working-directory: packages/neob-ui
         run: |
-          npm pkg set name=@joyful-tools/neob
-          npm pkg set publishConfig.registry=https://npm.pkg.github.com
-          npm publish
+          node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.name = '@joyful-tools/neob';
+            pkg.publishConfig = { ...pkg.publishConfig, registry: 'https://npm.pkg.github.com' };
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, '\t') + '\n');
+          "
+          pnpm publish --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
